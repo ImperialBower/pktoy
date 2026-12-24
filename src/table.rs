@@ -93,6 +93,11 @@ impl LeducTable {
         Json::of(Self::play(private, public, history, action))
     }
 
+    /// Every way round one can end with both players still in.
+    pub fn round_one_lines() -> String {
+        Json::of(Self::lines())
+    }
+
     /// The chip sizes in play.
     pub fn rules() -> String {
         let rules = LeducGame::default().rules();
@@ -114,6 +119,24 @@ impl LeducTable {
             .and_then(|index| outcomes.get(index))
             .ok_or_else(|| ShimError::History(hand.history_text()))?;
         HandView::new(&game, next)
+    }
+
+    fn lines() -> Result<Vec<String>, ShimError> {
+        let game = LeducGame::default();
+        let mut pending = vec![HandText::parse("QK", "", "")?.state(&game)?];
+        let mut lines = vec![];
+        while let Some(state) = pending.pop() {
+            match game.turn(&state) {
+                Turn::Chance => lines.push(HandText::from_state(&game, &state)?.history_text()),
+                Turn::Player(_) => {
+                    for action in game.legal_actions(&state).into_iter().rev() {
+                        pending.push(game.apply(&state, action)?);
+                    }
+                }
+                Turn::Terminal => {}
+            }
+        }
+        Ok(lines)
     }
 
     fn play(private: &str, public: &str, history: &str, action: &str) -> Result<HandView, ShimError> {
@@ -208,6 +231,20 @@ mod table__tests {
     fn a_reveal_at_the_wrong_time_is_an_error() {
         assert!(Deals::public("QK", "Bet", 0.5).is_err());
         assert!(Deals::public("QK", "Bet,Fold", 0.5).is_err());
+    }
+
+    #[test]
+    fn round_one_has_five_ways_through() {
+        assert_eq!(
+            LeducTable::lines().unwrap(),
+            [
+                "Check,Check",
+                "Check,Bet,Call",
+                "Check,Bet,Raise,Call",
+                "Bet,Call",
+                "Bet,Raise,Call"
+            ]
+        );
     }
 
     #[test]

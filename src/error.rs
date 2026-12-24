@@ -19,6 +19,8 @@ pub enum ShimError {
     NotAPlayersTurn,
     /// The strategy has no usable row for this information set.
     NoStrategy(String),
+    /// A strategy sent as text that cannot be read, or that is not for Leduc.
+    Rows(String),
     /// `pkcore` said no.
     Rules(PKError),
 }
@@ -32,6 +34,7 @@ impl fmt::Display for ShimError {
             ShimError::Cards(text) => write!(f, "'{text}' cannot be dealt here"),
             ShimError::NotAPlayersTurn => write!(f, "no player is to act"),
             ShimError::NoStrategy(info_set) => write!(f, "no strategy for {info_set}"),
+            ShimError::Rows(reason) => write!(f, "not a Leduc strategy: {reason}"),
             ShimError::Rules(error) => write!(f, "pkcore: {error}"),
         }
     }

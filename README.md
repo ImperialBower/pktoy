@@ -3,8 +3,18 @@
 A Leduc hold'em trainer in the browser, powered by
 [pkcore](https://github.com/ImperialBower/pkcore) + WebAssembly.
 
-Play either seat against a pkcore strategy, and see how likely each of its
-actions was. It is the bigger brother of
+Play it: <https://imperialbower.github.io/pkleduc-web/>
+
+- **Play** either seat against a pkcore strategy, and see how likely each of
+  its actions was.
+- **Train** a strategy in the browser. The page shows how far it still is from
+  perfect play, in chips a hand.
+- **Play the trained strategy**, or get a hint from it after each of your
+  actions.
+- **Read any strategy** in the grid: what it does with each card at each
+  betting spot.
+
+It is the bigger brother of
 [pkkuhn-web](https://github.com/ImperialBower/pkkuhn-web).
 
 All rules, payoffs and strategies come from pkcore. This repo only draws them.

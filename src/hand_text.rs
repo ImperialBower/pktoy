@@ -1,7 +1,7 @@
 //! A hand as the page holds it: three short strings.
 
 use pkcore::games::extensive::ExtensiveGame;
-use pkcore::games::leduc::{LeducAction, LeducGame, LeducRank, LeducState};
+use pkcore::games::leduc::{LeducAction, LeducGame, LeducInfoSet, LeducRank, LeducState};
 
 use crate::error::ShimError;
 
@@ -41,14 +41,10 @@ impl HandText {
         } else {
             Some(Self::rank(public)?)
         };
-        let mut parts = history.split('|');
-        let rounds = [
-            Self::round(parts.next().unwrap_or_default())?,
-            Self::round(parts.next().unwrap_or_default())?,
-        ];
+        let rounds = Self::rounds(history)?;
         let undealt_betting = private.is_none() && !rounds[0].is_empty();
         let early_betting = public.is_none() && !rounds[1].is_empty();
-        if parts.next().is_some() || undealt_betting || early_betting {
+        if undealt_betting || early_betting {
             return Err(ShimError::History(history.to_string()));
         }
         Ok(HandText {
@@ -68,6 +64,38 @@ impl HandText {
             public: state.public(),
             rounds: game.info_set(state, 0)?.rounds,
         })
+    }
+
+    /// What the player who holds `card` knows, from the same text as a hand.
+    pub fn info_set(card: &str, public: &str, history: &str) -> Result<LeducInfoSet, ShimError> {
+        Ok(LeducInfoSet {
+            rank: Self::rank(card)?,
+            public: if public.is_empty() {
+                None
+            } else {
+                Some(Self::rank(public)?)
+            },
+            rounds: Self::rounds(history)?,
+        })
+    }
+
+    /// A hand where a player is at `info_set`. The other card is any that fits.
+    pub fn example_of(game: &LeducGame, info_set: &LeducInfoSet) -> Result<Self, ShimError> {
+        let to_act = usize::from(info_set.public.is_some());
+        let first_player = info_set.rounds[to_act].len().is_multiple_of(2);
+        Self::RANKS
+            .into_iter()
+            .map(|other| HandText {
+                private: Some(if first_player {
+                    [info_set.rank, other]
+                } else {
+                    [other, info_set.rank]
+                }),
+                public: info_set.public,
+                rounds: info_set.rounds.clone(),
+            })
+            .find(|hand| hand.state(game).is_ok())
+            .ok_or_else(|| ShimError::NoStrategy(info_set.to_string()))
     }
 
     /// Replays the hand through the game and returns where it stands.
@@ -94,15 +122,22 @@ impl HandText {
     }
 
     pub fn history_text(&self) -> String {
-        let [first, second] = self.rounds.each_ref().map(|round| {
-            let actions: Vec<String> = round.iter().map(ToString::to_string).collect();
-            actions.join(",")
-        });
+        Self::rounds_text(&self.rounds)
+    }
+
+    /// The betting of both rounds. The opposite of [`HandText::rounds`].
+    pub fn rounds_text(rounds: &[Vec<LeducAction>; 2]) -> String {
+        let [first, second] = rounds.each_ref().map(|round| Self::round_text(round));
         if second.is_empty() {
             first
         } else {
             format!("{first}|{second}")
         }
+    }
+
+    pub fn round_text(round: &[LeducAction]) -> String {
+        let actions: Vec<String> = round.iter().map(ToString::to_string).collect();
+        actions.join(",")
     }
 
     pub fn action(text: &str) -> Result<LeducAction, ShimError> {
@@ -117,6 +152,18 @@ impl HandText {
             .into_iter()
             .find(|rank| rank.to_string() == text)
             .ok_or_else(|| ShimError::Rank(text.to_string()))
+    }
+
+    pub fn rounds(history: &str) -> Result<[Vec<LeducAction>; 2], ShimError> {
+        let mut parts = history.split('|');
+        let rounds = [
+            Self::round(parts.next().unwrap_or_default())?,
+            Self::round(parts.next().unwrap_or_default())?,
+        ];
+        match parts.next() {
+            Some(_) => Err(ShimError::History(history.to_string())),
+            None => Ok(rounds),
+        }
     }
 
     fn round(text: &str) -> Result<Vec<LeducAction>, ShimError> {

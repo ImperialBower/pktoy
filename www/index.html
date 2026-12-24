@@ -332,9 +332,20 @@
 
     #rules { margin: 0 0 1rem; }
 
-    #opponent {
+    #opponent { margin-top: 0.5rem; }
+
+    #opponent-note { margin-top: 0.5rem; font-size: 0.8rem; color: #7a9a7a; }
+
+    .gap-note { margin-top: 0.5rem; font-size: 0.8rem; color: #7a9a7a; }
+    .gap-note:empty { display: none; }
+
+    /* ── Leduc: strategy grid ──────────────────────────────────────────── */
+
+    .pickers { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
+    .pickers label { flex: 1; min-width: 0; font-size: 0.75rem; color: #7a9a7a; }
+
+    .panel select {
       width: 100%;
-      margin-top: 0.5rem;
       padding: 0.5rem;
       font-size: 0.9rem;
       background: #1a3a1a;
@@ -342,8 +353,49 @@
       border: 1px solid #2a5a2a;
       border-radius: 6px;
     }
+    .panel select:disabled { opacity: 0.45; }
 
-    #opponent-note { margin-top: 0.5rem; font-size: 0.8rem; color: #7a9a7a; }
+    #grid { width: 100%; margin-top: 0.75rem; table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+    #grid th { font-size: 0.78rem; font-weight: 600; color: #c8c0b0; }
+    #grid th.spot { padding-top: 0.5rem; text-align: left; color: #7a9a7a; font-weight: 400; }
+    #grid td { padding: 0.35rem; background: #162816; border: 2px solid transparent; border-radius: 6px; vertical-align: top; }
+    #grid td.live { border-color: #f0c040; }
+
+    .mix { display: flex; gap: 2px; height: 5px; margin-bottom: 0.25rem; }
+    .mix .prob-bar { border-radius: 2px; }
+    .grid-prob { display: flex; justify-content: space-between; gap: 0.2rem; font-size: 0.7rem; line-height: 1.45; color: #c8c0b0; }
+
+    /* ── Leduc: training ───────────────────────────────────────────────── */
+
+    #training .action-buttons { margin: 0.75rem 0; }
+    .train-now { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.8rem; color: #7a9a7a; }
+    .train-now b { display: block; font-size: 1.1rem; color: #e8e0d0; }
+
+    .plot { position: relative; margin-top: 0.75rem; }
+    #chart { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+    #chart text { font-size: 11px; fill: #7a9a7a; }
+    #chart .rule { stroke: #1e3a1e; stroke-width: 1; }
+    #chart .cross { stroke: #7a9a7a; stroke-width: 1; }
+    #chart .line { fill: none; stroke: #f0c040; stroke-width: 2; stroke-linejoin: round; }
+    #chart .dot { fill: #f0c040; stroke: #0f1f0f; stroke-width: 2; }
+
+    #chart-tip {
+      position: absolute;
+      top: 0;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      pointer-events: none;
+      background: #1a3a1a;
+      color: #e8e0d0;
+      border: 1px solid #3a5a3a;
+      border-radius: 6px;
+    }
+
+    #saved { width: 100%; margin-top: 0.75rem; font-size: 0.8rem; border-collapse: collapse; }
+    #saved th { text-align: left; font-weight: 400; color: #7a9a7a; }
+    #saved td, #saved th { padding: 0.2rem 0; border-bottom: 1px solid #1e3a1e; }
+    #saved td + td, #saved th + th { text-align: right; font-variant-numeric: tabular-nums; }
 
     @media (max-width: 400px) {
       body { padding-left: 0.6rem; padding-right: 0.6rem; }
@@ -352,6 +404,9 @@
       .middle { gap: 0.5rem; }
       .action-buttons { gap: 0.4rem; }
       .btn { padding: 0.65rem 0.2rem; font-size: 0.85rem; }
+      #grid td { padding: 0.3rem 0.2rem; }
+      .grid-prob { font-size: 0.66rem; }
+      #chart text { font-size: 16px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -429,16 +484,60 @@
 <div class="panel" id="ai-panel" hidden>
   <div class="panel-title">What the AI does with this hand</div>
   <div id="prob-rows"></div>
+  <p class="gap-note" id="ai-gap"></p>
+</div>
+
+<div class="panel" id="hint-panel" hidden>
+  <div class="panel-title">What the trained strategy does with your hand</div>
+  <div id="hint-rows"></div>
+  <p class="gap-note" id="hint-gap"></p>
 </div>
 
 <div class="panel">
   <label class="panel-title" for="opponent">Opponent</label>
   <select id="opponent" disabled>
-    <option value="random">Random</option>
-    <option value="beats_random">Beats random</option>
   </select>
   <p id="opponent-note"></p>
 </div>
+
+<details class="panel" id="training">
+  <summary class="panel-title">Train a strategy</summary>
+  <p class="gap-note">The computer plays both seats against itself and learns from each hand it could be dealt. It starts out knowing only the rules.</p>
+  <div class="action-buttons">
+    <button class="btn btn-call" id="btn-train" disabled>Train</button>
+    <button class="btn btn-check" id="btn-reset" disabled>Reset</button>
+  </div>
+  <div class="train-now">
+    <div>Iterations <b id="train-iteration">0</b></div>
+    <div>Exploitability, chips a hand <b id="train-gap">–</b></div>
+  </div>
+  <div class="plot">
+    <svg id="chart" viewBox="0 0 440 190" role="img" aria-label="Exploitability against iterations. The saved points are in the table below."></svg>
+    <div id="chart-tip" hidden></div>
+  </div>
+  <table id="saved" hidden>
+    <thead><tr><th>Saved after</th><th>Exploitability</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="gap-note" id="train-range"></p>
+  <p class="gap-note" id="train-status" role="status"></p>
+  <p class="gap-note">Exploitability is how much the best possible opponent wins from this strategy, on average over both seats. Perfect play is 0. A trained strategy gets close to 0, but it is not perfect. The Kuhn trainer shows the sum of both seats, which is twice this number.</p>
+</details>
+
+<details class="panel" id="strategy">
+  <summary class="panel-title">Strategy grid</summary>
+  <p class="gap-note" id="grid-name"></p>
+  <div class="pickers">
+    <label>Public card
+      <select id="grid-public" disabled>
+        <option value="">Not yet</option>
+        <option>J</option><option>Q</option><option>K</option>
+      </select>
+    </label>
+    <label>Round 1 went <select id="grid-line" disabled></select></label>
+  </div>
+  <table id="grid"></table>
+</details>
 
 <footer>
   <a href="https://github.com/ImperialBower/pkleduc-web" target="_blank" rel="noopener">
@@ -454,18 +553,31 @@ import init, { AppInfo, LeducOpponent, LeducTable } from './pkg/pkleduc_web.js';
 
 const THINK_MS = 700;
 const REVEAL_MS = 500;
+// Lanctot et al. 2017, for player 0. The README has the link.
+const PUBLISHED_VALUE = -0.085606;
+const TRAINED_POINTS = [10, 100, 400];
 const RULES_SEEN = 'pkleduc-web:rules-seen';
 
 const OPPONENTS = {
   random: {
+    label: 'Random',
     build: () => LeducOpponent.random(),
     note: 'Picks each legal action equally often. It never looks at its cards.',
   },
   beats_random: {
+    label: 'Beats random',
     build: () => LeducOpponent.beats_random(),
     note: 'Wins the most against Random. It always does the same thing with the same hand, so you can learn to beat it. A best reply is not a safe strategy.',
   },
 };
+// These have no `build`: they come from the training worker.
+for (const point of TRAINED_POINTS) {
+  OPPONENTS['trained_' + point] = {
+    label: 'Trained, ' + point + ' iterations',
+    trained: point,
+    note: 'Learned by playing itself for ' + point + ' iterations. It is close to perfect play, not equal to it.',
+  };
+}
 
 const $ = id => document.getElementById(id);
 
@@ -475,9 +587,14 @@ let rules = null;
 let hand = null;         // the last answer from pkcore, or null between modes
 let me = 0;              // my seat: 0 or 1
 let handOpponent = null; // who plays this hand. A new choice waits for the next deal.
+let handOpponentName = '';
 let handGen = 0;         // goes up to cancel the timers of an old hand
 let score = { wins: 0, losses: 0, splits: 0, chips: 0 };
 const built = {};
+const gaps = new WeakMap(); // the exploitability of each strategy, once worked out
+let worker = null;
+let training = false;
+let curve = [];          // { iteration, gap } for each step of the training run
 
 // ── Talking to pkcore ─────────────────────────────────────────────────────────
 
@@ -492,6 +609,18 @@ function opponentFor(name) {
   built[name] ??= OPPONENTS[name].build();
   return built[name];
 }
+
+function exploitability(strategy) {
+  if (!gaps.has(strategy)) gaps.set(strategy, read(strategy.nash_gap()).exploitability);
+  return gaps.get(strategy);
+}
+
+const gapText = strategy => 'Exploitability: ' + exploitability(strategy).toFixed(4) + ' chips a hand.';
+
+/** The name of the most trained strategy, or undefined before any training. */
+const mostTrained = () => Object.keys(OPPONENTS).findLast(name => OPPONENTS[name].trained && built[name]);
+
+const inHand = () => hand !== null && hand.turn !== 'terminal';
 
 /** Runs a step and shows what went wrong, if anything did. */
 function attempt(step) {
@@ -548,6 +677,11 @@ function render() {
     const actions = rounds[round] ? rounds[round].split(',') : [];
     $('history-' + (round + 1)).replaceChildren(...actions.map(chip));
   }
+  if (hand) {
+    $('grid-public').value = shown;
+    if (shown) $('grid-line').value = rounds[0];
+  }
+  renderGrid();
 }
 
 function setStatus(message, cls = '') {
@@ -573,9 +707,11 @@ function renderActions() {
     button(action.toLowerCase(), action + (cost ? ' (+' + cost + ')' : ''), () => attempt(() => myAction(action)))));
 }
 
-function renderAiPanel(probabilities) {
-  $('prob-rows').replaceChildren(...probabilities.map(({ action, prob }) => {
-    const pct = (prob * 100).toFixed(1) + '%';
+const percent = prob => (prob * 100).toFixed(1) + '%';
+
+function probRows(probabilities) {
+  return probabilities.map(({ action, prob }) => {
+    const pct = percent(prob);
     const row = document.createElement('div');
     row.className = 'prob-row';
     const label = document.createElement('span');
@@ -592,8 +728,234 @@ function renderAiPanel(probabilities) {
     value.textContent = pct;
     row.append(label, wrap, value);
     return row;
-  }));
+  });
+}
+
+function renderAiPanel(probabilities) {
+  $('prob-rows').replaceChildren(...probRows(probabilities));
+  $('ai-gap').textContent = OPPONENTS[handOpponentName].trained ? gapText(handOpponent) : '';
   $('ai-panel').hidden = false;
+}
+
+/** Shows what the most trained strategy does in my place, before I act. */
+function renderHint() {
+  const name = mostTrained();
+  $('hint-panel').hidden = !name;
+  if (!name) return;
+  const { probabilities } = read(built[name].probabilities(hand.private, hand.public, hand.history));
+  $('hint-rows').replaceChildren(...probRows(probabilities));
+  $('hint-gap').textContent = OPPONENTS[name].label + '. ' + gapText(built[name]);
+}
+
+// ── Strategy grid ─────────────────────────────────────────────────────────────
+
+function gridCell({ card, probabilities }, live) {
+  const cell = document.createElement('td');
+  cell.dataset.card = card;
+  cell.classList.toggle('live', live);
+  if (live) cell.setAttribute('aria-label', 'Your hand now');
+  const mix = document.createElement('div');
+  mix.className = 'mix';
+  for (const { action, prob } of probabilities) {
+    if (prob === 0) continue;
+    const bar = document.createElement('div');
+    bar.className = 'prob-bar ' + action.toLowerCase();
+    bar.style.flex = prob;
+    mix.append(bar);
+  }
+  cell.append(mix, ...probabilities.map(({ action, prob }) => {
+    const row = document.createElement('div');
+    row.className = 'grid-prob';
+    const [label, value] = [document.createElement('span'), document.createElement('span')];
+    label.textContent = action;
+    value.textContent = percent(prob);
+    row.append(label, value);
+    return row;
+  }));
+  return cell;
+}
+
+function renderGrid() {
+  const name = inHand() ? handOpponentName : $('opponent').value;
+  const strategy = inHand() ? handOpponent : opponentFor(name);
+  const publicCard = $('grid-public').value;
+  $('grid-line').disabled = !publicCard;
+  if (!$('strategy').open) return;
+  $('grid-name').textContent = 'The strategy of: ' + OPPONENTS[name].label + '. ' + gapText(strategy);
+
+  const line = publicCard ? $('grid-line').value : '';
+  const [first, second = ''] = (hand?.history ?? '').split('|');
+  const myTurn = hand?.turn === 'player' + me;
+  const handIsHere = myTurn && hand.public === publicCard && (!publicCard || first === line);
+  const bettingNow = publicCard ? second : first;
+
+  const spots = read(strategy.grid(publicCard, line));
+  const rows = [];
+  const cards = document.createElement('tr');
+  for (const { card } of spots[0].cells) {
+    const head = document.createElement('th');
+    head.scope = 'col';
+    head.textContent = card;
+    cards.append(head);
+  }
+  rows.push(cards);
+  for (const { player, betting, cells } of spots) {
+    const label = document.createElement('tr');
+    const head = document.createElement('th');
+    head.className = 'spot';
+    head.colSpan = cells.length;
+    head.textContent = 'P' + player + (betting ? ' after ' + betting.replaceAll(',', ', ') : ' acts first');
+    label.append(head);
+    const row = document.createElement('tr');
+    row.append(...cells.map(cell =>
+      gridCell(cell, handIsHere && betting === bettingNow && cell.card === hand.private[me])));
+    rows.push(label, row);
+  }
+  $('grid').replaceChildren(...rows);
+}
+
+// ── Training ──────────────────────────────────────────────────────────────────
+
+const PLOT = { left: 44, right: 428, top: 10, bottom: 164, high: 1, low: -3 }; // high and low are powers of ten
+const lastPoint = TRAINED_POINTS.at(-1);
+const plotX = iteration => PLOT.left + (iteration / lastPoint) * (PLOT.right - PLOT.left);
+const plotY = gap => {
+  const power = Math.min(PLOT.high, Math.max(PLOT.low, Math.log10(gap)));
+  return PLOT.top + ((PLOT.high - power) / (PLOT.high - PLOT.low)) * (PLOT.bottom - PLOT.top);
+};
+
+function svg(name, attributes, text = '') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+  el.textContent = text;
+  return el;
+}
+
+function renderChart(hovered) {
+  const parts = [];
+  for (let power = PLOT.high; power >= PLOT.low; power--) {
+    const y = plotY(10 ** power);
+    parts.push(svg('line', { class: 'rule', x1: PLOT.left, x2: PLOT.right, y1: y, y2: y }));
+    parts.push(svg('text', { x: PLOT.left - 6, y: y + 4, 'text-anchor': 'end' }, String(10 ** power)));
+  }
+  for (let iteration = 0; iteration <= lastPoint; iteration += lastPoint / 4) {
+    parts.push(svg('text', { x: plotX(iteration), y: PLOT.bottom + 18, 'text-anchor': 'middle' }, String(iteration)));
+  }
+  if (curve.length) {
+    const points = curve.map(({ iteration, gap }) => plotX(iteration) + ',' + plotY(gap)).join(' ');
+    if (hovered) parts.push(svg('line', { class: 'cross', x1: plotX(hovered.iteration), x2: plotX(hovered.iteration), y1: PLOT.top, y2: PLOT.bottom }));
+    parts.push(svg('polyline', { class: 'line', points }));
+    const dot = hovered ?? curve.at(-1);
+    parts.push(svg('circle', { class: 'dot', cx: plotX(dot.iteration), cy: plotY(dot.gap), r: 5 }));
+  }
+  $('chart').replaceChildren(...parts);
+}
+
+function hoverChart(event) {
+  if (!curve.length) return;
+  const box = $('chart').getBoundingClientRect();
+  const x = ((event.clientX - box.left) / box.width) * 440;
+  const near = curve.reduce((best, point) =>
+    Math.abs(plotX(point.iteration) - x) < Math.abs(plotX(best.iteration) - x) ? point : best);
+  renderChart(near);
+  const tip = $('chart-tip');
+  tip.textContent = near.iteration + ' iterations: ' + near.gap.toFixed(4);
+  tip.hidden = false;
+  const left = (plotX(near.iteration) / 440) * box.width;
+  tip.style.left = Math.min(Math.max(left - tip.offsetWidth / 2, 0), box.width - tip.offsetWidth) + 'px';
+}
+
+function leaveChart() {
+  $('chart-tip').hidden = true;
+  renderChart();
+}
+
+/** Brings the choices, the buttons and the table of saved points up to date. */
+function renderTraining(status) {
+  for (const option of $('opponent').options) {
+    const { label, trained } = OPPONENTS[option.value];
+    option.disabled = Boolean(trained && !built[option.value]);
+    option.textContent = label + (option.disabled ? ' (train it first)' : '');
+  }
+  const done = curve.at(-1)?.iteration === lastPoint;
+  $('btn-train').textContent = training ? 'Pause' : done ? 'Trained' : curve.length ? 'Continue' : 'Train';
+  $('btn-train').disabled = done;
+  $('btn-reset').disabled = !worker;
+  const saved = Object.keys(OPPONENTS).filter(name => OPPONENTS[name].trained && built[name]);
+  $('saved').hidden = saved.length === 0;
+  $('saved').tBodies[0].replaceChildren(...saved.map(name => {
+    const row = document.createElement('tr');
+    row.insertCell().textContent = OPPONENTS[name].trained + ' iterations';
+    row.insertCell().textContent = exploitability(built[name]).toFixed(4);
+    return row;
+  }));
+  $('train-status').textContent = status;
+}
+
+function showProgress({ iteration, gap }) {
+  curve.push({ iteration, gap: gap.exploitability });
+  $('train-iteration').textContent = iteration;
+  $('train-gap').textContent = gap.exploitability.toFixed(4);
+  const [low, high] = gap.value_range.map(value => value.toFixed(4));
+  $('train-range').textContent = 'With perfect play from both, P0 gets between ' + low + ' and ' + high +
+    ' chips a hand. The published value is ' + PUBLISHED_VALUE.toFixed(4) + '.';
+  if ($('chart-tip').hidden) renderChart();
+}
+
+function trainingFailed(message) {
+  training = false;
+  worker?.terminate();
+  worker = null;
+  curve = [];
+  renderTraining('Training stopped. Error: ' + message);
+}
+
+function startWorker() {
+  const mine = new Worker('./worker.js', { type: 'module' });
+  mine.onerror = event => { if (worker === mine) trainingFailed(event.message ?? 'the worker could not load'); };
+  mine.onmessage = ({ data }) => {
+    if (worker !== mine) return; // from before a reset
+    try {
+      if (data.type === 'progress') {
+        showProgress(data);
+      } else if (data.type === 'snapshot') {
+        built['trained_' + data.iteration] = LeducOpponent.from_json(data.rows);
+        renderTraining('You can now play against ' + data.iteration + ' iterations. Choose it under Opponent.');
+      } else if (data.type === 'done') {
+        training = false;
+        renderTraining('Done. Choose a trained opponent, or play on and see a hint after each of your actions.');
+      } else {
+        trainingFailed(data.message);
+      }
+    } catch (error) {
+      trainingFailed(error.message ?? error);
+    }
+  };
+  return mine;
+}
+
+function toggleTraining() {
+  worker ??= startWorker();
+  training = !training;
+  worker.postMessage(training ? { type: 'run', points: TRAINED_POINTS } : { type: 'pause' });
+  renderTraining(training ? 'Training…' : 'Paused.');
+}
+
+function resetTraining() {
+  worker?.terminate();
+  worker = null;
+  training = false;
+  curve = [];
+  for (const name of Object.keys(OPPONENTS)) if (OPPONENTS[name].trained) delete built[name];
+  if (!built[$('opponent').value]) $('opponent').value = 'random';
+  $('train-iteration').textContent = '0';
+  $('train-gap').textContent = '–';
+  $('train-range').textContent = '';
+  $('hint-panel').hidden = true;
+  leaveChart();
+  renderTraining('');
+  describeOpponent();
+  renderGrid();
 }
 
 function renderScore() {
@@ -608,7 +970,9 @@ function renderScore() {
 function startHand() {
   handGen++;
   $('ai-panel').hidden = true;
-  handOpponent = opponentFor($('opponent').value);
+  $('hint-panel').hidden = true;
+  handOpponentName = $('opponent').value;
+  handOpponent = opponentFor(handOpponentName);
   hand = read(LeducTable.deal(Math.random()));
   describeOpponent();
   next('');
@@ -642,6 +1006,7 @@ function play(action) {
 
 function myAction(action) {
   $('ai-panel').hidden = true;
+  renderHint();
   play(action);
   next('');
 }
@@ -675,7 +1040,7 @@ function endHand(said) {
 
 function takeSeat(seat) {
   if (seat === me) return;
-  const inHand = hand && hand.turn !== 'terminal';
+  const wasInHand = inHand();
   me = seat;
   handGen++;
   hand = null;
@@ -686,9 +1051,10 @@ function takeSeat(seat) {
   }
   $('subtitle-role').textContent = 'You are P' + me + ', AI is P' + (1 - me);
   $('ai-panel').hidden = true;
+  $('hint-panel').hidden = true;
   renderScore();
   render();
-  if (inHand) {
+  if (wasInHand) {
     startHand();
   } else {
     setStatus('Deal to start a new hand.');
@@ -697,10 +1063,11 @@ function takeSeat(seat) {
 }
 
 function describeOpponent() {
-  const inHand = hand && hand.turn !== 'terminal';
-  const wait = inHand && opponentFor($('opponent').value) !== handOpponent;
-  $('opponent-note').textContent =
-    OPPONENTS[$('opponent').value].note + (wait ? ' Starts at the next hand.' : '');
+  const name = $('opponent').value;
+  const wait = inHand() && name !== handOpponentName;
+  $('opponent-note').textContent = OPPONENTS[name].note +
+    (OPPONENTS[name].trained ? ' ' + gapText(opponentFor(name)) : '') +
+    (wait ? ' Starts at the next hand.' : '');
 }
 
 function showRules() {
@@ -724,12 +1091,25 @@ async function boot() {
     rules = read(LeducTable.rules());
     $('app-version').textContent = ' v' + AppInfo.version();
     showRules();
+    $('opponent').replaceChildren(...Object.keys(OPPONENTS).map(name => new Option('', name)));
+    $('grid-line').replaceChildren(...read(LeducTable.round_one_lines()).map(line =>
+      new Option(line.replaceAll(',', ', '), line)));
+    renderTraining('');
+    renderChart();
     describeOpponent();
     for (const seat of [0, 1]) {
       $('role-p' + seat).addEventListener('click', () => attempt(() => takeSeat(seat)));
     }
-    $('opponent').addEventListener('change', () => attempt(describeOpponent));
+    $('opponent').addEventListener('change', () => attempt(() => { describeOpponent(); renderGrid(); }));
     $('opponent').disabled = false;
+    $('grid-public').addEventListener('change', () => attempt(renderGrid));
+    $('grid-line').addEventListener('change', () => attempt(renderGrid));
+    $('strategy').addEventListener('toggle', () => attempt(renderGrid));
+    $('grid-public').disabled = false;
+    $('btn-train').addEventListener('click', () => attempt(toggleTraining));
+    $('btn-reset').addEventListener('click', () => attempt(resetTraining));
+    $('chart').addEventListener('pointermove', hoverChart);
+    $('chart').addEventListener('pointerleave', leaveChart);
     setStatus('Deal to start a new hand.');
     renderDealButton('Deal');
   } catch (error) {

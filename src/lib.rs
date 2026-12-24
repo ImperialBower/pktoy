@@ -9,6 +9,7 @@ mod hand_text;
 mod opponent;
 mod sampler;
 mod table;
+mod trainer;
 
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -17,6 +18,7 @@ use error::ShimError;
 
 pub use opponent::LeducOpponent;
 pub use table::LeducTable;
+pub use trainer::LeducTrainer;
 
 #[wasm_bindgen(start)]
 pub fn main() {
