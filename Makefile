@@ -1,0 +1,41 @@
+.DEFAULT_GOAL := help
+.PHONY: help build build-release serve lint test-rust check-deps install-playwright test test-ui clean
+
+help: ## Show this list
+	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-20s %s\n", $$1, $$2}'
+
+build: ## Build the WebAssembly into www/pkg (needs wasm-pack)
+	wasm-pack build --target web --out-dir www/pkg
+
+build-release: ## Build the small, fast WebAssembly that goes live
+	wasm-pack build --release --target web --out-dir www/pkg
+
+serve: build ## Build, then serve the page at http://localhost:8080
+	@echo "Serving at http://localhost:8080"
+	cd www && python3 -m http.server 8080
+
+lint: ## Check format and clippy, warnings denied
+	cargo fmt --check
+	cargo clippy --all-targets -- -D warnings
+
+test-rust: ## Run the Rust tests (no browser)
+	cargo test
+
+check-deps: ## Fail if rayon (threads) gets into the browser build
+	@tree="$$(cargo tree -e normal --target wasm32-unknown-unknown)" || exit 1; \
+	if echo "$$tree" | grep -q rayon; then echo "rayon is in the browser build"; exit 1; fi; \
+	echo "OK: no rayon"
+
+install-playwright: ## Install the browser test tools (once, after cloning)
+	npm install
+	npx playwright install chromium
+
+test: build ## Build, then run the browser tests
+	npx playwright test
+
+test-ui: build ## Open the Playwright window
+	npx playwright test --ui
+
+clean: ## Delete build output
+	cargo clean
+	rm -rf www/pkg
