@@ -1,5 +1,5 @@
 {
-  "name": "pkleduc-web-tests",
+  "name": "pktoy-leduc-tests",
   "private": true,
   "scripts": {
     "test": "playwright test",

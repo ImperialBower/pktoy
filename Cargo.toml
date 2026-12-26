@@ -1,11 +1,11 @@
 [package]
-name = "pkleduc-web"
+name = "pktoy-leduc"
 version = "0.2.0"
 authors = ["electronicpanopticon <gaoler@electronicpanopticon.com>"]
 edition = "2024"
 rust-version = "1.100.1"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/ImperialBower/pkleduc-web"
+repository = "https://github.com/ImperialBower/pktoy-leduc"
 description = "Interactive Leduc hold'em trainer powered by pkcore + WebAssembly."
 publish = false
 

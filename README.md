@@ -1,9 +1,9 @@
-# pkleduc-web
+# pktoy-leduc
 
 A Leduc hold'em trainer in the browser, powered by
 [pkcore](https://github.com/ImperialBower/pkcore) + WebAssembly.
 
-Play it: <https://imperialbower.github.io/pkleduc-web/>
+Play it: <https://imperialbower.github.io/pktoy-leduc/>
 
 - **Play** either seat against a pkcore strategy, and see how likely each of
   its actions was.
@@ -15,7 +15,7 @@ Play it: <https://imperialbower.github.io/pkleduc-web/>
   betting spot.
 
 It is the bigger brother of
-[pkkuhn-web](https://github.com/ImperialBower/pkkuhn-web).
+[pktoy-kuhn](https://github.com/ImperialBower/pktoy-kuhn).
 
 All rules, payoffs and strategies come from pkcore. This repo only draws them.
 

@@ -3,7 +3,7 @@
 // The page sends { type: 'run', points } or { type: 'pause' }. To start again,
 // the page throws this worker away and makes a new one.
 
-import init, { LeducTrainer } from './pkg/pkleduc_web.js';
+import init, { LeducTrainer } from './pkg/pktoy_leduc.js';
 
 // Training is much faster than this. The pause lets a person watch it learn.
 const PACE_MS = 40;
