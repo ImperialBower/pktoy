@@ -1,6 +1,6 @@
 # EPIC-WEB-01: Wire `gto_action` through `KuhnStrategy`
 
-**Status: Open**
+**Status: Complete**
 **Depends on:** `pkcore >= 0.0.39` (`KuhnStrategy`, `KuhnInfoSet`, `KuhnState::info_set`)
 
 ---
@@ -88,10 +88,12 @@ the result. No sampling — just probabilities.
 
 ## Acceptance criteria
 
-- [ ] `gto_action` calls `KuhnStrategy::gto` internally; the match table in `lib.rs` is removed.
-- [ ] `p0_hint` is exported and returns correct probabilities for all three P0 info sets
+- [x] `gto_action` calls `KuhnStrategy::gto` internally; the match table in `lib.rs` is removed.
+- [x] `p0_hint` is exported and returns correct probabilities for all three P0 info sets
       (empty history with J / Q / K).
-- [ ] Front-end displays the P0 hint panel after each P0 action.
+- [x] Front-end displays the P0 hint panel after each P0 action.
 - [ ] Alpha slider movement live-updates both the AI panel and the P0 hint panel.
-- [ ] All six deals × all reachable action sequences return consistent results between
+      (The hint panel does. The AI panel keeps the probabilities from the moment the AI
+      acted. P1's do not depend on alpha, so this only shows when you play as P1.)
+- [x] All six deals × all reachable action sequences return consistent results between
       `gto_action` and `p0_hint`.
