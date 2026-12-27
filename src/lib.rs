@@ -1,3 +1,5 @@
+mod math;
+
 use pkcore::games::kuhn::{KuhnAction, KuhnCard, KuhnCfr, KuhnHistory, KuhnInfoSet, KuhnState, KuhnStrategy};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;

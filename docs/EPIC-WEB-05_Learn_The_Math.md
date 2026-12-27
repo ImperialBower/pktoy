@@ -1,8 +1,8 @@
 # EPIC-WEB-05: Learn the Math Behind the Game (MATH)
 
-**Status: Phase 0 built** (2026-12-26). Line numbers cite `4039ac6`, before Phase 0.
+**Status: Complete, except exit criterion 5** (2026-12-27, version 0.4.0). Line numbers cite `4039ac6`, before Phase 0.
 **Depends on:** EPIC-WEB-01, EPIC-WEB-02, EPIC-WEB-03; `pkcore` (`games::extensive`, `tabular` feature).
-Phase 1 needs a `pkcore` release with `ProfileValue`; 0.26.3 does not have it.
+Uses `pkcore` 0.27.0, the first version with `ProfileValue`.
 
 ## Summary
 
@@ -10,7 +10,7 @@ Phase 1 needs a `pkcore` release with `ProfileValue`; 0.26.3 does not have it.
 - **Why:** the trainer shows the right numbers but never says where they come from, and some of its text is wrong.
 - **Shape:** `pkcore` gains `ProfileValue`, which scores any strategy for any small game. `KuhnMath` here is a thin wrapper that turns 12 sliders into JSON.
 - **Proves it:** `cargo test` pins each number the lessons teach; Playwright moves each control and reads the result.
-- **Status:** Partly built. Phase 0 is done; the page is not started.
+- **Status:** Built. One check is left, and it needs a person: exit criterion 5.
 
 ---
 
@@ -61,15 +61,16 @@ Each was checked with `pkcore 0.26.0` on 2026-12-26.
 | Component | Status |
 |---|---|
 | Trainer text and CFR comparison corrected | **Complete** (Phase 0, 2026-12-26) |
-| `ProfileValue` in `pkcore`, released | Planned |
-| `KuhnMath` wrapper (`src/math.rs`) | 🔒 Gated on the `pkcore` release |
-| `KuhnLearner` step-by-step CFR export | Planned |
-| `www/math.html` shell, navigation, shared controls | Planned |
-| Lessons 1–3 (count, expected value, bluff price) | Planned |
-| Lessons 4–5 (indifference, the alpha family) | Planned |
-| Lessons 6–7 (break it, learn it) | Planned |
-| Resources section and README link repair | Planned |
-| `cargo test` in the Makefile and CI | **Complete** (Phase 0; CI not yet run) |
+| `ProfileValue` in `pkcore` | **Complete** (0.27.0, on crates.io 2026-12-27) |
+| `KuhnMath` wrapper (`src/math.rs`) | **Complete** (Phase 1, 2026-12-27) |
+| `KuhnLearner` step-by-step CFR export | **Complete** (Phase 4, 2026-12-27) |
+| `www/math.html` shell, navigation, shared controls | **Complete** (Phase 2, 2026-12-27) |
+| Lessons 1–3 (count, expected value, bluff price) | **Complete** (Phase 2, 2026-12-27) |
+| Lessons 4–5 (indifference, the alpha family) | **Complete** (Phase 3, 2026-12-27) |
+| Lesson 6 (break it) | **Complete** (Phase 3, 2026-12-27) |
+| Lesson 7 (learn it) | **Complete** (Phase 4, 2026-12-27) |
+| Resources section and README link repair | **Complete** (Phase 5, 2026-12-27) |
+| `cargo test` in the Makefile and CI | **Complete** (Phase 0; passed in CI at `c1ffc88`) |
 
 ---
 
@@ -108,12 +109,12 @@ The math the page must teach, and must get right:
 | Deal, action, history, payoff | `KuhnState`, `KuhnGame` (`pkcore`) | ✅ |
 | Information set (what a player knows) | `KuhnInfoSet` (`pkcore`) | ✅ |
 | Equilibrium family | `KuhnStrategy::gto(alpha)` (`pkcore`) | ✅ |
-| Any strategy, good or bad | `TabularProfile` (`pkcore`) | ✅ in library, ❌ on site |
-| Best reply and gap | `BestResponse`, `NashGap` (`pkcore`) | ✅ in library, ❌ on site |
-| Expected value of a profile, and of each action | `ProfileValue` (new, in `pkcore`) | ❌ |
-| Twelve sliders as a strategy | `KuhnMath` (new, here) | ❌ |
-| Regret, one iteration at a time | `Cfr`, `InfoNode` → `KuhnLearner` (new) | ✅ in library, ❌ on site |
-| Lesson | `<section class="lesson">` in `www/math.html` (new) | ❌ |
+| Any strategy, good or bad | `TabularProfile` (`pkcore`) | ✅ |
+| Best reply and gap | `BestResponse`, `NashGap` (`pkcore`) | ✅ |
+| Expected value of a profile, and of each action | `ProfileValue` (`pkcore`) | ✅ |
+| Twelve sliders as a strategy | `KuhnMath` (`src/math.rs`) | ✅ |
+| Regret, one iteration at a time | `Cfr`, `InfoNode` → `KuhnLearner` | ✅ |
+| Lesson | `<section class="lesson">` in `www/math.html` | ✅ |
 
 ---
 
@@ -207,11 +208,11 @@ impl KuhnMath {
 
     /// Scores any strategy. `mix` holds the chance of Bet or Call at each info set.
     /// JSON: `{ value, best_response: [p0, p1], nash_conv, exploitability,
-    ///          replies: [[f64; 12]; 2] }`
+    ///          replies: [mix, mix] }`; the other player's places are null
     pub fn score(mix: &[f64]) -> String;
 
     /// The value of each action at one info set, against `mix`.
-    /// JSON: `{ actions: [{ action, value }], reachable }`
+    /// JSON: `{ actions: [{ action, value }], reachable }`; `value` is null if unreachable
     pub fn spot(mix: &[f64], card: &str, history: &str) -> String;
 }
 ```
@@ -245,7 +246,7 @@ impl KuhnLearner {
     pub fn new() -> Result<KuhnLearner, JsError>;
 
     /// Runs `iterations` more, then reports.
-    /// JSON: `{ iteration, nash_conv, rows: [{ player, history, card,
+    /// JSON: `{ iteration, nash_conv, current_nash_conv, rows: [{ player, history, card,
     ///          regret: [f64; 2], current: f64, average: f64 }] }`
     pub fn step(&mut self, iterations: u32) -> String;
 }
@@ -299,7 +300,7 @@ noted.
 The README's "Analysis of Kuhn Poker" link is dead (HTTP 404). An
 [archived copy](https://web.archive.org/web/20260411014657/http://www.eprisner.de/MAT109/AnalysisKUHNPOKER.html)
 works. Three README links (two on Medium, one on plainenglish.io) answered 403
-to a script. A person must open them before they go on the page.
+to a script. The project owner opened all three on 2026-12-27, and they work.
 
 ---
 
@@ -326,57 +327,59 @@ to a script. A person must open them before they go on the page.
 Work in `pkcore` (1a, 1b). Phase 0 and the page shell (item 4) do not wait for
 it.
 
-- [ ] **1a.** Add `ProfileValue` to `pkcore/src/games/extensive.rs`. Tests, on
+- [x] **1a.** Add `ProfileValue` to `pkcore/src/games/extensive.rs`. Tests, on
   Kuhn: `every_kuhn_equilibrium_is_worth_minus_one_eighteenth`,
   `uniform_kuhn_is_worth_one_eighth`, `the_values_add_to_zero`,
   `mixed_actions_are_worth_the_same`, `an_unreached_info_set_has_no_value`,
   `a_missing_row_is_an_error`. Test one Leduc profile too, so the code is not
   Kuhn-only by accident.
-- [ ] **1b.** Correct the "12 terminal nodes" comments (see Upstream note).
+- [x] **1b.** Correct the "12 terminal nodes" comments (see Upstream note).
   Release `pkcore`.
 
 Work here, after that release:
 
-- [ ] **1c.** Raise the `pkcore` version in `Cargo.toml`. All current tests
+- [x] **1c.** Raise the `pkcore` version in `Cargo.toml`. All current tests
   must still pass.
-- [ ] **1d.** Add `src/math.rs`. Test first: `the_game_has_thirty_endings`.
-- [ ] **2.** `equilibrium` and `score`. Tests:
+- [x] **1d.** Add `src/math.rs`. Test first: `the_game_has_thirty_endings`.
+- [x] **2.** `equilibrium` and `score`. Tests:
   `every_alpha_is_an_equilibrium`, `uniform_play_is_far_from_equilibrium`,
   `each_preset_leak_has_its_known_price`, `a_bad_mix_is_an_error`.
-- [ ] **3.** `spot`. Tests: `a_mixed_spot_is_indifferent`,
+- [x] **3.** `spot`. Tests: `a_mixed_spot_is_indifferent`,
   `an_unreachable_spot_says_so`.
 
 ### Phase 2 — The page and lessons 1–3
 
-- [ ] **4.** Add `math.html`, `math.css`, `math.js`, the links both ways, and
+- [x] **4.** Add `math.html`, `math.css`, `math.js`, the links both ways, and
   the lesson layout. Add `tests/math.spec.ts`: the page loads, both links work,
   and there are no console errors.
-- [ ] **5.** Lesson 1, the tree, drawn from `KuhnMath::game`.
-- [ ] **6.** Lesson 2, the value of a spot, from `KuhnMath::spot`.
-- [ ] **7.** Lesson 3, the price of a bluff, from `KuhnMath::spot`.
+- [x] **5.** Lesson 1, the tree, drawn from `KuhnMath::game`.
+- [x] **6.** Lesson 2, the value of a spot, from `KuhnMath::spot`.
+- [x] **7.** Lesson 3, the price of a bluff, from `KuhnMath::spot`.
 
 ### Phase 3 — Lessons 4–6
 
-- [ ] **8.** Lesson 4, two sliders and P0's best reply.
-- [ ] **9.** Lesson 5, the alpha family.
-- [ ] **10.** Lesson 6, 12 sliders, presets and the best reply in words. Keep
+- [x] **8.** Lesson 4, two sliders and P0's best reply.
+- [x] **9.** Lesson 5, the alpha family.
+- [x] **10.** Lesson 6, 12 sliders, presets and the best reply in words. Keep
   the strategy in the URL hash, so a reader can share a leak.
 
 ### Phase 4 — Lesson 7
 
-- [ ] **11.** Turn on `features = ["tabular"]` for `pkcore` in `Cargo.toml`.
-  Record the `.wasm` size before and after.
-- [ ] **12.** `KuhnLearner`. Tests: `split_steps_equal_one_long_run`,
+- [x] **11.** Turn on `features = ["tabular"]` for `pkcore` in `Cargo.toml`.
+  Record the `.wasm` size before and after. Measured with item 12: 182,828 to
+  204,439 bytes (79,047 to 85,693 with gzip).
+- [x] **12.** `KuhnLearner`. Tests: `split_steps_equal_one_long_run`,
   `the_learner_reaches_an_equilibrium`.
-- [ ] **13.** The stepper, the regret table and the gap curve. Time a
+- [x] **13.** The stepper, the regret table and the gap curve. Time a
   10,000-iteration run in the browser. If it takes over 100 ms, split it.
+  Measured: the slowest 1,000 steps took about 10 ms in Chromium, charts included.
 
 ### Phase 5 — Resources and release
 
-- [ ] **14.** Add the resources section and the Read more lines. Open the three
+- [x] **14.** Add the resources section and the Read more lines. Open the three
   403 links by hand. Repair the dead README link.
-- [ ] **15.** Add the page to the README and raise the version in `Cargo.toml`.
-- [ ] **16.** Flip this Status table and write the corrigendum.
+- [x] **15.** Add the page to the README and raise the version in `Cargo.toml`.
+- [x] **16.** Flip this Status table and write the corrigendum.
 
 ---
 
@@ -456,8 +459,7 @@ tests named in 0a and 0c may change.
 ## Dependencies
 
 - **Blocks:** nothing.
-- **Blocked by:** a `pkcore` release with `ProfileValue` (Phases 1 to 3).
-  Phase 0 is free to start. `pkcore` work needs its own EPIC number, claimed in
+- **Blocked by:** nothing. `pkcore` 0.27.0 has `ProfileValue`. `pkcore` work needs its own EPIC number, claimed in
   `pkdocs/reference/epic-numbering.md`, if it gets an EPIC there.
 - **Built on:** EPIC-WEB-01 (strategy calls), EPIC-WEB-02 (info-set order),
   EPIC-WEB-03 (CFR panel).
@@ -497,3 +499,26 @@ Exit criteria:
 `pkcore`'s Kuhn docs (`src/games/kuhn.rs:5`, `:807` in 0.26.0) say the tree has
 12 terminal nodes. It has 30; 12 is the number of information sets. The page
 must say 30. Item 1b fixes the comment in `pkcore`.
+
+## Implementation corrigendum
+
+Added 2026-12-27. Where the built page differs from the design above:
+
+1. **Lesson 4 has two charts,** one for each slider. Each shows P0's best reply
+   when only that slider moves.
+2. **Lesson 5 draws what P0 earns against the best P1.** Against an equilibrium
+   P1, both Queens earn −1/18, so the chart could not tell them apart. A
+   checkbox stops the Queen from keeping up, and the line then falls to −1/6.
+3. **`KuhnLearner::step` also returns `current_nash_conv`,** the gap of the plan
+   the next step will play. Lesson 7 needs both gaps to show that only the
+   average settles.
+4. **The page address** uses `#mix=` and 12 whole numbers of sixtieths. A bad
+   address is ignored.
+5. **The reading list has 17 links.** It adds `pkcore`, the archived course page,
+   and the three links that a script could not check.
+
+Not done: exit criterion 5. Nobody has yet read lessons 1 to 4 cold and then
+explained why P1's Jack bluffs 1/3.
+
+Old debt, not touched: the free functions in `src/lib.rs`, and the trainer's CFR
+"Step" button, which is cut off at 360 px.
