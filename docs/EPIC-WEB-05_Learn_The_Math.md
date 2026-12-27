@@ -1,6 +1,6 @@
 # EPIC-WEB-05: Learn the Math Behind the Game (MATH)
 
-**Status: Phases 0 and 1 built** (2026-12-27). Line numbers cite `4039ac6`, before Phase 0.
+**Status: Phases 0 to 2 built** (2026-12-27). Line numbers cite `4039ac6`, before Phase 0.
 **Depends on:** EPIC-WEB-01, EPIC-WEB-02, EPIC-WEB-03; `pkcore` (`games::extensive`, `tabular` feature).
 Uses `pkcore` 0.27.0, the first version with `ProfileValue`.
 
@@ -10,7 +10,7 @@ Uses `pkcore` 0.27.0, the first version with `ProfileValue`.
 - **Why:** the trainer shows the right numbers but never says where they come from, and some of its text is wrong.
 - **Shape:** `pkcore` gains `ProfileValue`, which scores any strategy for any small game. `KuhnMath` here is a thin wrapper that turns 12 sliders into JSON.
 - **Proves it:** `cargo test` pins each number the lessons teach; Playwright moves each control and reads the result.
-- **Status:** Partly built. Phases 0 and 1 are done; the page is not started.
+- **Status:** Partly built. Phases 0 to 2 are done: the page has lessons 1 to 3.
 
 ---
 
@@ -64,8 +64,8 @@ Each was checked with `pkcore 0.26.0` on 2026-12-26.
 | `ProfileValue` in `pkcore` | **Complete** (0.27.0, on crates.io 2026-12-27) |
 | `KuhnMath` wrapper (`src/math.rs`) | **Complete** (Phase 1, 2026-12-27) |
 | `KuhnLearner` step-by-step CFR export | Planned |
-| `www/math.html` shell, navigation, shared controls | Planned |
-| Lessons 1–3 (count, expected value, bluff price) | Planned |
+| `www/math.html` shell, navigation, shared controls | **Complete** (Phase 2, 2026-12-27) |
+| Lessons 1–3 (count, expected value, bluff price) | **Complete** (Phase 2, 2026-12-27) |
 | Lessons 4–5 (indifference, the alpha family) | Planned |
 | Lessons 6–7 (break it, learn it) | Planned |
 | Resources section and README link repair | Planned |
@@ -110,10 +110,10 @@ The math the page must teach, and must get right:
 | Equilibrium family | `KuhnStrategy::gto(alpha)` (`pkcore`) | ✅ |
 | Any strategy, good or bad | `TabularProfile` (`pkcore`) | ✅ in library, ❌ on site |
 | Best reply and gap | `BestResponse`, `NashGap` (`pkcore`) | ✅ in library, ❌ on site |
-| Expected value of a profile, and of each action | `ProfileValue` (`pkcore`) | ✅ in library, ❌ on site |
-| Twelve sliders as a strategy | `KuhnMath` (`src/math.rs`) | ✅ in crate, ❌ on site |
+| Expected value of a profile, and of each action | `ProfileValue` (`pkcore`) | ✅ |
+| Twelve sliders as a strategy | `KuhnMath` (`src/math.rs`) | ✅ (`score` waits for lesson 4) |
 | Regret, one iteration at a time | `Cfr`, `InfoNode` → `KuhnLearner` (new) | ✅ in library, ❌ on site |
-| Lesson | `<section class="lesson">` in `www/math.html` (new) | ❌ |
+| Lesson | `<section class="lesson">` in `www/math.html` | 3 of 7 |
 
 ---
 
@@ -348,12 +348,12 @@ Work here, after that release:
 
 ### Phase 2 — The page and lessons 1–3
 
-- [ ] **4.** Add `math.html`, `math.css`, `math.js`, the links both ways, and
+- [x] **4.** Add `math.html`, `math.css`, `math.js`, the links both ways, and
   the lesson layout. Add `tests/math.spec.ts`: the page loads, both links work,
   and there are no console errors.
-- [ ] **5.** Lesson 1, the tree, drawn from `KuhnMath::game`.
-- [ ] **6.** Lesson 2, the value of a spot, from `KuhnMath::spot`.
-- [ ] **7.** Lesson 3, the price of a bluff, from `KuhnMath::spot`.
+- [x] **5.** Lesson 1, the tree, drawn from `KuhnMath::game`.
+- [x] **6.** Lesson 2, the value of a spot, from `KuhnMath::spot`.
+- [x] **7.** Lesson 3, the price of a bluff, from `KuhnMath::spot`.
 
 ### Phase 3 — Lessons 4–6
 
