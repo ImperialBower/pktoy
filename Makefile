@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build build-release serve lint test-rust check-deps install-playwright test test-ui clean
+.PHONY: help build build-release serve lint test-rust check-deps install-playwright test test-ui ayce clean
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-20s %s\n", $$1, $$2}'
@@ -35,6 +35,9 @@ test: build ## Build, then run the browser tests
 
 test-ui: build ## Open the Playwright window
 	npx playwright test --ui
+
+# All You Can Eat: every check that CI runs, quickest first. Run it before you push.
+ayce: lint test-rust check-deps test ## Run every check: lint, Rust tests, deps, browser tests
 
 clean: ## Delete build output
 	cargo clean

@@ -21,6 +21,12 @@ pub enum ShimError {
     NoStrategy(String),
     /// A strategy sent as text that cannot be read, or that is not for Leduc.
     Rows(String),
+    /// Text that is not the name of a leak.
+    Leak(String),
+    /// Text that is not the name of a way to learn.
+    Method(String),
+    /// A seat that is not 0 or 1.
+    Seat(usize),
     /// `pkcore` said no.
     Rules(PKError),
 }
@@ -35,6 +41,9 @@ impl fmt::Display for ShimError {
             ShimError::NotAPlayersTurn => write!(f, "no player is to act"),
             ShimError::NoStrategy(info_set) => write!(f, "no strategy for {info_set}"),
             ShimError::Rows(reason) => write!(f, "not a Leduc strategy: {reason}"),
+            ShimError::Leak(text) => write!(f, "'{text}' is not a leak"),
+            ShimError::Method(text) => write!(f, "'{text}' is not a way to learn"),
+            ShimError::Seat(seat) => write!(f, "there is no seat {seat}"),
             ShimError::Rules(error) => write!(f, "pkcore: {error}"),
         }
     }

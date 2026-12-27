@@ -93,6 +93,11 @@ impl LeducTable {
         Json::of(Self::play(private, public, history, action))
     }
 
+    /// Shows a hand as it stands. Nothing is dealt and nobody acts.
+    pub fn look(private: &str, public: &str, history: &str) -> String {
+        Json::of(Self::seen(private, public, history))
+    }
+
     /// Every way round one can end with both players still in.
     pub fn round_one_lines() -> String {
         Json::of(Self::lines())
@@ -137,6 +142,11 @@ impl LeducTable {
             }
         }
         Ok(lines)
+    }
+
+    fn seen(private: &str, public: &str, history: &str) -> Result<HandView, ShimError> {
+        let game = LeducGame::default();
+        HandView::new(&game, &HandText::parse(private, public, history)?.state(&game)?)
     }
 
     fn play(private: &str, public: &str, history: &str, action: &str) -> Result<HandView, ShimError> {
@@ -225,6 +235,25 @@ mod table__tests {
         let round_two = LeducTable::play("KQ", "Q", "Bet,Call|Check", "Check").unwrap();
         assert_eq!(round_two.turn, "terminal");
         assert_eq!(round_two.payoff, Some([-3.0, 3.0]));
+    }
+
+    #[test]
+    fn a_look_changes_nothing() {
+        let hand = LeducTable::seen("QK", "J", "Bet,Call|Check").unwrap();
+        assert_eq!((hand.turn.as_str(), hand.chips, hand.payoff), ("player1", [3, 3], None));
+        assert_eq!((hand.private.as_str(), hand.public.as_str()), ("QK", "J"));
+        assert_eq!(hand.history, "Bet,Call|Check");
+        assert_eq!(hand, LeducTable::play("QK", "J", "Bet,Call", "Check").unwrap());
+    }
+
+    #[test]
+    fn a_look_at_a_hand_that_cannot_be_is_an_error() {
+        for (private, public, history) in [("JJ", "J", "Check,Check"), ("QK", "", "Call"), ("QK", "J", "Bet")] {
+            assert!(
+                LeducTable::seen(private, public, history).is_err(),
+                "{private} {public} {history}"
+            );
+        }
     }
 
     #[test]

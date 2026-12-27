@@ -157,3 +157,16 @@ test('no console errors on load', async ({ page }) => {
   await expect(page.locator('#app-version')).toHaveText(/^ v\d+\.\d+\.\d+$/);
   expect(errors).toEqual([]);
 });
+
+test('the header links to both repos', async ({ page }) => {
+  await open(page);
+  const subtitle = page.locator('.subtitle');
+  for (const [name, repo] of [
+    [/^Leduc Trainer v\d+\.\d+\.\d+$/, 'pktoy-leduc'],
+    [/^pkcore$/, 'pkcore'],
+  ] as const) {
+    const link = subtitle.getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', `https://github.com/ImperialBower/${repo}`);
+    await expect(link).toHaveAttribute('rel', 'noopener');
+  }
+});
