@@ -1,6 +1,6 @@
 # EPIC-WEB-05: Learn the Math Behind the Game (MATH)
 
-**Status: Phases 0 to 2 built** (2026-12-27). Line numbers cite `4039ac6`, before Phase 0.
+**Status: Phases 0 to 3 built** (2026-12-27). Line numbers cite `4039ac6`, before Phase 0.
 **Depends on:** EPIC-WEB-01, EPIC-WEB-02, EPIC-WEB-03; `pkcore` (`games::extensive`, `tabular` feature).
 Uses `pkcore` 0.27.0, the first version with `ProfileValue`.
 
@@ -10,7 +10,7 @@ Uses `pkcore` 0.27.0, the first version with `ProfileValue`.
 - **Why:** the trainer shows the right numbers but never says where they come from, and some of its text is wrong.
 - **Shape:** `pkcore` gains `ProfileValue`, which scores any strategy for any small game. `KuhnMath` here is a thin wrapper that turns 12 sliders into JSON.
 - **Proves it:** `cargo test` pins each number the lessons teach; Playwright moves each control and reads the result.
-- **Status:** Partly built. Phases 0 to 2 are done: the page has lessons 1 to 3.
+- **Status:** Partly built. Phases 0 to 3 are done: the page has lessons 1 to 6.
 
 ---
 
@@ -66,8 +66,9 @@ Each was checked with `pkcore 0.26.0` on 2026-12-26.
 | `KuhnLearner` step-by-step CFR export | Planned |
 | `www/math.html` shell, navigation, shared controls | **Complete** (Phase 2, 2026-12-27) |
 | Lessons 1–3 (count, expected value, bluff price) | **Complete** (Phase 2, 2026-12-27) |
-| Lessons 4–5 (indifference, the alpha family) | Planned |
-| Lessons 6–7 (break it, learn it) | Planned |
+| Lessons 4–5 (indifference, the alpha family) | **Complete** (Phase 3, 2026-12-27) |
+| Lesson 6 (break it) | **Complete** (Phase 3, 2026-12-27) |
+| Lesson 7 (learn it) | Planned |
 | Resources section and README link repair | Planned |
 | `cargo test` in the Makefile and CI | **Complete** (Phase 0; CI not yet run) |
 
@@ -108,12 +109,12 @@ The math the page must teach, and must get right:
 | Deal, action, history, payoff | `KuhnState`, `KuhnGame` (`pkcore`) | ✅ |
 | Information set (what a player knows) | `KuhnInfoSet` (`pkcore`) | ✅ |
 | Equilibrium family | `KuhnStrategy::gto(alpha)` (`pkcore`) | ✅ |
-| Any strategy, good or bad | `TabularProfile` (`pkcore`) | ✅ in library, ❌ on site |
-| Best reply and gap | `BestResponse`, `NashGap` (`pkcore`) | ✅ in library, ❌ on site |
+| Any strategy, good or bad | `TabularProfile` (`pkcore`) | ✅ |
+| Best reply and gap | `BestResponse`, `NashGap` (`pkcore`) | ✅ |
 | Expected value of a profile, and of each action | `ProfileValue` (`pkcore`) | ✅ |
-| Twelve sliders as a strategy | `KuhnMath` (`src/math.rs`) | ✅ (`score` waits for lesson 4) |
+| Twelve sliders as a strategy | `KuhnMath` (`src/math.rs`) | ✅ |
 | Regret, one iteration at a time | `Cfr`, `InfoNode` → `KuhnLearner` (new) | ✅ in library, ❌ on site |
-| Lesson | `<section class="lesson">` in `www/math.html` | 3 of 7 |
+| Lesson | `<section class="lesson">` in `www/math.html` | 6 of 7 |
 
 ---
 
@@ -357,9 +358,9 @@ Work here, after that release:
 
 ### Phase 3 — Lessons 4–6
 
-- [ ] **8.** Lesson 4, two sliders and P0's best reply.
-- [ ] **9.** Lesson 5, the alpha family.
-- [ ] **10.** Lesson 6, 12 sliders, presets and the best reply in words. Keep
+- [x] **8.** Lesson 4, two sliders and P0's best reply.
+- [x] **9.** Lesson 5, the alpha family.
+- [x] **10.** Lesson 6, 12 sliders, presets and the best reply in words. Keep
   the strategy in the URL hash, so a reader can share a leak.
 
 ### Phase 4 — Lesson 7

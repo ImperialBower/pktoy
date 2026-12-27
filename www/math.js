@@ -42,10 +42,10 @@ function svg(tag, attrs = {}, text) {
 }
 
 /** 15 of 60 → "1/4". */
-function fraction(steps) {
+function fraction(steps, of = STEPS) {
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-  const d = gcd(steps, STEPS);
-  return d === STEPS || steps === 0 ? String(steps / STEPS) : `${steps / d}/${STEPS / d}`;
+  const d = gcd(steps, of);
+  return steps % of === 0 ? String(steps / of) : `${steps / d}/${of / d}`;
 }
 
 /** Chips with a sign: "+0.50", "−1.00", "0.00". */
@@ -59,21 +59,72 @@ const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
 // ── Shared parts ──────────────────────────────────────────────────────────────
 
-/** A labelled slider in sixtieths. `onMove` gets the new number of steps. */
-function slider(label, steps, onMove) {
+/**
+ * A labelled slider that counts in steps: `n` means n/`of`, up to `max`.
+ * `onMove` gets the new number of steps. `text` is a shorter label to show.
+ */
+function slider(label, steps, onMove, { max = STEPS, of = STEPS, text = label } = {}) {
   const output = el('span', { className: 'slider-value' });
-  const input = el('input', { type: 'range', min: 0, max: STEPS, step: 1, value: steps });
+  const input = el('input', { type: 'range', min: 0, max, step: 1, value: steps });
   const show = () => {
-    output.textContent = fraction(Number(input.value));
+    output.textContent = fraction(Number(input.value), of);
     input.setAttribute('aria-valuetext', output.textContent);
   };
   input.addEventListener('input', () => { show(); onMove(Number(input.value)); });
   show();
   // The number is beside the label, not in it: a label should not change.
   input.setAttribute('aria-label', label);
-  return el('div', { className: 'slider' },
-    el('div', { className: 'slider-head' }, el('span', { textContent: label }), output),
+  const node = el('div', { className: 'slider' },
+    el('div', { className: 'slider-head' }, el('span', { textContent: text }), output),
     input);
+  return { node, input, set(n) { input.value = n; show(); } };
+}
+
+const PLOT = { left: 38, right: 280, top: 14, bottom: 184 };
+
+/**
+ * Draws a line chart. Places along x go from 0 to 1.
+ * `marks` is [x, [y of each series]]: where the slider is now.
+ */
+function lineChart(chart, { xTicks, xTitle, yTicks, low, high, digits, series, reference, marks }) {
+  const x = at => PLOT.left + at * (PLOT.right - PLOT.left);
+  const y = value => PLOT.top + (high - value) / (high - low) * (PLOT.bottom - PLOT.top);
+  const parts = [];
+  for (const v of yTicks) {
+    parts.push(
+      svg('line', { class: 'grid', x1: PLOT.left, x2: PLOT.right, y1: y(v), y2: y(v) }),
+      svg('text', { class: 'soft end', x: PLOT.left - 6, y: y(v) + 4.5 }, chips(v, digits)));
+  }
+  for (const [at, text] of xTicks) parts.push(svg('text', { class: 'soft', x: x(at), y: PLOT.bottom + 20 }, text));
+  parts.push(svg('text', { class: 'soft', x: x(0.5), y: PLOT.bottom + 40 }, xTitle));
+  if (reference !== undefined) {
+    parts.push(
+      svg('line', { class: 'reference', x1: PLOT.left, x2: PLOT.right, y1: y(reference), y2: y(reference) }),
+      svg('text', { class: 'soft start', x: PLOT.right + 7, y: y(reference) + 4.5 }, chips(reference, 4)));
+  }
+  for (const { style, name, points } of series) {
+    parts.push(svg('polyline', { class: 'series ' + style, points: points.map(([at, v]) => `${x(at)},${y(v)}`).join(' ') }));
+    if (name) parts.push(svg('text', { class: 'start', x: PLOT.right + 7, y: y(points.at(-1)[1]) + 4.5 }, name));
+  }
+  const [at, values] = marks;
+  parts.push(
+    svg('line', { class: 'marker', x1: x(at), x2: x(at), y1: PLOT.top, y2: PLOT.bottom }),
+    ...values.map((v, i) => svg('circle', { class: 'dot ' + series[i].style, cx: x(at), cy: y(v), r: 5 })));
+  chart.replaceChildren(...parts);
+}
+
+/** A click or a drag on the chart moves its slider. */
+function followPointer(chart, input) {
+  const follow = event => {
+    const box = chart.getBoundingClientRect();
+    const at = (event.clientX - box.left) / box.width * chart.viewBox.baseVal.width;
+    const share = Math.min(1, Math.max(0, (at - PLOT.left) / (PLOT.right - PLOT.left)));
+    input.value = Math.round(share * Number(input.max));
+    input.dispatchEvent(new Event('input'));
+  };
+  chart.classList.add('follows');
+  chart.addEventListener('pointerdown', follow);
+  chart.addEventListener('pointermove', event => { if (event.buttons) follow(event); });
 }
 
 /** One bar for each action, on a scale from −2 to +2 chips. */
@@ -308,7 +359,7 @@ function setUpValue() {
       return slider(label, Math.round(mix[place(h, card)] * STEPS), n => {
         mix[place(h, card)] = n / STEPS;
         drawValue();
-      });
+      }).node;
     }));
     $('value-note').textContent = `You are ${who}. The bars show what each of your actions is worth, in chips.`;
     drawValue();
@@ -330,58 +381,265 @@ function queenFacing(share) {
 }
 
 function setUpBluff() {
-  const plot = { left: 34, right: 318, top: 14, bottom: 184 };
-  const x = share => plot.left + share * (plot.right - plot.left);
-  const y = value => plot.top + (2 - value) / 4 * (plot.bottom - plot.top);
-  const chart = $('bluff-chart');
-  const marker = svg('g');
-
-  // The chart. The lines are pkcore's values, joined up.
-  for (const v of [-2, -1, 0, 1, 2]) {
-    chart.append(
-      svg('line', { class: 'grid', x1: plot.left, x2: plot.right, y1: y(v), y2: y(v) }),
-      svg('text', { class: 'soft end', x: plot.left - 6, y: y(v) + 4.5 }, chips(v, 0)));
-  }
-  for (const n of [0, 15, 30, 45, 60]) {
-    chart.append(svg('text', { class: 'soft', x: x(n / STEPS), y: plot.bottom + 20 }, fraction(n)));
-  }
-  chart.append(svg('text', { class: 'soft', x: (plot.left + plot.right) / 2, y: plot.bottom + 40 }, 'Share of bets that are bluffs'));
   const curve = Array.from({ length: 13 }, (_, i) => i / 12).map(share => [share, queenFacing(share).actions]);
-  ['passive', 'active'].forEach((name, i) => {
-    chart.append(
-      svg('polyline', {
-        class: 'series ' + name,
-        points: curve.map(([share, actions]) => `${x(share)},${y(actions[i].value)}`).join(' '),
-      }),
-      svg('text', { class: 'start', x: plot.right + 7, y: y(curve.at(-1)[1][i].value) + 4.5 }, curve.at(-1)[1][i].action));
-  });
-  chart.append(marker);
+  const series = ['passive', 'active'].map((style, i) => ({
+    style,
+    name: curve[0][1][i].action,
+    points: curve.map(([share, actions]) => [share, actions[i].value]),
+  }));
 
   function draw(n) {
     const spot = queenFacing(n / STEPS);
     drawBars($('bluff-bars'), spot);
     $('bluff-verdict').textContent = verdict(spot);
-    marker.replaceChildren(
-      svg('line', { class: 'marker', x1: x(n / STEPS), x2: x(n / STEPS), y1: plot.top, y2: plot.bottom }),
-      ...spot.actions.map(({ value }, i) =>
-        svg('circle', { class: 'dot ' + ['passive', 'active'][i], cx: x(n / STEPS), cy: y(value), r: 5 })));
+    lineChart($('bluff-chart'), {
+      yTicks: [-2, -1, 0, 1, 2], low: -2, high: 2, digits: 0,
+      xTicks: [0, 15, 30, 45, 60].map(t => [t / STEPS, fraction(t)]),
+      xTitle: 'Share of bets that are bluffs',
+      series,
+      marks: [n / STEPS, spot.actions.map(a => a.value)],
+    });
   }
 
   const start = 20;
   const control = slider('Share of bets that are bluffs', start, draw);
-  $('bluff-slider').append(control);
+  $('bluff-slider').append(control.node);
+  followPointer($('bluff-chart'), control.input);
   draw(start);
+}
 
-  const follow = event => {
-    const box = chart.getBoundingClientRect();
-    const at = (event.clientX - box.left) / box.width * chart.viewBox.baseVal.width;
-    const share = (at - plot.left) / (plot.right - plot.left);
-    const input = control.querySelector('input');
-    input.value = Math.round(Math.min(1, Math.max(0, share)) * STEPS);
-    input.dispatchEvent(new Event('input'));
+// ── Lesson 4: why 1/3 ─────────────────────────────────────────────────────────
+
+/** Perfect play, but P1's Jack bluffs `bluff` and P1's Queen calls `call`. */
+function p1Plays(bluff, call) {
+  const mix = ask('equilibrium', 0).mix;
+  mix[place('Check', 'J')] = bluff;
+  mix[place('Bet', 'Q')] = call;
+  return mix;
+}
+
+function setUpWhy() {
+  const state = { bluff: 0, call: 0 };
+  const best = (bluff, call) => ask('score', p1Plays(bluff / STEPS, call / STEPS)).best_response[0];
+  const lowest = best(20, 20);
+  const all = Array.from({ length: STEPS + 1 }, (_, n) => n);
+
+  function drawOne(id, name, at) {
+    lineChart($(id), {
+      yTicks: [0, 0.1, 0.2, 0.3], low: -0.1, high: 0.35, digits: 1,
+      xTicks: [0, 20, 40, 60].map(n => [n / STEPS, fraction(n)]),
+      xTitle: name,
+      reference: lowest,
+      series: [{ style: 'active', points: all.map(n => [n / STEPS, at(n)]) }],
+      marks: [state[id === 'why-bluff-chart' ? 'bluff' : 'call'] / STEPS, [best(state.bluff, state.call)]],
+    });
+  }
+
+  function draw() {
+    const { bluff, call } = state;
+    $('why-best').textContent = chips(best(bluff, call), 4);
+
+    const mix = p1Plays(bluff / STEPS, call / STEPS);
+    const gain = (card, history) => {
+      const [passive, active] = ask('spot', mix, card, history).actions;
+      return active.value - passive.value;
+    };
+    const jack = gain('J', ''), queen = gain('Q', 'Check,Bet');
+    const says = [];
+    if (jack > SAME) says.push('P0 bets every Jack, because your Queen folds too often.');
+    if (jack < -SAME) says.push('P0 never bets a Jack, because your Queen calls too often.');
+    if (queen > SAME) says.push('P0 calls with every Queen, because your Jack bluffs too often.');
+    if (queen < -SAME) says.push('P0 folds every Queen to a bet, because your Jack does not bluff enough.');
+    $('why-verdict').textContent = says.join(' ')
+      || 'P0’s Jack and Queen earn the same either way. P0 cannot do better than this.';
+
+    drawOne('why-bluff-chart', 'Your Jack bluffs', n => best(n, call));
+    drawOne('why-call-chart', 'Your Queen calls', n => best(bluff, n));
+  }
+
+  const jack = slider('Your Jack bluffs after a check', state.bluff, n => { state.bluff = n; draw(); });
+  const queen = slider('Your Queen calls a bet', state.call, n => { state.call = n; draw(); });
+  $('why-sliders').append(jack.node, queen.node);
+  followPointer($('why-bluff-chart'), jack.input);
+  followPointer($('why-call-chart'), queen.input);
+  draw();
+}
+
+// ── Lesson 5: the alpha family ────────────────────────────────────────────────
+
+function setUpFamily() {
+  const PARTS = 36; // alpha moves in thirty-sixths, and stops at 12: 1/3
+  const TOP = 12;
+  const keep = $('family-keep');
+
+  function p0Plays(n, keepsUp) {
+    const mix = ask('equilibrium', n / PARTS).mix;
+    if (!keepsUp) mix[place('Check,Bet', 'Q')] = 1 / 3;
+    return mix;
+  }
+  const earns = (n, keepsUp) => -ask('score', p0Plays(n, keepsUp)).best_response[1];
+
+  const all = Array.from({ length: TOP + 1 }, (_, n) => n);
+  const lines = [true, false].map(keepsUp => all.map(n => [n / TOP, earns(n, keepsUp)]));
+
+  function draw(n) {
+    const mix = p0Plays(n, keep.checked);
+    $('family-chances').replaceChildren(...[
+      ['Jack bets', '', 'J'],
+      ['King bets', '', 'K'],
+      ['Queen calls', 'Check,Bet', 'Q'],
+    ].map(([name, history, card]) => {
+      const chance = mix[place(history, card)];
+      const fill = el('span', { className: 'bar-fill from-left' });
+      fill.style.width = `${chance * 100}%`;
+      return el('div', { className: 'bar-row wide-name' },
+        el('span', { className: 'bar-name', textContent: name }),
+        el('span', { className: 'bar-track plain' }, fill),
+        el('span', { className: 'bar-value', textContent: fraction(Math.round(chance * PARTS), PARTS) }));
+    }));
+
+    const value = earns(n, keep.checked);
+    const lost = earns(n, true) - value;
+    $('family-value').textContent = chips(value, 4);
+    $('family-verdict').textContent = lost > SAME
+      ? `P1 bluffs with every Jack, because P0’s Queen folds too often. It costs P0 ${lost.toFixed(4)} chips per hand.`
+      : 'P1 cannot push P0 any lower. This is a perfect plan for P0.';
+
+    lineChart($('family-chart'), {
+      yTicks: [0, -0.1, -0.2], low: -0.2, high: 0, digits: 1,
+      xTicks: [0, 3, 6, 9, 12].map(i => [i / TOP, fraction(i, PARTS)]),
+      xTitle: 'Alpha',
+      series: [
+        { style: 'passive', name: 'Keeps up', points: lines[0] },
+        { style: 'active', name: 'Stays at 1/3', points: lines[1] },
+      ],
+      marks: [n / TOP, lines.map(line => line[n][1])],
+    });
+  }
+
+  const alpha = slider('Alpha', TOP / 2, draw, { max: TOP, of: PARTS });
+  $('family-slider').append(alpha.node);
+  keep.addEventListener('change', () => draw(Number(alpha.input.value)));
+  followPointer($('family-chart'), alpha.input);
+  draw(TOP / 2);
+}
+
+// ── Lesson 6: break it ────────────────────────────────────────────────────────
+
+/** A plan in the page address: `#mix=` and 12 numbers of sixtieths. */
+const Address = {
+  read() {
+    const match = window.location.hash.match(/^#mix=(\d+(?:,\d+){11})$/);
+    const plan = match?.[1].split(',').map(Number);
+    return plan?.every(n => n <= STEPS) ? plan : null;
+  },
+  write(plan) {
+    window.history.replaceState(null, '', '#mix=' + plan.join(','));
+  },
+};
+
+/**
+ * What `player` should change to play `reply`, as lines of text.
+ * Choices that make no difference are left out.
+ */
+function advice(player, plan, reply) {
+  const played = plan.map((n, i) => reply[i] ?? n / STEPS);
+  const matters = (history, card) => {
+    const { actions, reachable } = ask('spot', played, card, history);
+    return reachable && Math.abs(actions[1].value - actions[0].value) > SAME;
   };
-  chart.addEventListener('pointerdown', follow);
-  chart.addEventListener('pointermove', event => { if (event.buttons) follow(event); });
+  return MOMENTS.filter(m => m.who === player).flatMap(m => CARDS.flatMap(card => {
+    const i = place(m.history, card);
+    // A card that P0 should bet at once never gets to the second choice.
+    const skipped = m.history === 'Check,Bet' && reply[place('', card)] === 1 && matters('', card);
+    if (skipped || !matters(m.history, card) || plan[i] === reply[i] * STEPS) return [];
+    return [`${m.when} with ${card}: ${reply[i] === 1 ? 'always' : 'never'} ${m.action.toLowerCase()}. Now: ${fraction(plan[i])}.`];
+  }));
+}
+
+function setUpLeaks() {
+  const perfect = ask('equilibrium', 1 / 3).mix.map(chance => Math.round(chance * STEPS));
+  const withLeak = (history, card, n) => perfect.with(place(history, card), n);
+  const presets = [
+    ['Perfect play', perfect],
+    ['P1’s Jack never bluffs', withLeak('Check', 'J', 0)],
+    ['P1’s Queen always calls', withLeak('Bet', 'Q', STEPS)],
+    ['P1’s Queen never calls', withLeak('Bet', 'Q', 0)],
+    ['P0’s Jack never bluffs', withLeak('', 'J', 0)],
+    ['Flip a coin every time', perfect.map(() => STEPS / 2)],
+  ];
+  const plan = [...perfect];
+  const controls = [];
+  let saving;
+
+  function draw() {
+    const { value, best_response, nash_conv, replies } = ask('score', plan.map(n => n / STEPS));
+    const now = [value, -value];
+
+    $('leaks-table').tBodies[0].replaceChildren(...['P0', 'P1'].map((player, i) => {
+      const cells = { now: chips(now[i], 4), best: chips(best_response[i], 4), missing: Math.abs(best_response[i] - now[i]).toFixed(4) };
+      const row = el('tr', {}, el('th', { scope: 'row', textContent: player }));
+      row.dataset.player = player;
+      for (const [column, textContent] of Object.entries(cells)) {
+        const cell = el('td', { textContent });
+        cell.dataset.column = column;
+        row.append(cell);
+      }
+      return row;
+    }));
+
+    $('leaks-gap').textContent = Math.abs(nash_conv).toFixed(4);
+    $('leaks-verdict').textContent = nash_conv < SAME
+      ? 'Nobody can do better by changing alone. This is a perfect plan for both players.'
+      : 'Somebody can do better. See how below.';
+
+    $('leaks-replies').replaceChildren(...['P0', 'P1'].map((player, i) => {
+      const lines = advice(player, plan, replies[i]);
+      const box = el('div', {}, el('p', {
+        textContent: lines.length ? `${player} should change this:` : `${player} has nothing to change.`,
+      }));
+      if (lines.length) box.append(el('ul', {}, ...lines.map(textContent => el('li', { textContent }))));
+      box.dataset.player = player;
+      return box;
+    }));
+
+    for (const [i, button] of [...$('leaks-presets').children].entries()) {
+      button.setAttribute('aria-pressed', String(presets[i][1].every((n, j) => n === plan[j])));
+    }
+  }
+
+  function changed() {
+    draw();
+    // Browsers limit how often a page may change its address, so wait for a pause.
+    clearTimeout(saving);
+    saving = setTimeout(() => Address.write(plan), 250);
+  }
+
+  function load(steps) {
+    steps.forEach((n, i) => { plan[i] = n; controls[i].set(n); });
+    draw();
+  }
+
+  $('leaks-presets').append(...presets.map(([textContent, steps]) => {
+    const button = el('button', { type: 'button', textContent });
+    button.addEventListener('click', () => { load(steps); changed(); });
+    return button;
+  }));
+
+  $('leaks-sliders').append(...MOMENTS.map(m => el('fieldset', {},
+    el('legend', { textContent: `${m.when}: chance to ${m.action.toLowerCase()}` }),
+    ...CARDS.map(card => {
+      const i = place(m.history, card);
+      controls[i] = slider(`${m.when} with ${card}: chance to ${m.action.toLowerCase()}`, plan[i],
+        n => { plan[i] = n; changed(); }, { text: card });
+      return controls[i].node;
+    }))));
+
+  load(Address.read() ?? perfect);
+  window.addEventListener('hashchange', () => {
+    const shared = Address.read();
+    if (shared) load(shared);
+  });
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
@@ -395,6 +653,9 @@ async function boot() {
     setUpSize();
     setUpValue();
     setUpBluff();
+    setUpWhy();
+    setUpFamily();
+    setUpLeaks();
   } catch (e) {
     console.error(e);
     for (const status of document.querySelectorAll('.toy-status')) {
@@ -404,6 +665,9 @@ async function boot() {
   }
   for (const status of document.querySelectorAll('.toy-status')) status.hidden = true;
   for (const body of document.querySelectorAll('.toy-body')) body.hidden = false;
+  // The toys change the height of the page, so go to the linked lesson now.
+  if (Address.read()) $('leaks').scrollIntoView();
+  else if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   document.body.dataset.ready = 'true';
 }
 

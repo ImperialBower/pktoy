@@ -25,8 +25,8 @@ test('the page loads with no errors', async ({ page }) => {
   page.on('pageerror', e => errors.push(String(e)));
 
   await openMath(page);
-  await expect(page.locator('.lesson')).toHaveCount(3);
-  await expect(page.locator('.toy-body:visible')).toHaveCount(3);
+  await expect(page.locator('.lesson')).toHaveCount(6);
+  await expect(page.locator('.toy-body:visible')).toHaveCount(6);
   expect(errors).toEqual([]);
 });
 
@@ -41,7 +41,7 @@ test('the trainer and the math page link to each other', async ({ page }) => {
 
 test('the contents list goes to each lesson', async ({ page }) => {
   await openMath(page);
-  for (const id of ['size', 'value', 'bluff']) {
+  for (const id of ['size', 'value', 'bluff', 'why', 'family', 'leaks']) {
     await page.locator(`nav a[href="#${id}"]`).click();
     await expect(page.locator(`#${id} h2`)).toBeInViewport();
   }
@@ -56,14 +56,14 @@ test('links that leave the site are marked noopener', async ({ page }) => {
 
 test('each derivation starts closed', async ({ page }) => {
   await openMath(page);
-  await expect(page.locator('.lesson details')).toHaveCount(3);
+  await expect(page.locator('.lesson details')).toHaveCount(6);
   await expect(page.locator('.lesson details[open]')).toHaveCount(0);
 });
 
 test('without WASM the text stays and each toy says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
   await page.goto('/math.html');
-  await expect(page.locator('.toy-status:visible')).toHaveCount(3);
+  await expect(page.locator('.toy-status:visible')).toHaveCount(6);
   for (const status of await page.locator('.toy-status').all()) {
     await expect(status).toContainText('could not load');
   }
@@ -162,17 +162,17 @@ test.describe('lesson 2, the value of a spot', () => {
 
   test('more bluffs make a call worth more', async ({ page }) => {
     await openMath(page);
-    await page.getByLabel('P0 opens with J').fill('60');
+    await page.locator('#value').getByLabel('P0 opens with J').fill('60');
     await expect(value(page, '#value', 'Call')).toHaveText('0.00');
-    await page.getByLabel('P0 opens with J').fill('0');
+    await page.locator('#value').getByLabel('P0 opens with J').fill('0');
     await expect(value(page, '#value', 'Call')).toHaveText('−2.00');
     await expect(page.locator('#value-verdict')).toContainText('Fold is better');
   });
 
   test('a spot nobody reaches has no value', async ({ page }) => {
     await openMath(page);
-    await page.getByLabel('P0 opens with J').fill('0');
-    await page.getByLabel('P0 opens with K').fill('0');
+    await page.locator('#value').getByLabel('P0 opens with J').fill('0');
+    await page.locator('#value').getByLabel('P0 opens with K').fill('0');
     await expect(page.locator('#value-verdict')).toContainText('never gets here');
     await expect(value(page, '#value', 'Call')).toHaveText('–');
   });
@@ -194,7 +194,7 @@ test.describe('lesson 2, the value of a spot', () => {
 
   test('a slider works from the keyboard', async ({ page }) => {
     await openMath(page);
-    const jack = page.getByLabel('P0 opens with J');
+    const jack = page.locator('#value').getByLabel('P0 opens with J');
     await jack.focus();
     await page.keyboard.press('Home');
     await expect(jack).toHaveValue('0');
@@ -240,4 +240,162 @@ test.describe('lesson 3, the price of a bluff', () => {
     expect(share).toBeGreaterThan(20);
     expect(share).toBeLessThan(40);
   });
+});
+
+// ── Lesson 4: why 1/3 ─────────────────────────────────────────────────────────
+
+test.describe('lesson 4, why exactly 1/3', () => {
+  async function play(page: Page, bluff: number, call: number): Promise<void> {
+    await page.getByLabel('Your Jack bluffs after a check').fill(String(bluff));
+    await page.getByLabel('Your Queen calls a bet').fill(String(call));
+  }
+
+  test('P0 earns least when both are 1/3', async ({ page }) => {
+    await openMath(page);
+    await play(page, 20, 20);
+    await expect(page.locator('#why-best')).toHaveText('−0.0556');
+    await expect(page.locator('#why-verdict')).toContainText('P0 cannot do better');
+
+    for (const [bluff, call, best] of [
+      [0, 20, '+0.0556'],
+      [20, 60, '+0.0556'],
+      [20, 0, '+0.1111'],
+      [19, 20, '−0.0500'],
+    ] as const) {
+      await play(page, bluff, call);
+      await expect(page.locator('#why-best')).toHaveText(best);
+    }
+  });
+
+  test('says how P0 uses each mistake', async ({ page }) => {
+    await openMath(page);
+    const verdict = page.locator('#why-verdict');
+    await play(page, 0, 0);
+    await expect(verdict).toContainText('P0 bets every Jack');
+    await expect(verdict).toContainText('P0 folds every Queen');
+    await play(page, 60, 60);
+    await expect(verdict).toContainText('P0 never bets a Jack');
+    await expect(verdict).toContainText('P0 calls with every Queen');
+  });
+
+  test('each chart moves its own slider', async ({ page }) => {
+    await openMath(page);
+    await play(page, 0, 0);
+    const chart = page.locator('#why-call-chart');
+    await chart.scrollIntoViewIfNeeded();
+    const box = (await chart.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    expect(Number(await page.getByLabel('Your Queen calls a bet').inputValue())).toBeGreaterThan(20);
+    await expect(page.getByLabel('Your Jack bluffs after a check')).toHaveValue('0');
+  });
+});
+
+// ── Lesson 5: the alpha family ────────────────────────────────────────────────
+
+test.describe('lesson 5, more than one right answer', () => {
+  test('every alpha is worth the same', async ({ page }) => {
+    await openMath(page);
+    for (const alpha of ['0', '5', '12']) {
+      await page.getByRole('slider', { name: 'Alpha' }).fill(alpha);
+      await expect(page.locator('#family-value')).toHaveText('−0.0556');
+    }
+  });
+
+  test('the King and the Queen follow the Jack', async ({ page }) => {
+    await openMath(page);
+    const chances = page.locator('#family-chances .bar-value');
+    await page.getByRole('slider', { name: 'Alpha' }).fill('0');
+    await expect(chances).toHaveText(['0', '0', '1/3']);
+    await page.getByRole('slider', { name: 'Alpha' }).fill('6');
+    await expect(chances).toHaveText(['1/6', '1/2', '1/2']);
+    await page.getByRole('slider', { name: 'Alpha' }).fill('12');
+    await expect(chances).toHaveText(['1/3', '1', '2/3']);
+  });
+
+  test('a Queen that does not keep up costs P0', async ({ page }) => {
+    await openMath(page);
+    await page.getByRole('checkbox', { name: 'The Queen keeps up' }).uncheck();
+    await page.getByRole('slider', { name: 'Alpha' }).fill('0');
+    await expect(page.locator('#family-value')).toHaveText('−0.0556');
+    await page.getByRole('slider', { name: 'Alpha' }).fill('12');
+    await expect(page.locator('#family-value')).toHaveText('−0.1667');
+    await expect(page.locator('#family-chances .bar-value')).toHaveText(['1/3', '1', '1/3']);
+    await expect(page.locator('#family-verdict')).toContainText('bluffs with every Jack');
+  });
+});
+
+// ── Lesson 6: break it ────────────────────────────────────────────────────────
+
+test.describe('lesson 6, break it', () => {
+  const cell = (page: Page, player: string, column: string) =>
+    page.locator(`#leaks-table tr[data-player="${player}"] [data-column="${column}"]`);
+
+  test('starts at a perfect plan', async ({ page }) => {
+    await openMath(page);
+    await expect(page.locator('#leaks input[type="range"]')).toHaveCount(12);
+    await expect(page.locator('#leaks-gap')).toHaveText('0.0000');
+    await expect(page.locator('#leaks-verdict')).toContainText('perfect');
+    await expect(page.locator('#leaks-replies li')).toHaveCount(0);
+  });
+
+  test('each preset has its price', async ({ page }) => {
+    await openMath(page);
+    for (const [name, now, p0, p1, gap] of [
+      ['P1’s Jack never bluffs', '−0.0556', '+0.0556', '+0.0556', '0.1111'],
+      ['P1’s Queen always calls', '−0.0556', '+0.0556', '+0.0556', '0.1111'],
+      ['P1’s Queen never calls', '−0.0556', '+0.1111', '+0.0556', '0.1667'],
+      ['P0’s Jack never bluffs', '−0.0556', '−0.0556', '+0.1111', '0.0556'],
+      ['Flip a coin every time', '+0.1250', '+0.5000', '+0.4167', '0.9167'],
+      ['Perfect play', '−0.0556', '−0.0556', '+0.0556', '0.0000'],
+    ]) {
+      const preset = page.locator('#leaks-presets').getByRole('button', { name, exact: true });
+      await preset.click();
+      await expect(preset).toHaveAttribute('aria-pressed', 'true');
+      await expect(cell(page, 'P0', 'now')).toHaveText(now);
+      await expect(cell(page, 'P0', 'best')).toHaveText(p0);
+      await expect(cell(page, 'P1', 'best')).toHaveText(p1);
+      await expect(page.locator('#leaks-gap')).toHaveText(gap);
+    }
+  });
+
+  test('spells out the best reply', async ({ page }) => {
+    await openMath(page);
+    await page.getByRole('button', { name: 'P1’s Queen never calls' }).click();
+    const p0 = page.locator('#leaks-replies [data-player="P0"]');
+    await expect(p0).toContainText('P0 opens with J: always bet. Now: 1/3.');
+    await expect(page.locator('#leaks-replies [data-player="P1"]')).toContainText('nothing to change');
+  });
+
+  test('following the advice closes that player’s side of the gap', async ({ page }) => {
+    await openMath(page);
+    await page.getByRole('button', { name: 'Flip a coin every time' }).click();
+    for (const line of await page.locator('#leaks-replies [data-player="P0"] li').allTextContents()) {
+      const [, label, word] = line.match(/^(.+): (always|never)/)!;
+      await page.locator('#leaks').getByLabel(label).fill(word === 'always' ? '60' : '0');
+    }
+    await expect(cell(page, 'P0', 'now')).toHaveText('+0.5000');
+    await expect(cell(page, 'P0', 'missing')).toHaveText('0.0000');
+    await expect(page.locator('#leaks-replies [data-player="P0"]')).toContainText('nothing to change');
+  });
+
+  test('the address keeps the plan', async ({ page }) => {
+    await openMath(page);
+    await page.locator('#leaks').getByLabel('P1 after a check with J').fill('0');
+    await page.locator('#leaks').getByLabel('P0 opens with Q').fill('15');
+    await expect(page).toHaveURL(/#mix=20,15,60,0,0,60,0,20,60,0,40,60$/);
+
+    await page.reload();
+    await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+    await expect(page.locator('#leaks').getByLabel('P0 opens with Q')).toHaveValue('15');
+    await expect(page.locator('#leaks').getByLabel('P1 after a check with J')).toHaveValue('0');
+    await expect(page.locator('#leaks h2')).toBeInViewport();
+  });
+
+  for (const bad of ['1,2,3', '99,0,0,0,0,0,0,0,0,0,0,0', 'a,0,0,0,0,0,0,0,0,0,0,0', ',,,,,,,,,,,']) {
+    test(`a bad address is ignored: ${bad}`, async ({ page }) => {
+      await page.goto('/math.html#mix=' + bad);
+      await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+      await expect(page.locator('#leaks-gap')).toHaveText('0.0000');
+    });
+  }
 });

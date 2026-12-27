@@ -34,6 +34,9 @@
     <li><a href="#size">How big is the game?</a></li>
     <li><a href="#value">What is a hand worth?</a></li>
     <li><a href="#bluff">What does a bluff cost?</a></li>
+    <li><a href="#why">Why exactly 1/3?</a></li>
+    <li><a href="#family">Is there one right answer?</a></li>
+    <li><a href="#leaks">Break it</a></li>
   </ol>
 </nav>
 
@@ -178,10 +181,152 @@
   </details>
 </section>
 
+<!-- ── Lesson 4 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="why">
+  <h2><span class="lesson-number">Lesson 4</span> Why exactly 1/3?</h2>
+
+  <div class="guess" data-right="1 time in 3">
+    <p class="guess-question" id="why-question">Take a guess first. You are P1 with a Jack, and P0 checks. How often should you bluff?</p>
+    <div class="buttons" role="group" aria-labelledby="why-question">
+      <button type="button">Never</button>
+      <button type="button">1 time in 3</button>
+      <button type="button">Always</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">You are P1. P0 knows your plan and picks the best answer to it. Push P0 as low as you can.</p>
+      <div id="why-sliders"></div>
+      <p class="readout"><span>The best P0 can earn per hand</span> <output id="why-best" class="big-number"></output></p>
+      <p id="why-verdict" class="verdict" role="status"></p>
+      <div class="charts">
+        <div>
+          <h3>If only your Jack changes</h3>
+          <svg id="why-bluff-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the best P0 can earn, for each chance that your Jack bluffs. The Queen’s chance stays where the slider is."></svg>
+        </div>
+        <div>
+          <h3>If only your Queen changes</h3>
+          <svg id="why-call-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the best P0 can earn, for each chance that your Queen calls. The Jack’s chance stays where the slider is."></svg>
+        </div>
+      </div>
+      <p class="note">Click a chart to move its slider. The dashed line is the lowest P0 can be pushed.</p>
+    </div>
+  </div>
+
+  <p class="reason">If you bluff too little, P0’s Queen can fold in peace. If you bluff too much, it can call and win. At exactly 1/3 the Queen earns the same either way, so P0 has nothing to use against you. The same is true for your Queen’s calls and P0’s Jack. When a choice makes no difference to a player, that player is <strong>indifferent</strong>. A perfect plan makes the other player indifferent.</p>
+
+  <details>
+    <summary>Show the algebra</summary>
+    <p><strong>How often your Queen calls, <math><mi>y</mi></math>.</strong> P0 has a Jack. If it checks and then folds, it loses 1. If it bets, your King always calls and your Queen calls <math><mi>y</mi></math> of the time:</p>
+    <math display="block"><mtext>bet</mtext><mo>=</mo><mfrac><mrow><mo>−</mo><mn>1</mn><mo>−</mo><mn>3</mn><mi>y</mi></mrow><mn>2</mn></mfrac></math>
+    <p>That equals −1 when:</p>
+    <math display="block"><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></math>
+    <p><strong>How often your Jack bluffs, <math><mi>x</mi></math>.</strong> P0 has a Queen, checks, and faces your bet. You bet every King and <math><mi>x</mi></math> of your Jacks. If P0 folds, it loses 1. If it calls:</p>
+    <math display="block"><mtext>call</mtext><mo>=</mo><mfrac><mrow><mn>2</mn><mi>x</mi><mo>−</mo><mn>2</mn></mrow><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></mfrac></math>
+    <p>That equals −1 when:</p>
+    <math display="block"><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></math>
+    <p>With both at 1/3, the best P0 can do is lose 1/18 of a chip per hand, about 0.0556. That is the price of acting first.</p>
+  </details>
+</section>
+
+<!-- ── Lesson 5 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="family">
+  <h2><span class="lesson-number">Lesson 5</span> Is there one right answer?</h2>
+
+  <div class="guess" data-right="Too many to count">
+    <p class="guess-question" id="family-question">Take a guess first. P1 has exactly one perfect plan. How many does P0 have?</p>
+    <div class="buttons" role="group" aria-labelledby="family-question">
+      <button type="button">One</button>
+      <button type="button">Two</button>
+      <button type="button">Too many to count</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">Alpha is how often P0’s Jack bluffs when P0 opens. It is the same slider as in the trainer.</p>
+      <div id="family-slider"></div>
+      <label class="check"><input type="checkbox" id="family-keep" checked> The Queen keeps up with alpha</label>
+      <h3>What P0 does</h3>
+      <div id="family-chances" class="bars"></div>
+      <p class="readout"><span>P0 earns per hand, against the best P1</span> <output id="family-value" class="big-number"></output></p>
+      <p id="family-verdict" class="verdict" role="status"></p>
+      <h3>What P0 earns, for every alpha</h3>
+      <svg id="family-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart. If the Queen keeps up, P0 earns −0.0556 at every alpha from 0 to 1/3. If the Queen always calls 1/3 of the time, P0 earns less as alpha goes up, down to −0.1667."></svg>
+      <p class="note">Click the chart to move the slider.</p>
+    </div>
+  </div>
+
+  <p class="reason">Every alpha from 0 to 1/3 is perfect, if the King and the Queen move with it. More bluffs with the Jack need more bets with the King, or P1’s Queen would call every time. And more Kings that bet means fewer Kings that check. So a P0 who checks looks weaker, and the Queen must call more to protect those checks. A plan that nobody can beat is called a <strong>Nash equilibrium</strong>.</p>
+
+  <details>
+    <summary>Show the algebra</summary>
+    <p>Write <math><mi>α</mi></math> for alpha.</p>
+    <p><strong>How often the King bets, <math><mi>k</mi></math>.</strong> Lesson 3 says that P1’s Queen is indifferent with 1 bluff for every 3 value bets:</p>
+    <math display="block"><mi>k</mi><mo>=</mo><mn>3</mn><mi>α</mi></math>
+    <p>A King cannot bet more than always, so <math><mi>k</mi><mo>≤</mo><mn>1</mn></math>. That is why alpha stops at 1/3.</p>
+    <p><strong>How often the Queen calls, <math><mi>c</mi></math>.</strong> P1’s Jack must earn the same from a bluff and a check after P0 checks. That happens when:</p>
+    <math display="block"><mn>3</mn><mi>c</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>3</mn><mi>α</mi></math>
+    <math display="block"><mi>c</mi><mo>=</mo><mi>α</mi><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></math>
+  </details>
+</section>
+
+<!-- ── Lesson 6 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="leaks">
+  <h2><span class="lesson-number">Lesson 6</span> Break it</h2>
+
+  <div class="guess" data-right="Nothing">
+    <p class="guess-question" id="leaks-question">Take a guess first. Both players are perfect. Then P1’s Queen stops calling, and P0 does not notice. What does it cost P1?</p>
+    <div class="buttons" role="group" aria-labelledby="leaks-question">
+      <button type="button">Nothing</button>
+      <button type="button">A little</button>
+      <button type="button">A lot</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <h3>Pick a plan</h3>
+      <div id="leaks-presets" class="buttons"></div>
+      <h3>What it costs</h3>
+      <table id="leaks-table">
+        <thead><tr><th scope="col">Player</th><th scope="col">Earns now</th><th scope="col">Could earn</th><th scope="col">Missing</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="readout"><span>The gap: both “Missing” numbers added</span> <output id="leaks-gap" class="big-number"></output></p>
+      <p id="leaks-verdict" class="verdict" role="status"></p>
+      <h3>How to do better</h3>
+      <div id="leaks-replies"></div>
+      <h3>Change anything</h3>
+      <div id="leaks-sliders"></div>
+      <p class="note">The page address keeps your plan. Copy it to share your leak.</p>
+    </div>
+  </div>
+
+  <p class="reason">A <strong>leak</strong> is a mistake that the other player can use. “Could earn” is what a player gets from the best answer to the other player’s plan. Some leaks cost nothing at first: the numbers under “Earns now” do not move. They cost chips only when the other player sees the leak and changes. That is why the gap measures what a player <em>could</em> win, not what they win today.</p>
+
+  <details>
+    <summary>Show the names</summary>
+    <p>Books and papers use two names for this idea. <strong>NashConv</strong> is the gap on this page: what both players are missing, added up.</p>
+    <math display="block"><mtext>gap</mtext><mo>=</mo><msub><mtext>missing</mtext><mtext>P0</mtext></msub><mo>+</mo><msub><mtext>missing</mtext><mtext>P1</mtext></msub></math>
+    <p><strong>Exploitability</strong> is most often half of that: the average for one player. Some programs use the word for the whole gap. The trainer’s “CFR Convergence” panel does. A gap of 0 means a Nash equilibrium.</p>
+  </details>
+</section>
+
 </main>
 
 <footer>
-  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser. More lessons are on the way.</p>
+  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser. One more lesson is on the way.</p>
   <p><a href="https://github.com/ImperialBower/pktoy-kuhn" target="_blank" rel="noopener">ImperialBower/pktoy-kuhn</a></p>
 </footer>
 
