@@ -257,6 +257,31 @@ test.describe('alpha slider', () => {
     await page.locator('#alpha-slider').dispatchEvent('input');
     await expect(page.locator('#alpha-hint')).toContainText('never bluffs');
   });
+
+  // Every alpha in [0, 1/3] is an equilibrium, so no setting may be called weak.
+  for (const value of ['0', '167', '333']) {
+    test(`hint text calls alpha = ${value}/1000 a Nash equilibrium`, async ({ page }) => {
+      await page.goto('/');
+      await waitForBoot(page);
+      await page.locator('#alpha-slider').fill(value);
+      await page.locator('#alpha-slider').dispatchEvent('input');
+      await expect(page.locator('#alpha-hint')).toContainText('Nash equilibrium');
+      await expect(page.locator('#alpha-hint')).not.toContainText('exploit');
+    });
+  }
+
+  test('labels say alpha is how P0 plays, not how the AI plays', async ({ page }) => {
+    await page.goto('/');
+    await waitForBoot(page);
+    await expect(page.locator('.alpha-title')).toHaveText('P0 Bluff Frequency (alpha)');
+    await expect(page.locator('.alpha-wrap')).not.toContainText('AI');
+  });
+
+  test('legend does not reserve "Nash equilibrium" for one end', async ({ page }) => {
+    await page.goto('/');
+    await waitForBoot(page);
+    await expect(page.locator('.alpha-legend')).not.toContainText('Nash');
+  });
 });
 
 // ── History chips ─────────────────────────────────────────────────────────────

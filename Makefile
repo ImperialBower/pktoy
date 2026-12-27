@@ -1,4 +1,4 @@
-.PHONY: build serve clean build-release install-playwright test test-ui
+.PHONY: build serve clean build-release install-playwright test test-rust test-ui
 
 # Build the WASM module into www/pkg (requires wasm-pack)
 build:
@@ -22,8 +22,12 @@ install-playwright:
 	npm install
 	npx playwright install chromium
 
-# Run the full Playwright suite headlessly (also builds WASM first).
-test: build
+# Run the Rust unit tests.
+test-rust:
+	cargo test
+
+# Run the Rust tests, then the full Playwright suite headlessly (also builds WASM first).
+test: test-rust build
 	npx playwright test
 
 # Open the Playwright interactive UI runner (local development only).

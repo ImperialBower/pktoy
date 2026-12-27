@@ -139,6 +139,8 @@ struct CfrRow {
 struct CfrResult {
     iterations: u32,
     exploitability: f64,
+    /// The equilibrium in the `nash` columns: `KuhnStrategy::gto(alpha)`.
+    alpha: f64,
     rows: Vec<CfrRow>,
 }
 
@@ -158,6 +160,23 @@ fn err(msg: &str) -> String {
         error: msg.to_string(),
     })
     .unwrap_or_default()
+}
+
+// ── Learned alpha ─────────────────────────────────────────────────────────────
+
+/// Which equilibrium a learned strategy is heading for.
+struct LearnedAlpha;
+
+impl LearnedAlpha {
+    /// How often P0 opens with a bet holding a Jack, held to [0, 1/3].
+    fn of(strategy: &KuhnStrategy) -> f64 {
+        let opening_jack = KuhnInfoSet::new(KuhnCard::Jack, KuhnHistory::new());
+        strategy
+            .action_probs(&opening_jack)
+            .iter()
+            .find(|(action, _)| *action == KuhnAction::Bet)
+            .map_or(0.0, |(_, prob)| prob.clamp(0.0, 1.0 / 3.0))
+    }
 }
 
 // ── WASM exports ──────────────────────────────────────────────────────────────
@@ -261,7 +280,8 @@ pub fn apply_action(p0_card: &str, p1_card: &str, history: &str, action: &str) -
 
 /// Compute the AI's GTO action for any player given their card and the current history.
 ///
-/// `alpha` ∈ [0, 1/3] is the bluff-frequency parameter (Nash equilibrium = 1/3).
+/// `alpha` ∈ [0, 1/3] is the rate at which P0 bluffs a Jack. Every value in that
+/// range is a Nash equilibrium.
 /// `rand` ∈ [0, 1) is used to sample the mixed strategy.
 ///
 /// Returns JSON: `{ action, probabilities: [{action, prob}] }`
@@ -390,10 +410,13 @@ pub fn full_strategy_table(alpha: f64) -> String {
 }
 
 /// Run `iterations` of vanilla CFR and return the learned strategy compared
-/// to the exact Nash solution (alpha = 1/3).
+/// to the exact Nash solution at the alpha it learned.
+///
+/// Every alpha in [0, 1/3] is an equilibrium and CFR may settle on any of them,
+/// so a fixed alpha would make a good result look wrong.
 ///
 /// Returns JSON:
-/// `{ iterations, exploitability, rows: [{ player, history, card, learned, nash }] }`
+/// `{ iterations, exploitability, alpha, rows: [{ player, history, card, learned, nash }] }`
 #[wasm_bindgen]
 pub fn run_cfr(iterations: u32) -> String {
     let mut cfr = KuhnCfr::new();
@@ -403,7 +426,8 @@ pub fn run_cfr(iterations: u32) -> String {
     let learned = cfr.average_strategy();
     let exploitability = cfr.exploitability();
 
-    let nash = match KuhnStrategy::gto(1.0 / 3.0) {
+    let alpha = LearnedAlpha::of(&learned);
+    let nash = match KuhnStrategy::gto(alpha) {
         Ok(s) => s,
         Err(e) => return err(&format!("Nash strategy error: {e}")),
     };
@@ -439,7 +463,7 @@ pub fn run_cfr(iterations: u32) -> String {
         }
     }
 
-    serde_json::to_string(&CfrResult { iterations, exploitability, rows }).unwrap_or_default()
+    serde_json::to_string(&CfrResult { iterations, exploitability, alpha, rows }).unwrap_or_default()
 }
 
 /// Return exploitability after `iterations` of vanilla CFR (no strategy rows).
@@ -456,4 +480,53 @@ pub fn exploitability_at(iterations: u32) -> String {
         exploitability: cfr.exploitability(),
     })
     .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+
+    /// Reads the JSON that `run_cfr` returns.
+    struct Comparison(Value);
+
+    impl Comparison {
+        fn after(iterations: u32) -> Self {
+            Self(serde_json::from_str(&run_cfr(iterations)).expect("run_cfr returns JSON"))
+        }
+
+        fn alpha(&self) -> f64 {
+            self.0["alpha"].as_f64().expect("alpha is a number")
+        }
+
+        /// The chance of Bet or Call in each row, as (learned, nash).
+        fn pairs(&self) -> Vec<(f64, f64)> {
+            let second = |row: &Value, column: &str| row[column][1]["prob"].as_f64().expect("a probability");
+            self.0["rows"]
+                .as_array()
+                .expect("rows is a list")
+                .iter()
+                .map(|row| (second(row, "learned"), second(row, "nash")))
+                .collect()
+        }
+    }
+
+    #[test]
+    fn cfr_is_compared_with_the_equilibrium_it_learned() {
+        let comparison = Comparison::after(10_000);
+        let pairs = comparison.pairs();
+
+        assert_eq!(pairs.len(), 12);
+        assert!((comparison.alpha() - pairs[0].0).abs() < 1e-12, "alpha is the learned Jack bet");
+        for (learned, nash) in pairs {
+            assert!((learned - nash).abs() < 0.05, "learned {learned}, nash {nash}");
+        }
+    }
+
+    #[test]
+    fn an_untrained_alpha_is_held_to_one_third() {
+        // Untrained play bets the Jack half the time. No equilibrium does.
+        let comparison = Comparison::after(0);
+        assert!((comparison.alpha() - 1.0 / 3.0).abs() < 1e-12);
+    }
 }

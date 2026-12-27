@@ -787,16 +787,16 @@
 <!-- Alpha slider -->
 <div class="alpha-wrap">
   <div class="alpha-header">
-    <span class="alpha-title">AI Bluff Frequency (alpha)</span>
+    <span class="alpha-title">P0 Bluff Frequency (alpha)</span>
     <span class="alpha-value" id="alpha-display">1/3</span>
   </div>
   <input type="range" id="alpha-slider" min="0" max="333" value="333" step="1">
   <div class="alpha-legend">
-    <span>0 — Never bluffs</span>
-    <span>1/3 — Nash equilibrium</span>
+    <span>0 — Jack never bluffs</span>
+    <span>1/3 — Jack bluffs most</span>
   </div>
   <p class="alpha-hint" id="alpha-hint">
-    At alpha = 1/3: P0(J) bets 1/3, P0(K) always bets, P1(J) bluffs 1/3 after a check.
+    Alpha = 1/3: P0(J) bets 1/3, P0(K) always bets. A Nash equilibrium, like every alpha from 0 to 1/3.
   </p>
 </div>
 
@@ -917,19 +917,21 @@ function alphaValue() {
   return parseInt(alphaSlider.value, 10) / 1000;
 }
 
+const ALPHA_NOTE = 'A Nash equilibrium, like every alpha from 0 to 1/3.';
+
 function updateAlphaDisplay() {
   const a = alphaValue();
   if (a < 0.001) {
     alphaDisplay.textContent = '0';
-    alphaHint.textContent = 'Alpha = 0: AI never bluffs. Pure value betting — easy to exploit.';
+    alphaHint.textContent = 'Alpha = 0: P0(J) never bluffs, P0(K) never bets. ' + ALPHA_NOTE;
   } else if (a > 0.332) {
     alphaDisplay.textContent = '1/3';
-    alphaHint.textContent = 'Alpha = 1/3: Nash equilibrium — unexploitable. P0(J) bets 1/3, P0(K) always bets.';
+    alphaHint.textContent = 'Alpha = 1/3: P0(J) bets 1/3, P0(K) always bets. ' + ALPHA_NOTE;
   } else {
     alphaDisplay.textContent = a.toFixed(3);
     alphaHint.textContent = 'Alpha = ' + a.toFixed(3) + ': P0(J) bets ' +
       (a * 100).toFixed(1) + '%, P0(K) bets ' +
-      Math.min(3 * a * 100, 100).toFixed(1) + '%.';
+      Math.min(3 * a * 100, 100).toFixed(1) + '%. ' + ALPHA_NOTE;
   }
 }
 
@@ -1511,7 +1513,7 @@ function renderCfrResult(data) {
       learnedHdr.textContent = 'Learned';
       const nashHdr = document.createElement('span');
       nashHdr.className = 'cfr-col-hdr';
-      nashHdr.textContent = 'Nash \u03b1=1/3';
+      nashHdr.textContent = 'Nash \u03b1=' + data.alpha.toFixed(3);
       colHdrs.appendChild(emptySpan);
       colHdrs.appendChild(learnedHdr);
       colHdrs.appendChild(nashHdr);

@@ -28,6 +28,9 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
+      - name: Run Rust tests
+        run: cargo test
+
       - name: Install wasm-pack
         uses: taiki-e/install-action@v2
         with:

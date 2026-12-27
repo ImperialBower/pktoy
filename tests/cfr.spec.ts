@@ -8,11 +8,11 @@
  *  - UI does not freeze at 100 000 iterations
  *  - Panel is collapsed by default
  *
- * GTO reference at α=1/3 (used as Nash column baseline):
- *   P0 opening:  J bet 33.3%, K bet 99.9%, Q bet 0.0%
+ * The Nash column is the equilibrium at the alpha that CFR learned (about 0.2):
+ *   P0 opening:  J bet alpha, K bet 3·alpha, Q bet 0.0%
  *   P1 after check: K bet 100%, Q check 100%, J check~66.7%
  *   P1 after bet:   J fold 100%, Q fold~66.7%, K call 100%
- *   P0 facing chk-bet: K call 100%, Q call~66.7%
+ *   P0 facing chk-bet: K call 100%, Q call alpha + 1/3
  */
 
 import { test, expect, type Locator } from '@playwright/test';
@@ -174,14 +174,26 @@ test.describe('exploitability thresholds', () => {
 
 // ── Nash column values ────────────────────────────────────────────────────────
 
-test.describe('Nash column values (should always match α=1/3)', () => {
-  test('P0(K) opening — Nash Bet = 100.0% (uses exact 1/3, not slider 0.333)', async ({ page }) => {
+test.describe('Nash column values (the equilibrium at the learned alpha)', () => {
+  test('P0(J) opening — Nash Bet equals the learned Bet', async ({ page }) => {
     await page.goto('/');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
-    const pct = cfrActionPct(cfrRow(page, 'opening', 'K'), 'nash', 'Bet');
-    await expect(pct).toHaveText('100.0%');
+    const row = cfrRow(page, 'opening', 'J');
+    const learned = await cfrActionPct(row, 'learned', 'Bet').textContent();
+    await expect(cfrActionPct(row, 'nash', 'Bet')).toHaveText(learned!);
+  });
+
+  test('column heading names the learned alpha', async ({ page }) => {
+    await page.goto('/');
+    await waitForBoot(page);
+    await page.locator('#cfr-wrap summary').click();
+    await page.locator('#cfr-run').click();
+    const bet = await cfrActionPct(cfrRow(page, 'opening', 'J'), 'learned', 'Bet').textContent();
+    const heading = await page.locator('.cfr-col-hdr', { hasText: 'Nash' }).first().textContent();
+    const alpha = Number(heading!.match(/α=(\d\.\d{3})$/)![1]);
+    expect(Math.abs(alpha * 100 - parseFloat(bet!))).toBeLessThan(0.11);
   });
 
   test('P0(Q) opening — Nash Bet = 0.0%', async ({ page }) => {

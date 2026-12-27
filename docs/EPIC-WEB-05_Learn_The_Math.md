@@ -1,6 +1,6 @@
 # EPIC-WEB-05: Learn the Math Behind the Game (MATH)
 
-**Status: Planned** (as of 2026-12-26, at `4039ac6`)
+**Status: Phase 0 built** (2026-12-26). Line numbers cite `4039ac6`, before Phase 0.
 **Depends on:** EPIC-WEB-01, EPIC-WEB-02, EPIC-WEB-03; `pkcore` (`games::extensive`, `tabular` feature).
 Phase 1 needs a `pkcore` release with `ProfileValue`; 0.26.3 does not have it.
 
@@ -10,7 +10,7 @@ Phase 1 needs a `pkcore` release with `ProfileValue`; 0.26.3 does not have it.
 - **Why:** the trainer shows the right numbers but never says where they come from, and some of its text is wrong.
 - **Shape:** `pkcore` gains `ProfileValue`, which scores any strategy for any small game. `KuhnMath` here is a thin wrapper that turns 12 sliders into JSON.
 - **Proves it:** `cargo test` pins each number the lessons teach; Playwright moves each control and reads the result.
-- **Status:** Planned.
+- **Status:** Partly built. Phase 0 is done; the page is not started.
 
 ---
 
@@ -60,7 +60,7 @@ Each was checked with `pkcore 0.26.0` on 2026-12-26.
 
 | Component | Status |
 |---|---|
-| Trainer text and CFR comparison corrected | Planned |
+| Trainer text and CFR comparison corrected | **Complete** (Phase 0, 2026-12-26) |
 | `ProfileValue` in `pkcore`, released | Planned |
 | `KuhnMath` wrapper (`src/math.rs`) | 🔒 Gated on the `pkcore` release |
 | `KuhnLearner` step-by-step CFR export | Planned |
@@ -69,7 +69,7 @@ Each was checked with `pkcore 0.26.0` on 2026-12-26.
 | Lessons 4–5 (indifference, the alpha family) | Planned |
 | Lessons 6–7 (break it, learn it) | Planned |
 | Resources section and README link repair | Planned |
-| `cargo test` in the Makefile and CI | Planned |
+| `cargo test` in the Makefile and CI | **Complete** (Phase 0; CI not yet run) |
 
 ---
 
@@ -307,17 +307,17 @@ to a script. A person must open them before they go on the page.
 
 ### Phase 0 — Make the trainer tell the truth
 
-- [ ] **0a.** Write failing Playwright tests in `tests/ui.spec.ts`: the hint at
+- [x] **0a.** Write failing Playwright tests in `tests/ui.spec.ts`: the hint at
   alpha = 0 must not say "exploit", and must say "Nash equilibrium".
-- [ ] **0b.** Fix the slider text at `www/index.html:790`, `:795`, `:796`,
+- [x] **0b.** Fix the slider text at `www/index.html:790`, `:795`, `:796`,
   `:924`, `:927` and the doc comment at `src/lib.rs:264`. Alpha is how often
   P0's Jack bluffs, and every setting is an equilibrium. Keep the phrases that
   `tests/ui.spec.ts:247` and the test after it look for.
-- [ ] **0c.** In `run_cfr` (`src/lib.rs:406`), compare with the equilibrium at
+- [x] **0c.** In `run_cfr` (`src/lib.rs:406`), compare with the equilibrium at
   the *learned* alpha: P0's learned Jack bet, held to [0, 1/3]. Return that
   alpha and show it in the column heading. Update the tests at
   `tests/cfr.spec.ts:177`, which pin alpha = 1/3.
-- [ ] **0d.** Add `test-rust` to the `Makefile`, make `test` run it, and add
+- [x] **0d.** Add `test-rust` to the `Makefile`, make `test` run it, and add
   `cargo test` to `.github/workflows/playwright.yml`. The crate has no Rust
   tests today, but `cargo test` already builds and runs.
 
