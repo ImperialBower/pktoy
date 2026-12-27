@@ -52,6 +52,9 @@ make install-playwright    # once
 make test
 ```
 
+Before you push, `make ayce` runs every check that CI runs: format and clippy,
+the Rust tests, the dependency check, and the browser tests.
+
 ## Leduc resources
 
 - [Bayes' Bluff: Opponent Modelling in Poker](https://arxiv.org/abs/1207.1411):
