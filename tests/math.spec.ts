@@ -101,6 +101,20 @@ test.describe('lesson 1, the tree', () => {
     await expect(page.locator('#tree-count')).toContainText('6 deals × 5 lines = 30 endings');
   });
 
+  test('the counting shows the same six deals as the game, as cards', async ({ page }) => {
+    await openMath(page);
+    await page.locator('#size summary').click();
+    const deals = page.locator('#size .deals li');
+    await expect(deals).toHaveCount(6);
+    await expect(deals.first()).toBeVisible();
+
+    const drawn = await deals.evaluateAll(items =>
+      items.map(li => [...li.querySelectorAll('.card')].map(c => c.textContent).join(',')));
+    const dealt = await page.locator('#tree-deal option').evaluateAll(options =>
+      options.map(o => (o as HTMLOptionElement).value));
+    expect(drawn.sort()).toEqual(dealt.sort());
+  });
+
   test('walks a line to its payoff', async ({ page }) => {
     await openMath(page);
     await page.locator('#tree-deal').selectOption('J,K');

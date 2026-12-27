@@ -138,6 +138,33 @@ svg .end { text-anchor: end; }
 .dot.active { fill: var(--active); }
 .marker { stroke: var(--gold); stroke-width: 1; }
 
+/* ── The six deals: one column for each card P0 can get ─────────────────── */
+
+.deals {
+  display: grid;
+  grid: repeat(2, auto) / auto-flow auto;
+  justify-content: center;
+  gap: 1rem 1.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.deals li > span { display: flex; gap: 0.3rem; }
+.card {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 50px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  background: #162816;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+.card.jack { color: #a0c8ff; }
+.card.queen { color: #f08080; }
+.card.king { color: var(--gold); }
+
 /* ── The working ───────────────────────────────────────────────────────── */
 
 summary { cursor: pointer; color: var(--gold); padding: 0.4rem 0; }
