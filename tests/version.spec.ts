@@ -17,3 +17,17 @@ test('subtitle shows the app version, and keeps it when the role changes', async
   await page.locator('#role-p1').click();
   await expect(page.locator('#subtitle')).toHaveText(`${line} · You are P1, AI is P0`);
 });
+
+test('the header links to both repos', async ({ page }) => {
+  await page.goto('/');
+  await waitForBoot(page);
+  const subtitle = page.locator('#subtitle');
+  for (const [name, repo] of [
+    [`Kuhn Poker Trainer v${version}`, 'pktoy-kuhn'],
+    ['pkcore', 'pkcore'],
+  ]) {
+    const link = subtitle.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', `https://github.com/ImperialBower/${repo}`);
+    await expect(link).toHaveAttribute('rel', 'noopener');
+  }
+});

@@ -1,6 +1,6 @@
 [package]
 name = "pktoy-kuhn"
-version = "0.4.0"
+version = "0.4.1"
 authors = ["electronicpanopticon <gaoler@electronicpanopticon.com>"]
 edition = "2024"
 rust-version = "1.100.1"
