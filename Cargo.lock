@@ -244,9 +244,9 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkcore"
-version = "0.26.0"
+version = "0.27.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02bf997ab72f2a97236285cd762c300d83b5c40195f0438aafd350f2913b35b1"
+checksum = "eef8f7468ab953114412069551b9af836bf89d57ce598477bb39ec13f90cb1ce"
 dependencies = [
  "bitvec",
  "cardpack",
@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "pktoy-leduc"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "console_error_panic_hook",
  "pkcore",

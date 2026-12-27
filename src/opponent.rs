@@ -138,7 +138,23 @@ impl LeducOpponent {
 }
 
 impl LeducOpponent {
-    fn build_random() -> Result<Self, ShimError> {
+    /// A strategy from rows that are already known to cover the game.
+    pub(crate) fn from_profile(profile: TabularProfile<LeducInfoSet>) -> Self {
+        LeducOpponent {
+            game: LeducGame::default(),
+            profile,
+        }
+    }
+
+    pub(crate) fn game(&self) -> &LeducGame {
+        &self.game
+    }
+
+    pub(crate) fn profile(&self) -> &TabularProfile<LeducInfoSet> {
+        &self.profile
+    }
+
+    pub(crate) fn build_random() -> Result<Self, ShimError> {
         let game = LeducGame::default();
         let profile = TabularProfile::uniform(&game)?;
         Ok(LeducOpponent { game, profile })

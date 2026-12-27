@@ -1,4 +1,4 @@
-//! A thin layer between `pkcore` and the Leduc trainer page.
+//! A thin layer between `pkcore` and the Leduc trainer and math pages.
 //!
 //! All rules, payoffs and strategies come from `pkcore`. This crate turns them
 //! into text for the page, and text from the page into calls. A call that
@@ -6,6 +6,7 @@
 
 mod error;
 mod hand_text;
+mod math;
 mod opponent;
 mod sampler;
 mod table;
@@ -16,6 +17,7 @@ use wasm_bindgen::prelude::*;
 
 use error::ShimError;
 
+pub use math::{LeducLearner, LeducMath};
 pub use opponent::LeducOpponent;
 pub use table::LeducTable;
 pub use trainer::LeducTrainer;
