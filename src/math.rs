@@ -4,6 +4,9 @@
 use std::collections::BTreeSet;
 
 use pkcore::PKError;
+use pkcore::analysis::gto::solver_config::CfrVariant;
+use pkcore::analysis::tabular::TabularSolver;
+use pkcore::analysis::tabular::cfr::{Cfr, CfrConfig, UpdateOrder};
 use pkcore::games::extensive::{BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn};
 use pkcore::games::kuhn::{KuhnCard, KuhnGame, KuhnInfoSet, KuhnNode, KuhnStrategy};
 use serde::Serialize;
@@ -254,6 +257,95 @@ impl KuhnMath {
     }
 }
 
+// ── The learner ───────────────────────────────────────────────────────────────
+
+#[derive(Serialize)]
+struct LearnerRow {
+    player: usize,
+    history: String,
+    card: String,
+    /// Total regret so far for each action, in `spot` order.
+    regret: Vec<f64>,
+    /// The chance of Bet or Call the next iteration will play.
+    current: f64,
+    /// The chance of Bet or Call over all iterations so far.
+    average: f64,
+}
+
+#[derive(Serialize)]
+struct LearnerResult {
+    iteration: u64,
+    /// The gap of the average strategy, which is the answer CFR gives.
+    nash_conv: f64,
+    /// The gap of the strategy the next iteration will play.
+    current_nash_conv: f64,
+    rows: Vec<LearnerRow>,
+}
+
+/// CFR for Kuhn poker, one step at a time, with its working shown.
+///
+/// This is vanilla CFR, the one that papers and tutorials describe first.
+/// Unlike `run_cfr`, it keeps its place between calls.
+#[wasm_bindgen]
+pub struct KuhnLearner {
+    solver: Cfr<KuhnGame>,
+}
+
+#[wasm_bindgen]
+impl KuhnLearner {
+    /// A learner that knows nothing: it flips a coin at each decision.
+    ///
+    /// # Errors
+    ///
+    /// Passes on any error from the solver. Kuhn poker gives none.
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Result<KuhnLearner, JsError> {
+        Self::build().map_err(|e| JsError::new(&e.to_string()))
+    }
+
+    /// Runs `iterations` more, then reports. `step(0)` only reports.
+    ///
+    /// Returns JSON:
+    /// `{ iteration, nash_conv, current_nash_conv,
+    ///    rows: [{ player, history, card, regret: [a, b], current, average }] }`
+    pub fn step(&mut self, iterations: u32) -> String {
+        KuhnMath::json(self.advance(iterations).map_err(|e| e.to_string()))
+    }
+}
+
+impl KuhnLearner {
+    fn build() -> Result<Self, PKError> {
+        let config = CfrConfig { variant: CfrVariant::Vanilla, order: UpdateOrder::Simultaneous };
+        Ok(Self { solver: Cfr::new(KuhnGame, config)? })
+    }
+
+    fn advance(&mut self, iterations: u32) -> Result<LearnerResult, PKError> {
+        self.solver.run(u64::from(iterations))?;
+
+        let mut current = TabularProfile::default();
+        let mut rows = Vec::with_capacity(Mix::LEN);
+        for info_set in Mix::info_sets() {
+            let node = self.solver.table().node(&info_set).ok_or(PKError::Misaligned)?;
+            let [now, average] = [node.current_strategy(), node.average_strategy()];
+            rows.push(LearnerRow {
+                player: info_set.history.len() % 2,
+                history: history_to_string(&info_set.history),
+                card: info_set.card.to_string(),
+                regret: node.regret().to_vec(),
+                current: *now.get(1).ok_or(PKError::InvalidLength)?,
+                average: *average.get(1).ok_or(PKError::InvalidLength)?,
+            });
+            current.set(info_set, now)?;
+        }
+        Ok(LearnerResult {
+            iteration: self.solver.iteration(),
+            nash_conv: BestResponse::nash_gap(&KuhnGame, &self.solver.average_profile())?.nash_conv,
+            current_nash_conv: BestResponse::nash_gap(&KuhnGame, &current)?.nash_conv,
+            rows,
+        })
+    }
+}
+
 #[cfg(test)]
 mod math_tests {
     use super::*;
@@ -450,6 +542,130 @@ mod math_tests {
     fn a_spot_that_is_not_a_decision_is_an_error() {
         for (card, history) in [("A", ""), ("Q", "Raise"), ("Q", "Bet,Call"), ("Q", "Call")] {
             assert!(Reply::of(&KuhnMath::spot(&[0.5; 12], card, history)).is_error(), "{card} {history}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod learner_tests {
+    use super::*;
+    use serde_json::Value;
+
+    struct Run;
+
+    impl Run {
+        /// The report after each of `steps`, from one learner.
+        fn reports(steps: &[u32]) -> Vec<Value> {
+            let mut learner = KuhnLearner::build().expect("Kuhn poker fits the solver");
+            steps
+                .iter()
+                .map(|&n| serde_json::from_str(&learner.step(n)).expect("step returns JSON"))
+                .collect()
+        }
+
+        fn last(steps: &[u32]) -> Value {
+            Self::reports(steps).pop().expect("at least one step")
+        }
+
+        fn column(report: &Value, name: &str) -> Vec<f64> {
+            let rows = report["rows"].as_array().unwrap_or_else(|| panic!("no rows in {report}"));
+            rows.iter().map(|row| row[name].as_f64().expect("a number")).collect()
+        }
+
+        fn regrets(report: &Value) -> Vec<[f64; 2]> {
+            let rows = report["rows"].as_array().unwrap_or_else(|| panic!("no rows in {report}"));
+            rows.iter()
+                .map(|row| [0, 1].map(|i| row["regret"][i].as_f64().expect("a regret")))
+                .collect()
+        }
+    }
+
+    #[test]
+    fn a_new_learner_flips_a_coin() {
+        let report = Run::last(&[0]);
+
+        assert_eq!(report["iteration"], 0);
+        assert_eq!(Run::column(&report, "current"), [0.5; 12]);
+        assert_eq!(Run::column(&report, "average"), [0.5; 12]);
+        assert_eq!(Run::regrets(&report), [[0.0, 0.0]; 12]);
+        assert!((report["nash_conv"].as_f64().expect("a gap") - 11.0 / 12.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_rows_are_in_mix_order() {
+        let report = Run::last(&[0]);
+        let rows = report["rows"].as_array().expect("rows");
+        let named: Vec<_> = rows
+            .iter()
+            .map(|r| format!("{}:{}:{}", r["player"], r["history"].as_str().expect("text"), r["card"].as_str().expect("text")))
+            .collect();
+
+        assert_eq!(named, [
+            "0::J", "0::Q", "0::K",
+            "1:Check:J", "1:Check:Q", "1:Check:K",
+            "1:Bet:J", "1:Bet:Q", "1:Bet:K",
+            "0:Check,Bet:J", "0:Check,Bet:Q", "0:Check,Bet:K",
+        ]);
+    }
+
+    #[test]
+    fn split_steps_equal_one_long_run() {
+        assert_eq!(Run::last(&[10, 90]), Run::last(&[100]));
+        assert_eq!(Run::last(&[100])["iteration"], 100);
+    }
+
+    #[test]
+    fn the_next_play_follows_the_regrets() {
+        let report = Run::last(&[7]);
+        for ([passive, active], current) in Run::regrets(&report).into_iter().zip(Run::column(&report, "current")) {
+            let (passive, active) = (passive.max(0.0), active.max(0.0));
+            let expected = if passive + active > 0.0 { active / (passive + active) } else { 0.5 };
+            assert!((current - expected).abs() < 1e-9, "regrets {passive} {active}, plays {current}");
+        }
+    }
+
+    #[test]
+    fn the_first_step_regrets_folding_the_king() {
+        // Against a coin flipper, a King that faces a bet wins 2 by calling and
+        // loses 1 by folding. Each half of the coin is 1.5 from the middle.
+        let report = Run::last(&[1]);
+        let [fold, call] = Run::regrets(&report)[8];
+
+        // Chance deals P1 a King in 2 of 6 deals, and P0 bets half of them.
+        assert!((fold + 1.5 / 6.0).abs() < 1e-9, "fold {fold}");
+        assert!((call - 1.5 / 6.0).abs() < 1e-9, "call {call}");
+    }
+
+    #[test]
+    fn the_learner_reaches_an_equilibrium() {
+        let report = Run::last(&[10_000]);
+        let gap = report["nash_conv"].as_f64().expect("a gap");
+        let alpha = Run::column(&report, "average")[0];
+
+        assert!((0.0..0.01).contains(&gap), "gap {gap}");
+        assert!((0.0..=1.0 / 3.0).contains(&alpha), "alpha {alpha}");
+    }
+
+    #[test]
+    fn the_average_settles_and_the_last_play_does_not() {
+        let worst = |field: &str| {
+            Run::reports(&[1_000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+                .iter()
+                .map(|r| r[field].as_f64().expect("a gap"))
+                .fold(0.0, f64::max)
+        };
+
+        assert!(worst("current_nash_conv") > 2.0 * worst("nash_conv"));
+    }
+
+    #[test]
+    fn both_gaps_are_the_ones_score_gives() {
+        let report = Run::last(&[25]);
+        for (column, field) in [("average", "nash_conv"), ("current", "current_nash_conv")] {
+            let score: Value =
+                serde_json::from_str(&KuhnMath::score(&Run::column(&report, column))).expect("JSON");
+            let (ours, theirs) = (report[field].as_f64().expect("a gap"), score["nash_conv"].as_f64().expect("a gap"));
+            assert!((ours - theirs).abs() < 1e-9, "{field}: {ours} and {theirs}");
         }
     }
 }

@@ -17,7 +17,7 @@ const $ = id => document.getElementById(id);
 const place = (history, card) =>
   MOMENTS.findIndex(m => m.history === history) * CARDS.length + CARDS.indexOf(card);
 
-let KuhnMath;
+let KuhnMath, KuhnLearner;
 
 /** Call KuhnMath and read its JSON. A refused mix is a bug here, so be loud. */
 function ask(method, ...args) {
@@ -84,28 +84,37 @@ const PLOT = { left: 38, right: 280, top: 14, bottom: 184 };
 
 /**
  * Draws a line chart. Places along x go from 0 to 1.
- * `marks` is [x, [y of each series]]: where the slider is now.
+ * `marks` is [x, [y of each series]]: where the reader is now.
+ * `legend` names the series when their lines end too close together to label.
  */
-function lineChart(chart, { xTicks, xTitle, yTicks, low, high, digits, series, reference, marks }) {
+function lineChart(chart, {
+  xTicks, xTitle, yTicks, low, high, digits, format = v => chips(v, digits),
+  series, reference, referenceText = format(reference), marks, legend = [],
+}) {
   const x = at => PLOT.left + at * (PLOT.right - PLOT.left);
   const y = value => PLOT.top + (high - value) / (high - low) * (PLOT.bottom - PLOT.top);
   const parts = [];
   for (const v of yTicks) {
     parts.push(
       svg('line', { class: 'grid', x1: PLOT.left, x2: PLOT.right, y1: y(v), y2: y(v) }),
-      svg('text', { class: 'soft end', x: PLOT.left - 6, y: y(v) + 4.5 }, chips(v, digits)));
+      svg('text', { class: 'soft end', x: PLOT.left - 6, y: y(v) + 4.5 }, format(v)));
   }
   for (const [at, text] of xTicks) parts.push(svg('text', { class: 'soft', x: x(at), y: PLOT.bottom + 20 }, text));
   parts.push(svg('text', { class: 'soft', x: x(0.5), y: PLOT.bottom + 40 }, xTitle));
   if (reference !== undefined) {
     parts.push(
       svg('line', { class: 'reference', x1: PLOT.left, x2: PLOT.right, y1: y(reference), y2: y(reference) }),
-      svg('text', { class: 'soft start', x: PLOT.right + 7, y: y(reference) + 4.5 }, chips(reference, 4)));
+      svg('text', { class: 'soft start', x: PLOT.right + 7, y: y(reference) + 4.5 }, referenceText));
   }
   for (const { style, name, points } of series) {
     parts.push(svg('polyline', { class: 'series ' + style, points: points.map(([at, v]) => `${x(at)},${y(v)}`).join(' ') }));
     if (name) parts.push(svg('text', { class: 'start', x: PLOT.right + 7, y: y(points.at(-1)[1]) + 4.5 }, name));
   }
+  legend.forEach((name, i) => {
+    parts.push(
+      svg('circle', { class: 'dot ' + series[i].style, cx: PLOT.right + 12, cy: PLOT.top + 40 + 20 * i, r: 5 }),
+      svg('text', { class: 'start', x: PLOT.right + 22, y: PLOT.top + 44.5 + 20 * i }, name));
+  });
   const [at, values] = marks;
   parts.push(
     svg('line', { class: 'marker', x1: x(at), x2: x(at), y1: PLOT.top, y2: PLOT.bottom }),
@@ -113,13 +122,17 @@ function lineChart(chart, { xTicks, xTitle, yTicks, low, high, digits, series, r
   chart.replaceChildren(...parts);
 }
 
+/** Where along x the pointer is, from 0 to 1. */
+function placeOnChart(chart, event) {
+  const box = chart.getBoundingClientRect();
+  const at = (event.clientX - box.left) / box.width * chart.viewBox.baseVal.width;
+  return Math.min(1, Math.max(0, (at - PLOT.left) / (PLOT.right - PLOT.left)));
+}
+
 /** A click or a drag on the chart moves its slider. */
 function followPointer(chart, input) {
   const follow = event => {
-    const box = chart.getBoundingClientRect();
-    const at = (event.clientX - box.left) / box.width * chart.viewBox.baseVal.width;
-    const share = Math.min(1, Math.max(0, (at - PLOT.left) / (PLOT.right - PLOT.left)));
-    input.value = Math.round(share * Number(input.max));
+    input.value = Math.round(placeOnChart(chart, event) * Number(input.max));
     input.dispatchEvent(new Event('input'));
   };
   chart.classList.add('follows');
@@ -429,7 +442,7 @@ function setUpWhy() {
       yTicks: [0, 0.1, 0.2, 0.3], low: -0.1, high: 0.35, digits: 1,
       xTicks: [0, 20, 40, 60].map(n => [n / STEPS, fraction(n)]),
       xTitle: name,
-      reference: lowest,
+      reference: lowest, referenceText: chips(lowest, 4),
       series: [{ style: 'active', points: all.map(n => [n / STEPS, at(n)]) }],
       marks: [state[id === 'why-bluff-chart' ? 'bluff' : 'call'] / STEPS, [best(state.bluff, state.call)]],
     });
@@ -642,6 +655,126 @@ function setUpLeaks() {
   });
 }
 
+// ── Lesson 7: learn it ────────────────────────────────────────────────────────
+
+function setUpLearn() {
+  const LIMIT = 10_000;
+  const CLOSE = 0.02; // a gap this small is close to perfect
+  const decisions = MOMENTS.flatMap(m => CARDS.map(card => ({ ...m, card })));
+  const perfect = ask('equilibrium', 1 / 3).mix;
+  // Steps go on a log scale: the first ten matter more than the last ten.
+  const across = step => Math.log(step + 1) / Math.log(LIMIT + 1);
+
+  let learner, reports, pointed = null;
+
+  const last = () => reports.at(-1);
+  const report = steps => {
+    const reply = JSON.parse(learner.step(steps));
+    if (reply.error) throw new Error(`KuhnLearner.step: ${reply.error}`);
+    return reply;
+  };
+
+  function restart() {
+    learner?.free();
+    learner = new KuhnLearner();
+    reports = [report(0)];
+  }
+
+  function run(steps) {
+    const end = last().iteration + steps;
+    // Every early step gets its own point. Later points are 2% apart.
+    for (let at = last().iteration; at < end;) {
+      const next = Math.min(end, Math.max(at + 1, Math.ceil(at * 1.02)));
+      reports.push(report(next - at));
+      at = next;
+    }
+  }
+
+  function drawCharts() {
+    const chosen = Number($('learn-decision').value);
+    const { who, action } = decisions[chosen];
+    const shown = pointed ?? last();
+    const shared = {
+      low: 0, high: 1, yTicks: [0, 0.5, 1], format: v => String(v),
+      xTicks: [0, 10, 100, 1000, 10_000].map(n => [across(n), n.toLocaleString('en-US')]),
+      xTitle: 'Steps',
+    };
+    const chart = (id, next, average, more = {}) => lineChart($(id), {
+      ...shared, ...more,
+      series: [['active', next], ['passive', average]].map(([style, of]) => ({
+        style, points: reports.map(r => [across(r.iteration), of(r)]),
+      })),
+      marks: [across(shown.iteration), [next(shown), average(shown)]],
+      legend: ['Next plan', 'Average'],
+    });
+    chart('learn-gap-chart', r => r.current_nash_conv, r => r.nash_conv);
+    // Only P1 has one perfect number to aim for.
+    chart('learn-mix-chart', r => r.rows[chosen].current, r => r.rows[chosen].average, who === 'P1'
+      ? { reference: perfect[chosen], referenceText: `Perfect: ${fraction(Math.round(perfect[chosen] * STEPS))}` }
+      : {});
+    $('learn-readout').textContent =
+      `Step ${shown.iteration.toLocaleString('en-US')}: the gap is ${shown.current_nash_conv.toFixed(4)} for the next plan and ${shown.nash_conv.toFixed(4)} for the average. ` +
+      `The chance to ${action.toLowerCase()} is ${shown.rows[chosen].current.toFixed(2)} in the next plan and ${shown.rows[chosen].average.toFixed(2)} on average.`;
+  }
+
+  function draw() {
+    const { iteration, nash_conv, current_nash_conv, rows } = last();
+    $('learn-count').textContent = iteration.toLocaleString('en-US');
+    $('learn-gap').textContent = nash_conv.toFixed(4);
+    $('learn-now-gap').textContent = current_nash_conv.toFixed(4);
+    $('learn-verdict').textContent = iteration === 0
+      ? 'The computer knows nothing yet. It flips a coin at every decision.'
+      : nash_conv < CLOSE
+        ? `The average plan is close to perfect. Its alpha is ${rows[0].average.toFixed(2)}.`
+        : 'The average plan still has mistakes. Run more steps.';
+
+    $('learn-table').tBodies[0].replaceChildren(...rows.flatMap(({ history, card, regret, current, average }, i) => {
+      const row = el('tr', {},
+        el('th', { scope: 'row', textContent: card }),
+        ...[...regret.map(r => chips(r)), current.toFixed(2), average.toFixed(2)].map(textContent => el('td', { textContent })));
+      row.dataset.history = history;
+      row.dataset.card = card;
+      if (i % CARDS.length) return [row];
+      const title = el('th', { scope: 'rowgroup', colSpan: 5, className: 'soft-title', textContent: MOMENTS.find(m => m.history === history).when });
+      return [el('tr', {}, title), row];
+    }));
+
+    for (const button of $('learn-steps').querySelectorAll('[data-steps]')) {
+      button.disabled = iteration + Number(button.dataset.steps) > LIMIT;
+    }
+    drawCharts();
+  }
+
+  for (const steps of [1, 10, 100, 1000]) {
+    const button = el('button', { type: 'button', textContent: `${steps.toLocaleString('en-US')} step${steps === 1 ? '' : 's'}` });
+    button.dataset.steps = steps;
+    button.addEventListener('click', () => { run(steps); draw(); });
+    $('learn-steps').append(button);
+  }
+  const again = el('button', { type: 'button', className: 'quiet', textContent: 'Start again' });
+  again.addEventListener('click', () => { restart(); draw(); });
+  $('learn-steps').append(again);
+
+  decisions.forEach((d, i) => $('learn-decision').append(new Option(`${d.when} with ${d.card}`, i)));
+  $('learn-decision').value = String(place('Check', 'J'));
+  $('learn-decision').addEventListener('change', drawCharts);
+
+  for (const chart of [$('learn-gap-chart'), $('learn-mix-chart')]) {
+    const point = event => {
+      const at = placeOnChart(chart, event);
+      const distance = r => Math.abs(across(r.iteration) - at);
+      pointed = reports.reduce((best, r) => (distance(r) < distance(best) ? r : best));
+      drawCharts();
+    };
+    chart.addEventListener('pointermove', point);
+    chart.addEventListener('pointerdown', point);
+    chart.addEventListener('pointerleave', () => { pointed = null; drawCharts(); });
+  }
+
+  restart();
+  draw();
+}
+
 // ── Boot ──────────────────────────────────────────────────────────────────────
 
 async function boot() {
@@ -649,13 +782,14 @@ async function boot() {
   try {
     const wasm = await import('./pkg/pktoy_kuhn.js');
     await wasm.default();
-    KuhnMath = wasm.KuhnMath;
+    ({ KuhnMath, KuhnLearner } = wasm);
     setUpSize();
     setUpValue();
     setUpBluff();
     setUpWhy();
     setUpFamily();
     setUpLeaks();
+    setUpLearn();
   } catch (e) {
     console.error(e);
     for (const status of document.querySelectorAll('.toy-status')) {

@@ -37,7 +37,9 @@
     <li><a href="#why">Why exactly 1/3?</a></li>
     <li><a href="#family">Is there one right answer?</a></li>
     <li><a href="#leaks">Break it</a></li>
+    <li><a href="#learn">How does a computer learn it?</a></li>
   </ol>
+  <p><a href="#resources">Read more</a></p>
 </nav>
 
 <!-- ── Lesson 1 ─────────────────────────────────────────────────────────── -->
@@ -98,6 +100,8 @@
     <p>But the player knows only 1 of 3 cards at each moment, not 1 of 6 deals:</p>
     <math display="block"><mn>3</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>12</mn><mspace width="0.3em"></mspace><mtext>decisions</mtext></math>
   </details>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Kuhn_poker" target="_blank" rel="noopener">Kuhn poker</a> · <a href="https://skranz.github.io/gtree/articles/t03_kuhn_poker.html" target="_blank" rel="noopener">Kuhn Poker with gtree</a></p>
 </section>
 
 <!-- ── Lesson 2 ─────────────────────────────────────────────────────────── -->
@@ -139,6 +143,8 @@
     <math display="block"><mtext>call</mtext><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>×</mo><mn>2</mn><mo>−</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>×</mo><mn>2</mn><mo>=</mo><mo>−</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></math>
     <p>A fold always loses 1. Both numbers are losses, but −2/3 is the smaller loss. So you call.</p>
   </details>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Expected_value" target="_blank" rel="noopener">Expected value</a></p>
 </section>
 
 <!-- ── Lesson 3 ─────────────────────────────────────────────────────────── -->
@@ -179,6 +185,8 @@
     <math display="block"><mi>s</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></math>
     <p>One bluff in 4 bets is one bluff for 3 value bets. This is where the 3 to 1 in Kuhn poker comes from.</p>
   </details>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Pot_odds" target="_blank" rel="noopener">Pot odds</a> · <a href="https://medium.com/@parkt027/demystifying-the-simple-yet-complex-game-of-kuhn-poker-295f2c519d37" target="_blank" rel="noopener">How a 3-Card Game Reveals the Art of Bluffing</a></p>
 </section>
 
 <!-- ── Lesson 4 ─────────────────────────────────────────────────────────── -->
@@ -231,6 +239,8 @@
     <math display="block"><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></math>
     <p>With both at 1/3, the best P0 can do is lose 1/18 of a chip per hand, about 0.0556. That is the price of acting first.</p>
   </details>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Nash_equilibrium" target="_blank" rel="noopener">Nash equilibrium</a> · <a href="https://web.archive.org/web/20260411014657/http://www.eprisner.de/MAT109/AnalysisKUHNPOKER.html" target="_blank" rel="noopener">Analysis of Kuhn Poker</a></p>
 </section>
 
 <!-- ── Lesson 5 ─────────────────────────────────────────────────────────── -->
@@ -276,6 +286,8 @@
     <math display="block"><mn>3</mn><mi>c</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>3</mn><mi>α</mi></math>
     <math display="block"><mi>c</mi><mo>=</mo><mi>α</mi><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></math>
   </details>
+
+  <p class="read-more">Read more: <a href="https://sites.math.rutgers.edu/~zeilberg/akherim/PokerPapers/Kuhn1951.pdf" target="_blank" rel="noopener">A Simplified Two-Person Poker</a> · <a href="https://en.wikipedia.org/wiki/Kuhn_poker" target="_blank" rel="noopener">Kuhn poker</a></p>
 </section>
 
 <!-- ── Lesson 6 ─────────────────────────────────────────────────────────── -->
@@ -321,12 +333,112 @@
     <math display="block"><mtext>gap</mtext><mo>=</mo><msub><mtext>missing</mtext><mtext>P0</mtext></msub><mo>+</mo><msub><mtext>missing</mtext><mtext>P1</mtext></msub></math>
     <p><strong>Exploitability</strong> is most often half of that: the average for one player. Some programs use the word for the whole gap. The trainer’s “CFR Convergence” panel does. A gap of 0 means a Nash equilibrium.</p>
   </details>
+
+  <p class="read-more">Read more: <a href="https://oyc.yale.edu/economics/econ-159" target="_blank" rel="noopener">Game Theory, ECON 159</a></p>
+</section>
+
+<!-- ── Lesson 7 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="learn">
+  <h2><span class="lesson-number">Lesson 7</span> How does a computer learn it?</h2>
+
+  <div class="guess" data-right="The average of all its plans">
+    <p class="guess-question" id="learn-question">Take a guess first. A computer knows only the rules. It plays itself and fixes its mistakes, step by step. Which plan gets close to perfect?</p>
+    <div class="buttons" role="group" aria-labelledby="learn-question">
+      <button type="button">The last plan it played</button>
+      <button type="button">The average of all its plans</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, the computer plays all 6 deals and every betting line against itself. Then it changes its plan.</p>
+      <div id="learn-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="learn-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="learn-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the plan it will play next</span> <output id="learn-now-gap" class="big-number"></output></p>
+      <p id="learn-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="learn-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step. The gap of the average plan falls toward 0. The gap of the next plan keeps jumping."></svg>
+
+      <h3>One decision, step by step</h3>
+      <label class="field">Decision <select id="learn-decision"></select></label>
+      <svg id="learn-mix-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the chance to bet or call at the chosen decision after each step. The next plan jumps between 0 and 1. The average plan settles."></svg>
+      <p id="learn-readout" class="note"></p>
+
+      <h3>The computer’s notes</h3>
+      <table id="learn-table">
+        <thead><tr>
+          <th scope="col">Card</th>
+          <th scope="col">Regret: check or fold</th>
+          <th scope="col">Regret: bet or call</th>
+          <th scope="col">Next plan</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">The last two columns are the chance to bet or call.</p>
+    </div>
+  </div>
+
+  <p class="reason">After each step, the computer asks: “How much more would I earn if I always chose this action here?” That number is the <strong>regret</strong>. In the next step, it plays the actions with positive regret more often. The next plan always runs after the last mistake, so it keeps jumping. But the jumps cancel out, and the average of all the plans settles near a perfect plan. The method is called <strong>counterfactual regret minimization</strong>, or CFR.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>For each decision, the computer adds this number to the regret of each action, in every step:</p>
+    <math display="block"><mtext>chance</mtext><mo>×</mo><mo>(</mo><mtext>action</mtext><mo>−</mo><mtext>plan</mtext><mo>)</mo></math>
+    <p>Here “action” is what the action earns, and “plan” is what the whole plan earns at that spot. “Chance” is how likely the spot is. It counts the deal and the other player, but not the player’s own choices. Try 1 step and look at P1’s King after a bet. A call wins 2 and a fold loses 1, so a coin flip earns 1/2. The deal gives P1 a King 1 time in 3, and P0 bets half the time:</p>
+    <math display="block"><mtext>call</mtext><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>×</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>×</mo><mo>(</mo><mn>2</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></math>
+    <p>The next plan shares its play by regret. A regret below 0 counts as 0. If the regrets are 3 for a check and 1 for a bet, then:</p>
+    <math display="block"><mtext>chance to bet</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mn>3</mn><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></math>
+    <p>If no regret is above 0, the computer flips a coin. In a game for two players where one wins what the other loses, the average plan gets as close to an equilibrium as you like, if you run enough steps. P0 has many perfect plans, so the computer finds just one of them. Look at P0’s Jack when it opens: its average is the alpha that the computer chose.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://modelai.gettysburg.edu/2013/cfr/cfr.pdf" target="_blank" rel="noopener">An Introduction to Counterfactual Regret Minimization</a> · <a href="https://nn.labml.ai/cfr/kuhn/index.html" target="_blank" rel="noopener">CFR on Kuhn Poker</a></p>
+</section>
+
+<!-- ── Resources ────────────────────────────────────────────────────────── -->
+
+<section id="resources">
+  <h2>Read more</h2>
+  <h3>Kuhn poker</h3>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Kuhn_poker" target="_blank" rel="noopener">Kuhn poker</a>. Wikipedia. The rules and the solution on one page.</li>
+    <li><a href="https://medium.com/@parkt027/demystifying-the-simple-yet-complex-game-of-kuhn-poker-295f2c519d37" target="_blank" rel="noopener">How a 3-Card Game Reveals the Art of Bluffing</a>. Medium. A friendly introduction.</li>
+    <li><a href="https://web.archive.org/web/20260411014657/http://www.eprisner.de/MAT109/AnalysisKUHNPOKER.html" target="_blank" rel="noopener">Analysis of Kuhn Poker</a>. From a game theory course. An archived copy, because the original is gone.</li>
+    <li><a href="https://skranz.github.io/gtree/articles/t03_kuhn_poker.html" target="_blank" rel="noopener">Kuhn Poker with gtree</a>. The game tree, worked through in R.</li>
+    <li><a href="https://sites.math.rutgers.edu/~zeilberg/akherim/PokerPapers/Kuhn1951.pdf" target="_blank" rel="noopener">A Simplified Two-Person Poker</a>. H. W. Kuhn’s own paper, from 1951 (PDF).</li>
+  </ul>
+  <h3>The basic ideas</h3>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Expected_value" target="_blank" rel="noopener">Expected value</a>. Wikipedia. For lesson 2.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Pot_odds" target="_blank" rel="noopener">Pot odds</a>. Wikipedia. For lesson 3.</li>
+    <li><a href="https://en.wikipedia.org/wiki/Nash_equilibrium" target="_blank" rel="noopener">Nash equilibrium</a>. Wikipedia. For lessons 4 and 5.</li>
+    <li><a href="https://oyc.yale.edu/economics/econ-159" target="_blank" rel="noopener">Game Theory, ECON 159</a>. Open Yale Courses. A full course, free.</li>
+  </ul>
+  <h3>How computers learn it</h3>
+  <ul>
+    <li><a href="https://modelai.gettysburg.edu/2013/cfr/cfr.pdf" target="_blank" rel="noopener">An Introduction to Counterfactual Regret Minimization</a>. Neller and Lanctot. The best place to start with CFR (PDF).</li>
+    <li><a href="https://nn.labml.ai/cfr/kuhn/index.html" target="_blank" rel="noopener">CFR on Kuhn Poker</a>. labml.ai. Python code with notes beside each line.</li>
+    <li><a href="https://ai.plainenglish.io/building-a-poker-ai-part-6-beating-kuhn-poker-with-cfr-using-python-1b4172a6ab2d" target="_blank" rel="noopener">Beating Kuhn Poker with CFR Using Python</a>. Part 6 of a series on how to build a poker AI.</li>
+    <li><a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a>. Zinkevich and others, 2007. The paper that introduced CFR.</li>
+  </ul>
+  <h3>Bigger games</h3>
+  <ul>
+    <li><a href="https://medium.com/ganzfried-gleans/3-player-kuhn-poker-project-ce1b818b4d5e" target="_blank" rel="noopener">3-Player Kuhn Poker</a>. Sam Ganzfried, on Medium. The same game with one more player.</li>
+    <li><a href="https://github.com/ImperialBower/pktoy-leduc" target="_blank" rel="noopener">pktoy-leduc</a>. The same idea as this site, for Leduc hold’em, a bigger toy game.</li>
+    <li><a href="https://openspiel.readthedocs.io/en/latest/" target="_blank" rel="noopener">OpenSpiel</a>. A library with many games and learning methods.</li>
+    <li><a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>. The Rust library that does the math on this page.</li>
+  </ul>
 </section>
 
 </main>
 
 <footer>
-  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser. One more lesson is on the way.</p>
+  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser.</p>
   <p><a href="https://github.com/ImperialBower/pktoy-kuhn" target="_blank" rel="noopener">ImperialBower/pktoy-kuhn</a></p>
 </footer>
 

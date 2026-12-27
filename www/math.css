@@ -48,6 +48,10 @@ nav { border-block: 1px solid var(--line); }
 .lesson { margin-top: 3rem; scroll-margin-top: 1rem; }
 .lesson-number { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
 
+.read-more { font-size: 0.9rem; color: var(--muted); }
+#resources { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+#resources li { margin: 0.4rem 0; }
+
 .toy {
   margin: 1.25rem 0;
   padding: 1rem;
@@ -83,6 +87,7 @@ select { max-width: 100%; }
 button { cursor: pointer; }
 button:hover { border-color: var(--gold); }
 button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
 button.quiet { background: none; }
 
 .fields { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
@@ -111,7 +116,7 @@ button.quiet { background: none; }
 .bar-track.plain::before { left: 0; }
 .bar-fill.from-left { left: 0; border-radius: 0 4px 4px 0; }
 
-/* ── Lessons 4 to 6 ────────────────────────────────────────────────────── */
+/* ── Lessons 4 to 7 ────────────────────────────────────────────────────── */
 
 .readout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
 .big-number { font-size: 1.6rem; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -123,6 +128,7 @@ button.quiet { background: none; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.4rem 0.25rem; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 th:first-child { text-align: left; }
+.soft-title { padding-top: 0.9rem; font-size: 0.9rem; font-weight: 400; color: var(--muted); }
 thead th { font-size: 0.85rem; font-weight: 400; color: var(--muted); vertical-align: bottom; }
 
 fieldset {

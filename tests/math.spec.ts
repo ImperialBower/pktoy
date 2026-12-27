@@ -25,8 +25,8 @@ test('the page loads with no errors', async ({ page }) => {
   page.on('pageerror', e => errors.push(String(e)));
 
   await openMath(page);
-  await expect(page.locator('.lesson')).toHaveCount(6);
-  await expect(page.locator('.toy-body:visible')).toHaveCount(6);
+  await expect(page.locator('.lesson')).toHaveCount(7);
+  await expect(page.locator('.toy-body:visible')).toHaveCount(7);
   expect(errors).toEqual([]);
 });
 
@@ -41,7 +41,7 @@ test('the trainer and the math page link to each other', async ({ page }) => {
 
 test('the contents list goes to each lesson', async ({ page }) => {
   await openMath(page);
-  for (const id of ['size', 'value', 'bluff', 'why', 'family', 'leaks']) {
+  for (const id of ['size', 'value', 'bluff', 'why', 'family', 'leaks', 'learn']) {
     await page.locator(`nav a[href="#${id}"]`).click();
     await expect(page.locator(`#${id} h2`)).toBeInViewport();
   }
@@ -56,14 +56,14 @@ test('links that leave the site are marked noopener', async ({ page }) => {
 
 test('each derivation starts closed', async ({ page }) => {
   await openMath(page);
-  await expect(page.locator('.lesson details')).toHaveCount(6);
+  await expect(page.locator('.lesson details')).toHaveCount(7);
   await expect(page.locator('.lesson details[open]')).toHaveCount(0);
 });
 
 test('without WASM the text stays and each toy says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
   await page.goto('/math.html');
-  await expect(page.locator('.toy-status:visible')).toHaveCount(6);
+  await expect(page.locator('.toy-status:visible')).toHaveCount(7);
   for (const status of await page.locator('.toy-status').all()) {
     await expect(status).toContainText('could not load');
   }
@@ -79,6 +79,30 @@ for (const width of [360, 320]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+// ── Resources ─────────────────────────────────────────────────────────────────
+
+test('each lesson ends with something to read next', async ({ page }) => {
+  await openMath(page);
+  for (const lesson of await page.locator('.lesson').all()) {
+    const links = lesson.locator('.read-more a');
+    expect([1, 2]).toContain(await links.count());
+  }
+});
+
+test('the reading list has every resource once, and every link is safe', async ({ page }) => {
+  await openMath(page);
+  await page.locator('nav a[href="#resources"]').click();
+  await expect(page.locator('#resources h2')).toBeInViewport();
+
+  const hrefs = (selector: string) =>
+    page.locator(selector).evaluateAll(links => links.map(a => a.getAttribute('href')!));
+  const listed = await hrefs('#resources a');
+  expect(listed).toHaveLength(17);
+  expect(new Set(listed).size).toBe(17);
+  expect(listed.filter(href => !href.startsWith('https://'))).toEqual([]);
+  for (const href of await hrefs('.read-more a')) expect(listed).toContain(href);
+});
 
 // ── Guesses ───────────────────────────────────────────────────────────────────
 
@@ -129,7 +153,7 @@ test.describe('lesson 1, the tree', () => {
     await actions.getByRole('button', { name: 'Call' }).click();
     await expect(status).toContainText('P1 wins 2 chips');
 
-    await page.getByRole('button', { name: 'Start again' }).click();
+    await page.locator('#size').getByRole('button', { name: 'Start again' }).click();
     await expect(status).toContainText('P0 holds J');
   });
 
@@ -398,4 +422,92 @@ test.describe('lesson 6, break it', () => {
       await expect(page.locator('#leaks-gap')).toHaveText('0.0000');
     });
   }
+});
+
+// ── Lesson 7: learn it ────────────────────────────────────────────────────────
+
+test.describe('lesson 7, how a computer learns it', () => {
+  const run = (page: Page, name: string) => page.locator('#learn-steps').getByRole('button', { name, exact: true }).click();
+  const row = (page: Page, moment: string, card: string) =>
+    page.locator(`#learn-table tr[data-history="${moment}"][data-card="${card}"] td`);
+
+  test('starts with coin flips', async ({ page }) => {
+    await openMath(page);
+    await expect(page.locator('#learn-count')).toHaveText('0');
+    await expect(page.locator('#learn-gap')).toHaveText('0.9167');
+    await expect(page.locator('#learn-verdict')).toContainText('flips a coin');
+    await expect(page.locator('#learn-table tr[data-card]')).toHaveCount(12);
+    await expect(row(page, '', 'J')).toHaveText(['0.00', '0.00', '0.50', '0.50']);
+  });
+
+  test('one step fills in the regrets', async ({ page }) => {
+    await openMath(page);
+    await run(page, '1 step');
+    await expect(page.locator('#learn-count')).toHaveText('1');
+    // Regret to fold, regret to call, the next play, the average so far.
+    await expect(row(page, 'Bet', 'K')).toHaveText(['−0.25', '+0.25', '1.00', '0.50']);
+  });
+
+  test('the average gets close to perfect and the play in use does not', async ({ page }) => {
+    await openMath(page);
+    await run(page, '1,000 steps');
+    await expect(page.locator('#learn-count')).toHaveText('1,000');
+    expect(Number(await page.locator('#learn-gap').textContent())).toBeLessThan(0.02);
+    expect(Number(await page.locator('#learn-now-gap').textContent())).toBeGreaterThan(0.1);
+    await expect(page.locator('#learn-verdict')).toContainText('close to perfect');
+    // P1 has one perfect plan: the Jack bluffs 1/3 of the time.
+    expect(Number(await row(page, 'Check', 'J').nth(3).textContent())).toBeCloseTo(1 / 3, 1);
+  });
+
+  test('small steps add up to one big step', async ({ page }) => {
+    await openMath(page);
+    for (let i = 0; i < 10; i++) await run(page, '10 steps');
+    const slow = await page.locator('#learn-table').innerText();
+    await page.locator('#learn-steps').getByRole('button', { name: 'Start again' }).click();
+    await expect(page.locator('#learn-count')).toHaveText('0');
+    await run(page, '100 steps');
+    expect(await page.locator('#learn-table').innerText()).toBe(slow);
+  });
+
+  test('the charts follow the chosen decision', async ({ page }) => {
+    await openMath(page);
+    await run(page, '100 steps');
+    const line = page.locator('#learn-mix-chart .series.passive');
+    const before = await line.getAttribute('points');
+    await page.locator('#learn-decision').selectOption({ label: 'P0 opens with K' });
+    expect(await line.getAttribute('points')).not.toBe(before);
+    await expect(page.locator('#learn-gap-chart .series')).toHaveCount(2);
+  });
+
+  test('pointing at a chart reads out that step', async ({ page }) => {
+    await openMath(page);
+    await run(page, '100 steps');
+    const chart = page.locator('#learn-gap-chart');
+    await chart.scrollIntoViewIfNeeded();
+    const box = (await chart.boundingBox())!;
+    await page.mouse.move(box.x + box.width * (38 / 360), box.y + box.height / 2);
+    await expect(page.locator('#learn-readout')).toContainText('Step 0:');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 40);
+    await expect(page.locator('#learn-readout')).toContainText('Step 100:');
+  });
+
+  test('stops at 10,000 steps, and gets there fast', async ({ page }) => {
+    await openMath(page);
+    const thousand = page.locator('#learn-steps').getByRole('button', { name: '1,000 steps' });
+    const slowest = await thousand.evaluate((button: HTMLButtonElement) => {
+      let worst = 0;
+      for (let i = 0; i < 10; i++) {
+        const start = performance.now();
+        button.click();
+        worst = Math.max(worst, performance.now() - start);
+      }
+      return worst;
+    });
+    await expect(page.locator('#learn-count')).toHaveText('10,000');
+    await expect(thousand).toBeDisabled();
+    await expect(page.locator('#learn-verdict')).toContainText('close to perfect');
+    // The goal is 100 ms. The slack is for a busy test machine.
+    expect(slowest).toBeLessThan(500);
+    console.log(`slowest 1,000 steps: ${slowest.toFixed(1)} ms`);
+  });
 });
