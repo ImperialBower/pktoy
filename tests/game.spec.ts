@@ -1,166 +1,166 @@
-import { expect, test } from '@playwright/test';
-import { act, dealAs, expectScore, mockRandom, open, rand } from './helpers';
+import { expect, test } from './lab';
+import { act, dealAs, expectScore, rand } from './helpers';
 
 test.describe('hands as P0', () => {
-  test('the opponent folds in round one', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QK'), rand.facingBet('Fold')]);
-    await act(page, 'Bet');
-    await expectScore(page, { wins: 1, chips: '+1' });
-    await expect(page.locator('#card-p1')).toHaveText('K');
-    await expect(page.locator('#card-public')).toHaveClass(/empty/);
+  test('the opponent folds in round one', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QK'), rand.facingBet('Fold')]);
+    await act(lab, 'Bet');
+    await expectScore(lab, { wins: 1, chips: '+1' });
+    await expect(lab.part('card-p1')).toHaveText('K');
+    await expect(lab.part('card-public')).toHaveClass(/empty/);
   });
 
-  test('I fold in round one', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QK'), rand.open('Bet')]);
-    await act(page, 'Check', 'Fold');
-    await expectScore(page, { losses: 1, chips: '-1' });
+  test('I fold in round one', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QK'), rand.open('Bet')]);
+    await act(lab, 'Check', 'Fold');
+    await expectScore(lab, { losses: 1, chips: '-1' });
   });
 
-  test('the opponent folds in round two', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QK'), rand.facingBet('Call'), rand.reveal('QK', 'J'), rand.facingBet('Fold')]);
-    await act(page, 'Bet', 'Bet');
-    await expectScore(page, { wins: 1, chips: '+3' });
+  test('the opponent folds in round two', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QK'), rand.facingBet('Call'), rand.reveal('QK', 'J'), rand.facingBet('Fold')]);
+    await act(lab, 'Bet', 'Bet');
+    await expectScore(lab, { wins: 1, chips: '+3' });
   });
 
-  test('a pair beats a higher card', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('JK'), rand.open('Check'), rand.reveal('JK', 'J'), rand.facingBet('Call')]);
-    await act(page, 'Check', 'Bet');
-    await expectScore(page, { wins: 1, chips: '+5' });
+  test('a pair beats a higher card', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('JK'), rand.open('Check'), rand.reveal('JK', 'J'), rand.facingBet('Call')]);
+    await act(lab, 'Check', 'Bet');
+    await expectScore(lab, { wins: 1, chips: '+5' });
   });
 
-  test('a high card wins', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('KQ'), rand.open('Check'), rand.reveal('KQ', 'J'), rand.open('Check')]);
-    await act(page, 'Check', 'Check');
-    await expectScore(page, { wins: 1, chips: '+1' });
+  test('a high card wins', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('KQ'), rand.open('Check'), rand.reveal('KQ', 'J'), rand.open('Check')]);
+    await act(lab, 'Check', 'Check');
+    await expectScore(lab, { wins: 1, chips: '+1' });
   });
 
-  test('equal cards split', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QQ'), rand.open('Check'), rand.reveal('QQ', 'K'), rand.open('Check')]);
-    await act(page, 'Check', 'Check');
-    await expectScore(page, { splits: 1, chips: '0' });
-    await expect(page.locator('#status')).toHaveText(/Split pot/);
+  test('equal cards split', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QQ'), rand.open('Check'), rand.reveal('QQ', 'K'), rand.open('Check')]);
+    await act(lab, 'Check', 'Check');
+    await expectScore(lab, { splits: 1, chips: '0' });
+    await expect(lab.part('status')).toHaveText(/Split pot/);
   });
 
-  test('the biggest pot: a bet and a raise in both rounds', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('KQ'), rand.facingBet('Raise'), rand.reveal('KQ', 'K'), rand.facingBet('Raise')]);
-    await act(page, 'Bet');
+  test('the biggest pot: a bet and a raise in both rounds', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('KQ'), rand.facingBet('Raise'), rand.reveal('KQ', 'K'), rand.facingBet('Raise')]);
+    await act(lab, 'Bet');
     // Two bets are in, so a third is not on offer.
-    await expect(page.locator('#action-area button')).toHaveText(['Fold', 'Call (+2)']);
-    await act(page, 'Call', 'Bet', 'Call');
-    await expectScore(page, { wins: 1, chips: '+13' });
-    await expect(page.locator('#pot-chips')).toHaveText('26');
+    await expect(lab.part('actions')).toHaveText(['Fold', 'Call (+2)']);
+    await act(lab, 'Call', 'Bet', 'Call');
+    await expectScore(lab, { wins: 1, chips: '+13' });
+    await expect(lab.part('pot')).toHaveText('26');
   });
 });
 
 test.describe('hands as P1', () => {
-  test('the opponent folds in round one', async ({ page }) => {
+  test('the opponent folds in round one', async ({ lab }) => {
     // The random opponent bets, I raise, and it can then fold or call.
-    await dealAs(page, 1, [rand.deal('QK'), rand.open('Bet'), 0.25]);
-    await act(page, 'Raise');
-    await expectScore(page, { wins: 1, chips: '+3' });
-    await expect(page.locator('#card-p0')).toHaveText('Q');
+    await dealAs(lab, 1, [rand.deal('QK'), rand.open('Bet'), 0.25]);
+    await act(lab, 'Raise');
+    await expectScore(lab, { wins: 1, chips: '+3' });
+    await expect(lab.part('card-p0')).toHaveText('Q');
   });
 
-  test('I fold in round one', async ({ page }) => {
-    await dealAs(page, 1, [rand.deal('QK'), rand.open('Bet')]);
-    await act(page, 'Fold');
-    await expectScore(page, { losses: 1, chips: '-1' });
+  test('I fold in round one', async ({ lab }) => {
+    await dealAs(lab, 1, [rand.deal('QK'), rand.open('Bet')]);
+    await act(lab, 'Fold');
+    await expectScore(lab, { losses: 1, chips: '-1' });
   });
 
-  test('I fold in round two', async ({ page }) => {
-    await dealAs(page, 1, [rand.deal('QK'), rand.open('Bet'), rand.reveal('QK', 'J'), rand.open('Bet')]);
-    await act(page, 'Call', 'Fold');
-    await expectScore(page, { losses: 1, chips: '-3' });
+  test('I fold in round two', async ({ lab }) => {
+    await dealAs(lab, 1, [rand.deal('QK'), rand.open('Bet'), rand.reveal('QK', 'J'), rand.open('Bet')]);
+    await act(lab, 'Call', 'Fold');
+    await expectScore(lab, { losses: 1, chips: '-3' });
   });
 
-  test('a pair beats a higher card', async ({ page }) => {
-    await dealAs(page, 1, [rand.deal('KJ'), rand.open('Check'), rand.reveal('KJ', 'J'), rand.open('Bet')]);
-    await act(page, 'Check', 'Call');
-    await expectScore(page, { wins: 1, chips: '+5' });
+  test('a pair beats a higher card', async ({ lab }) => {
+    await dealAs(lab, 1, [rand.deal('KJ'), rand.open('Check'), rand.reveal('KJ', 'J'), rand.open('Bet')]);
+    await act(lab, 'Check', 'Call');
+    await expectScore(lab, { wins: 1, chips: '+5' });
   });
 
-  test('a high card wins', async ({ page }) => {
-    await dealAs(page, 1, [rand.deal('QK'), rand.open('Check'), rand.reveal('QK', 'J'), rand.open('Check')]);
-    await act(page, 'Check', 'Check');
-    await expectScore(page, { wins: 1, chips: '+1' });
+  test('a high card wins', async ({ lab }) => {
+    await dealAs(lab, 1, [rand.deal('QK'), rand.open('Check'), rand.reveal('QK', 'J'), rand.open('Check')]);
+    await act(lab, 'Check', 'Check');
+    await expectScore(lab, { wins: 1, chips: '+1' });
   });
 
-  test('equal cards split', async ({ page }) => {
-    await dealAs(page, 1, [rand.deal('QQ'), rand.open('Check'), rand.reveal('QQ', 'K'), rand.open('Check')]);
-    await act(page, 'Check', 'Check');
-    await expectScore(page, { splits: 1, chips: '0' });
+  test('equal cards split', async ({ lab }) => {
+    await dealAs(lab, 1, [rand.deal('QQ'), rand.open('Check'), rand.reveal('QQ', 'K'), rand.open('Check')]);
+    await act(lab, 'Check', 'Check');
+    await expectScore(lab, { splits: 1, chips: '0' });
   });
 });
 
 test.describe('the table', () => {
-  test('shows the round, the bet size, the chips and the betting', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QK'), rand.facingBet('Call'), rand.reveal('QK', 'J')]);
-    await expect(page.locator('#round')).toHaveText('1');
-    await expect(page.locator('#bet-size')).toHaveText('2');
-    await expect(page.locator('#pot-chips')).toHaveText('2');
-    await expect(page.locator('#action-area button')).toHaveText(['Check', 'Bet (+2)']);
-    await act(page, 'Bet');
-    await expect(page.locator('#card-public')).toHaveText('J');
-    await expect(page.locator('#round')).toHaveText('2');
-    await expect(page.locator('#bet-size')).toHaveText('4');
-    await expect(page.locator('#pot-chips')).toHaveText('6');
-    await expect(page.locator('#history-1 .action-chip')).toHaveText(['Bet', 'Call']);
-    await expect(page.locator('#history-2 .action-chip')).toHaveCount(0);
-    await expect(page.locator('#action-area button')).toHaveText(['Check', 'Bet (+4)']);
+  test('shows the round, the bet size, the chips and the betting', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QK'), rand.facingBet('Call'), rand.reveal('QK', 'J')]);
+    await expect(lab.part('round')).toHaveText('1');
+    await expect(lab.part('bet-size')).toHaveText('2');
+    await expect(lab.part('pot')).toHaveText('2');
+    await expect(lab.part('actions')).toHaveText(['Check', 'Bet (+2)']);
+    await act(lab, 'Bet');
+    await expect(lab.part('card-public')).toHaveText('J');
+    await expect(lab.part('round')).toHaveText('2');
+    await expect(lab.part('bet-size')).toHaveText('4');
+    await expect(lab.part('pot')).toHaveText('6');
+    await expect(lab.part('history-1')).toHaveText(['Bet', 'Call']);
+    await expect(lab.part('history-2')).toHaveCount(0);
+    await expect(lab.part('actions')).toHaveText(['Check', 'Bet (+4)']);
   });
 
-  test('hides the other card until the hand ends', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QK'), rand.open('Bet')]);
-    await expect(page.locator('#card-p0')).toHaveText('Q');
-    await expect(page.locator('#card-p1')).toHaveText('?');
-    await act(page, 'Check', 'Fold');
-    await expect(page.locator('#card-p1')).toHaveText('K');
+  test('hides the other card until the hand ends', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QK'), rand.open('Bet')]);
+    await expect(lab.part('card-p0')).toHaveText('Q');
+    await expect(lab.part('card-p1')).toHaveText('?');
+    await act(lab, 'Check', 'Fold');
+    await expect(lab.part('card-p1')).toHaveText('K');
   });
 
-  test('the score adds up over hands', async ({ page }) => {
-    await dealAs(page, 0, [rand.deal('QK'), rand.facingBet('Fold'), rand.deal('QK'), rand.open('Bet')]);
-    await act(page, 'Bet', 'Deal', 'Check', 'Fold');
-    await expectScore(page, { wins: 1, losses: 1, chips: '0' });
+  test('the score adds up over hands', async ({ lab }) => {
+    await dealAs(lab, 0, [rand.deal('QK'), rand.facingBet('Fold'), rand.deal('QK'), rand.open('Bet')]);
+    await act(lab, 'Bet', 'Deal', 'Check', 'Fold');
+    await expectScore(lab, { wins: 1, losses: 1, chips: '0' });
   });
 
-  test('fifty hands with real random numbers never show an error', async ({ page }) => {
+  test('fifty hands with real random numbers never show an error', async ({ lab }) => {
     test.setTimeout(60_000);
     // Skip the pauses, or this would take minutes.
-    await page.addInitScript(() => {
-      const wait = window.setTimeout;
-      window.setTimeout = ((step: () => void) => wait(step, 0)) as typeof window.setTimeout;
-    });
-    await open(page);
-    const problem = await page.evaluate(async () => {
+    await lab.noPauses();
+    await lab.open();
+    const problem = await lab.part('status').evaluate(async (status, { actions, scores }) => {
+      const root = status.getRootNode() as Document | ShadowRoot;
       let ended = 0;
       for (let step = 0; ended < 50; step++) {
         if (step > 5_000) return 'stuck';
-        const status = document.getElementById('status')!.textContent!;
-        if (status.startsWith('Error')) return status;
-        const buttons = [...document.querySelectorAll<HTMLButtonElement>('#action-area button')];
+        if (status.textContent!.startsWith('Error')) return status.textContent;
+        const buttons = [...root.querySelectorAll<HTMLButtonElement>(actions)];
         if (buttons[0]?.textContent === 'Deal Again') ended++;
         buttons[Math.floor(Math.random() * buttons.length)]?.click();
         await new Promise(done => requestAnimationFrame(done));
       }
-      const total = ['wins', 'losses', 'splits'].map(id => Number(document.getElementById('sc-' + id)!.textContent));
+      const total = scores.map(score => Number(root.querySelector(score)!.textContent));
       return total.reduce((a, b) => a + b) >= 50 ? '' : 'lost count';
+    }, {
+      actions: lab.selector('actions'),
+      scores: [lab.selector('wins'), lab.selector('losses'), lab.selector('splits')],
     });
     expect(problem).toBe('');
   });
 });
 
-test('no console errors on load', async ({ page }) => {
+test('no console errors on load', async ({ page, lab }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  await mockRandom(page, [0.5]);
-  await open(page);
-  await expect(page.locator('#app-version')).toHaveText(/^ v\d+\.\d+\.\d+$/);
+  await lab.random([0.5]);
+  await lab.open();
+  await expect(lab.part('version')).toHaveText(/^ v\d+\.\d+\.\d+$/);
   expect(errors).toEqual([]);
 });
 
-test('the header links to both repos', async ({ page }) => {
-  await open(page);
-  const subtitle = page.locator('.subtitle');
+test('the header links to both repos', async ({ lab }) => {
+  await lab.open();
+  const subtitle = lab.part('subtitle');
   for (const [name, repo] of [
     [/^Leduc Trainer v\d+\.\d+\.\d+$/, 'pktoy-leduc'],
     [/^pkcore$/, 'pkcore'],

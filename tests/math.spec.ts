@@ -5,7 +5,6 @@
  */
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { open } from './helpers';
 
 const LESSONS = ['size', 'card', 'odds', 'mix', 'worth', 'leaks', 'learn'];
 const CARDS = ['J', 'Q', 'K'];
@@ -14,7 +13,7 @@ const SPOTS = ['', 'Check', 'Bet', 'Check,Bet', 'Bet,Raise', 'Check,Bet,Raise'];
 const PUBLISHED_VALUE = -0.085606;
 
 async function openMath(page: Page): Promise<void> {
-  await page.goto('/math.html');
+  await page.goto('/www/math.html');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
 }
 
@@ -54,7 +53,7 @@ test('the page loads with no errors', async ({ page }) => {
 });
 
 test('the trainer and the math page link to each other', async ({ page }) => {
-  await open(page);
+  await page.goto('/www/');
   await page.getByRole('link', { name: 'Learn the math' }).click();
   await expect(page).toHaveURL(/\/math\.html$/);
   await page.getByRole('link', { name: 'Back to the trainer' }).click();
@@ -71,7 +70,7 @@ test('the contents list goes to each lesson', async ({ page }) => {
 });
 
 test('a link to a lesson lands on it once the toys are in', async ({ page }) => {
-  await page.goto('/math.html#leaks');
+  await page.goto('/www/math.html#leaks');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
   await expect(page.locator('#leaks h2')).toBeInViewport();
 });
@@ -91,7 +90,7 @@ test('each derivation starts closed', async ({ page }) => {
 
 test('without WASM the text stays and each toy says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
-  await page.goto('/math.html');
+  await page.goto('/www/math.html');
   await expect(page.locator('.toy-status:visible')).toHaveCount(7);
   for (const status of await page.locator('.toy-status').all()) {
     await expect(status).toContainText('could not load');

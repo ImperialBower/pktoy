@@ -52,6 +52,10 @@ make install-playwright    # once
 make test
 ```
 
+The trainer's tests run twice: on its own page, and in a frame inside another
+page. [LAB.md](LAB.md) says what a page must offer for them to pass, and how to
+run them against a different one.
+
 Before you push, `make ayce` runs every check that CI runs: format and clippy,
 the Rust tests, the dependency check, and the browser tests.
 

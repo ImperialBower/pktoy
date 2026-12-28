@@ -1,10 +1,10 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Lab } from './lab';
 
 /** The deck, in the order pkcore lists it. */
 const DECK = [...'JJQQKK'];
 
 /**
- * Numbers for `Math.random`, in the order the page asks for them: the deal,
+ * Numbers for `Math.random`, in the order the lab asks for them: the deal,
  * then each opponent action and the public card as they come up.
  */
 export const rand = {
@@ -31,39 +31,28 @@ export const rand = {
   },
 };
 
-/** Replaces `Math.random` with these numbers. The last one repeats. */
-export async function mockRandom(page: Page, values: number[]): Promise<void> {
-  await page.addInitScript((vals: number[]) => {
-    let index = 0;
-    Math.random = () => vals[Math.min(index++, vals.length - 1)];
-  }, values);
+/** Opens the lab in a seat with these random numbers, and deals. */
+export async function dealAs(lab: Lab, seat: 0 | 1, values: number[]): Promise<void> {
+  await lab.random(values);
+  await lab.open();
+  if (seat === 1) await lab.part('seat-p1').click();
+  await lab.part('deal').click();
 }
 
-export async function open(page: Page): Promise<void> {
-  await page.goto('/');
-  await expect(page.locator('#btn-deal')).toBeEnabled({ timeout: 10_000 });
-}
-
-/** Opens the page in a seat with these random numbers, and deals. */
-export async function dealAs(page: Page, seat: 0 | 1, values: number[]): Promise<void> {
-  await mockRandom(page, values);
-  await open(page);
-  if (seat === 1) await page.click('#role-p1');
-  await page.click('#btn-deal');
-}
+type Action = 'Check' | 'Bet' | 'Call' | 'Raise' | 'Fold' | 'Deal';
 
 /** Clicks each action when it is my turn. */
-export async function act(page: Page, ...actions: string[]): Promise<void> {
-  for (const action of actions) await page.click('#btn-' + action.toLowerCase());
+export async function act(lab: Lab, ...actions: Action[]): Promise<void> {
+  for (const action of actions) await lab.part(action.toLowerCase() as Lowercase<Action>).click();
 }
 
 export async function expectScore(
-  page: Page,
+  lab: Lab,
   score: { wins?: number; losses?: number; splits?: number; chips: string },
 ): Promise<void> {
-  await expect(page.locator('#btn-deal')).toHaveText('Deal Again');
-  await expect(page.locator('#sc-wins')).toHaveText(String(score.wins ?? 0));
-  await expect(page.locator('#sc-losses')).toHaveText(String(score.losses ?? 0));
-  await expect(page.locator('#sc-splits')).toHaveText(String(score.splits ?? 0));
-  await expect(page.locator('#sc-chips')).toHaveText(score.chips);
+  await expect(lab.part('deal')).toHaveText('Deal Again');
+  await expect(lab.part('wins')).toHaveText(String(score.wins ?? 0));
+  await expect(lab.part('losses')).toHaveText(String(score.losses ?? 0));
+  await expect(lab.part('splits')).toHaveText(String(score.splits ?? 0));
+  await expect(lab.part('chips')).toHaveText(score.chips);
 }
