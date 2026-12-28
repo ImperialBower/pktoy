@@ -271,9 +271,10 @@ what it does when the module cannot load. The prose is written in
 ### Phase 5 — Around the page
 
 - [x] **5a.** The reading list. Each link was requested on 27 December 2026 and
-  gave its page, except the Hart and Mas-Colell paper: its publisher refuses
-  scripts. Crossref confirms the title and the authors of that DOI. Open that
-  one by hand.
+  gave its page. The final Hart and Mas-Colell paper is paywalled, so the page
+  links to the free 1996 working paper in the authors' university repository.
+  The repository refuses scripts that ask for the PDF itself, so open that one
+  by hand.
 - [ ] **5b.** Links from pktoy-kuhn ("start here", at the top) and both reading
   lists. Written, and not committed until 5c.
 - [ ] **5c.** Someone who knows no maths reads it (exit criterion 4).
