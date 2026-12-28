@@ -14,8 +14,8 @@
   draws it.
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
-- **Status:** Phases 0 to 2 are done: the scaffold is live, and the game and
-  the shim are built. No lesson yet.
+- **Status:** Phases 0 to 3 are done: the game, the shim, and lessons 1 to 3.
+  Lessons 4 and 5 are next.
 
 ---
 
@@ -55,8 +55,8 @@ move, and the answer surprises: the card to play more is Q, not J.
 |---|---|
 | Scaffold and quality gate | **Complete** (27 December 2026, `b5ea3fb`, live) |
 | `CycleGame` (`src/cycle.rs`) | **Complete** (27 December 2026, `0772dcb`) |
-| `CycleMath` and `CycleLearner` (`src/math.rs`) | **Complete** (27 December 2026) |
-| Page shell and lessons 1–3 | Planned |
+| `CycleMath` and `CycleLearner` (`src/math.rs`) | **Complete** (27 December 2026, `11408dc`) |
+| Page shell and lessons 1–3 | **Complete** (27 December 2026) |
 | Lessons 4–5 | Planned |
 | Reading list, links from the other pages, first deploy | Planned |
 
@@ -99,7 +99,7 @@ The maths the page must get right:
 | A plan: three shares | `TabularProfile` (pkcore) | ✅ |
 | What a habit costs | `BestResponse`, `ProfileValue` (pkcore) | ✅ |
 | Regret, one step at a time | `Cfr`, `InfoNode` (pkcore) | ✅ |
-| Lesson | `<section class="lesson">` in `www/index.html` | ❌ |
+| Lesson | `<section class="lesson">` in `www/index.html` | 🟡 3 of 5 |
 
 ---
 
@@ -248,10 +248,12 @@ what it does when the module cannot load. The prose is written in
 
 ### Phase 3 — The page and lessons 1–3
 
-- [ ] **3a.** Write the prose in `docs/page.md`.
-- [ ] **3b.** The shell: lesson layout, sliders, bars, errors. The three shares
-  always add up to 100%.
-- [ ] **3c.** Lessons 1, 2 and 3, with a browser test for each.
+- [x] **3a.** Write the prose in `docs/page.md`. A browser test holds the page to
+  it: `the page says what docs/page.md says`.
+- [x] **3b.** The shell: lesson layout, sliders, bars, errors. The three shares
+  always add up. They are counted in rounds out of 60, because 60 divides by 3,
+  4 and 5: each best plan on the page is then a whole number.
+- [x] **3c.** Lessons 1, 2 and 3, with a browser test for each.
 
 ### Phase 4 — Lessons 4–5
 
@@ -353,8 +355,9 @@ Exit criteria:
 
 ## Open questions
 
-1. **Who plays the other side in lessons 3 and 4?** A fixed habit shows regret
+1. **Who plays the other side in lessons 3 and 4?** Decided for lesson 3: a
+   fixed habit, J in half of the rounds. Still open for lesson 4. A fixed habit shows regret
    building toward a clear reply. A learner is truer to lesson 5. Leaning: a
    fixed habit, such as "mostly J".
 2. **One prize, or a prize for each win?** One keeps the page small. Three make
-   a better puzzle. Leaning: one.
+   a better puzzle. Decided: one.

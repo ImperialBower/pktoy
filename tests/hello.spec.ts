@@ -11,7 +11,7 @@ test('the page shows its crate version, and asks no other origin for anything', 
 
   await page.goto('/');
 
-  await expect(page).toHaveTitle(field('name'));
+  await expect(page).toHaveTitle('The Three-Card Cycle');
   await expect(page.locator('#version')).toHaveText(field('version'));
   expect([...origins]).toEqual([new URL(baseURL!).origin]);
 });
