@@ -14,8 +14,8 @@
   draws it.
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
-- **Status:** Phases 0 to 3 are done: the game, the shim, and lessons 1 to 3.
-  Lessons 4 and 5 are next.
+- **Status:** Phases 0 to 4 are done: the game, the shim and all five lessons.
+  Phase 5 is next: the reading list, the links, and a reader.
 
 ---
 
@@ -56,8 +56,8 @@ move, and the answer surprises: the card to play more is Q, not J.
 | Scaffold and quality gate | **Complete** (27 December 2026, `b5ea3fb`, live) |
 | `CycleGame` (`src/cycle.rs`) | **Complete** (27 December 2026, `0772dcb`) |
 | `CycleMath` and `CycleLearner` (`src/math.rs`) | **Complete** (27 December 2026, `11408dc`) |
-| Page shell and lessons 1–3 | **Complete** (27 December 2026) |
-| Lessons 4–5 | Planned |
+| Page shell and lessons 1–3 | **Complete** (27 December 2026, `1af36c8`) |
+| Lessons 4–5 | **Complete** (27 December 2026) |
 | Reading list, links from the other pages, first deploy | Planned |
 
 ---
@@ -99,7 +99,7 @@ The maths the page must get right:
 | A plan: three shares | `TabularProfile` (pkcore) | ✅ |
 | What a habit costs | `BestResponse`, `ProfileValue` (pkcore) | ✅ |
 | Regret, one step at a time | `Cfr`, `InfoNode` (pkcore) | ✅ |
-| Lesson | `<section class="lesson">` in `www/index.html` | 🟡 3 of 5 |
+| Lesson | `<section class="lesson">` in `www/index.html` | ✅ |
 
 ---
 
@@ -207,7 +207,7 @@ impl CycleLearner {
   papers describe first, and the one the worked example does by hand. With one
   decision for each player, CFR is regret matching.
 - **Two gaps.** `gap` is for the average, and `next_gap` for the plan it plays
-  next. Lesson 5 needs both, to show that only the average settles.
+  next. Together they show that only the average settles.
 - **P0 only.** Both seats do the same thing, apart from rounding.
 
 ### The page
@@ -257,9 +257,14 @@ what it does when the module cannot load. The prose is written in
 
 ### Phase 4 — Lessons 4–5
 
-- [ ] **4a.** Lesson 4: regrets as running totals, and the plan they make.
-- [ ] **4b.** Lesson 5: the stepper, the worked example, and a chart of the next
-  plan and the average.
+- [x] **4a.** Lesson 4: regrets as running totals, and the plan they make. The
+  plan itself picks the reader's card, by chance. The other player now plays K
+  in half of the rounds. Against lesson 3's habit, half J, two replies are
+  equally good at `p = 2`, so the regrets would never point to one card.
+- [x] **4b.** Lesson 5: the stepper, the worked example, and a chart of the next
+  plan and the average. It stops at 1,000 steps. The page shows what a best
+  reply wins from each plan (`CycleMath::replies`), the measure of lessons 1
+  and 2. So it does not read `gap` and `next_gap`, which only the Rust tests use.
 
 ### Phase 5 — Around the page
 
@@ -353,11 +358,10 @@ Exit criteria:
 
 ---
 
-## Open questions
+## Questions, now decided
 
-1. **Who plays the other side in lessons 3 and 4?** Decided for lesson 3: a
-   fixed habit, J in half of the rounds. Still open for lesson 4. A fixed habit shows regret
-   building toward a clear reply. A learner is truer to lesson 5. Leaning: a
-   fixed habit, such as "mostly J".
+1. **Who plays the other side in lessons 3 and 4?** Decided: a
+   fixed habit, half J in lesson 3 and half K in lesson 4. It shows regret
+   building toward a clear reply. Lesson 5 has the learner.
 2. **One prize, or a prize for each win?** One keeps the page small. Three make
    a better puzzle. Decided: one.

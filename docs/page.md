@@ -15,7 +15,7 @@ on the page as it is here. A browser test checks that, so change both together.
 
 > The loser pays the winner 1 chip. If the cards are equal, nobody pays.
 
-> In lessons 2 and 3, one win pays more: when J beats K. That is the prize.
+> In lessons 2 to 5, one win pays more: when J beats K. That is the prize.
 
 ## Lesson 1: Why be unpredictable?
 
@@ -40,3 +40,19 @@ The answer is Q.
 The answer is 3.
 
 > Regret is what a card would have earned, minus what you did earn. The card you played always has a regret of 0. Above 0, the card would have been better. Below 0, it would have been worse. One round tells you little, because they may play another card next time. But if you add up the regrets of many rounds, they show you which card to play more. Poker programs learn this way.
+
+## Lesson 4: How do regrets make a plan?
+
+> Take a guess first. After some rounds, your regrets add up to 2 for J, 3 for Q and 0 for K. How often should you play Q in the next rounds?
+
+The answer is 3 rounds in 5.
+
+> Add up the regrets of each card. The more regret a card has, the more you play it next. If its total is below 0, count it as 0 and do not play it for now. If no total is above 0, play all three equally. This rule is called regret matching. It never asks what the other player’s habit is. The regrets find the card that beats it.
+
+## Lesson 5: Let it learn
+
+> Take a guess first. Two copies of a computer player have learned from each other for 1,000 steps. Which plan is harder to beat?
+
+The answer is the average of all its plans.
+
+> When one copy plays a card more, the other copy learns to beat it, so the first copy must change again. That is why the next plan keeps swinging. The average of all the plans evens out the swings, and it moves to the best plan. Not every step helps: with a prize of 2, the average is easier to beat after step 2 than after step 1. So when a poker program has finished learning, it plays its average plan and not its last one.

@@ -85,6 +85,7 @@ button {
 button:hover { border-color: var(--gold); }
 button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 button.quiet { background: none; }
+button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
 
 .slider { margin: 0.75rem 0; }
 .slider-head { display: flex; justify-content: space-between; gap: 1rem; }
@@ -132,6 +133,30 @@ th, td { padding: 0.4rem 0.25rem; text-align: right; border-bottom: 1px solid va
 th:first-child { text-align: left; }
 thead th { font-size: 0.85rem; font-weight: 400; color: var(--muted); vertical-align: bottom; }
 tr.mine { color: var(--gold); }
+
+/* ── The chart ─────────────────────────────────────────────────────────── */
+
+svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0.5rem auto; }
+svg text { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+svg .start { text-anchor: start; }
+svg .end { text-anchor: end; }
+.grid { stroke: #24402a; stroke-width: 1; }
+.target { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.series { fill: none; stroke-linejoin: round; }
+.series.next { stroke: var(--plain); stroke-width: 1.25; }
+.series.average { stroke: var(--best); stroke-width: 2.5; }
+.dot { stroke: var(--surface); stroke-width: 1.5; }
+.dot.next { fill: var(--plain); }
+.dot.average { fill: var(--best); }
+
+/* The drawing shrinks with the screen, so its text must grow. */
+@media (max-width: 480px) { svg text { font-size: 16px; } }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.9rem; }
+.legend > span { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.key { width: 1.25rem; height: 0; border-top: 3px solid var(--plain); }
+.key.average { border-color: var(--best); }
+.key.target { border-top: 2px dashed var(--gold); }
 
 /* ── The working ───────────────────────────────────────────────────────── */
 

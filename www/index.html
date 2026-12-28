@@ -24,7 +24,7 @@
     <li>Both play one card face down. Then both cards are turned up.</li>
     <li><strong>Q beats J. K beats Q. J beats K.</strong></li>
     <li>The loser pays the winner 1 chip. If the cards are equal, nobody pays.</li>
-    <li>In lessons 2 and 3, one win pays more: when J beats K. That is the <strong>prize</strong>.</li>
+    <li>In lessons 2 to 5, one win pays more: when J beats K. That is the <strong>prize</strong>.</li>
   </ul>
 </section>
 
@@ -33,6 +33,8 @@
     <li><a href="#habit">Why be unpredictable?</a></li>
     <li><a href="#prize">What if one win pays more?</a></li>
     <li><a href="#regret">What is regret?</a></li>
+    <li><a href="#match">How do regrets make a plan?</a></li>
+    <li><a href="#learn">Let it learn</a></li>
   </ol>
 </nav>
 
@@ -178,10 +180,105 @@
   <p class="read-more">Read more: <a href="https://modelai.gettysburg.edu/2013/cfr/cfr.pdf" target="_blank" rel="noopener">An Introduction to Counterfactual Regret Minimization</a> (PDF). Its second part teaches regret with rock-paper-scissors.</p>
 </section>
 
+<!-- ── Lesson 4 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="match">
+  <h2><span class="lesson-number">Lesson 4</span> How do regrets make a plan?</h2>
+
+  <div class="guess" data-right="3 rounds in 5">
+    <p class="guess-question" id="match-question">Take a guess first. After some rounds, your regrets add up to 2 for J, 3 for Q and 0 for K. How often should you play Q in the next rounds?</p>
+    <div class="buttons" role="group" aria-labelledby="match-question">
+      <button type="button">Always</button>
+      <button type="button">3 rounds in 5</button>
+      <button type="button">1 round in 2</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">The prize is 2. This player has a new habit: they play K in half of the rounds, and J and Q in a quarter each. Your plan does not know that. It picks your card by chance, and changes after each round.</p>
+      <div id="match-play" class="buttons" role="group" aria-label="Play"></div>
+      <div role="status">
+        <p id="match-result" class="result"></p>
+        <p id="match-verdict" class="verdict"></p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Card</th><th scope="col">Regret so far</th><th scope="col">Counts as</th><th scope="col">Next plan, of 60 rounds</th></tr></thead>
+        <tbody id="match-rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="reason">Add up the regrets of each card. The more regret a card has, the more you play it next. If its total is below 0, count it as 0 and do not play it for now. If no total is above 0, play all three equally. This rule is called regret matching. <strong>It never asks what the other player’s habit is. The regrets find the card that beats it.</strong></p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>The regrets add up to 2 for J, 3 for Q and 0 for K.</p>
+    <ul>
+      <li>None is below 0, so each counts as it is. Together they make 2 + 3 + 0 = 5.</li>
+      <li>J gets 2/5 of the next rounds.</li>
+      <li>Q gets 3/5.</li>
+      <li>K gets 0.</li>
+    </ul>
+    <p>If the total for K were −4, nothing would change. It would count as 0.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://doi.org/10.1111/1468-0262.00153" target="_blank" rel="noopener">A Simple Adaptive Procedure Leading to Correlated Equilibrium</a>. Hart and Mas-Colell, 2000. The paper that introduced regret matching.</p>
+</section>
+
+<!-- ── Lesson 5 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="learn">
+  <h2><span class="lesson-number">Lesson 5</span> Let it learn</h2>
+
+  <div class="guess" data-right="The average of all its plans">
+    <p class="guess-question" id="learn-question">Take a guess first. Two copies of a computer player have learned from each other for 1,000 steps. Which plan is harder to beat?</p>
+    <div class="buttons" role="group" aria-labelledby="learn-question">
+      <button type="button">Its latest plan</button>
+      <button type="button">The average of all its plans</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">Two copies of one player learn from each other with the rule of lesson 4. They do not play single rounds. In each step, a copy works out what each card earns on average against the other copy’s plan.</p>
+      <p id="learn-label" class="control-name">When J beats K, it wins</p>
+      <div id="learn-prize" class="buttons" role="group" aria-labelledby="learn-label"></div>
+      <p id="learn-steps-label" class="control-name">Take steps</p>
+      <div id="learn-steps" class="buttons" role="group" aria-labelledby="learn-steps-label"></div>
+      <p id="learn-verdict" class="verdict" role="status"></p>
+      <h3>How often it plays Q, of 60 rounds</h3>
+      <svg id="learn-chart" viewBox="0 0 360 200" role="img" aria-label="A line chart of the share of Q after each step. The next plan swings up and down. The average settles near the best plan."></svg>
+      <p class="legend"><span><i class="key"></i>Next plan</span> <span><i class="key average"></i>Average</span> <span><i class="key target"></i>Best plan</span></p>
+      <table>
+        <thead><tr><th scope="col">Card</th><th scope="col">Regret so far</th><th scope="col">Next plan</th><th scope="col">Average</th><th scope="col">Best plan</th></tr></thead>
+        <tbody id="learn-rows"></tbody>
+      </table>
+      <p class="note">Plans are in rounds of 60.</p>
+    </div>
+  </div>
+
+  <p class="reason">When one copy plays a card more, the other copy learns to beat it, so the first copy must change again. That is why the next plan keeps swinging. The average of all the plans evens out the swings, and it moves to the best plan. Not every step helps: with a prize of 2, the average is easier to beat after step 2 than after step 1. <strong>So when a poker program has finished learning, it plays its average plan and not its last one.</strong></p>
+
+  <details>
+    <summary>Show the first two steps</summary>
+    <p>The prize is 2, and both copies start with equal shares.</p>
+    <p><strong>Step 1.</strong> Against equal shares, J earns 1/3, Q earns 0 and K earns −1/3. The plan itself earns 0. So the regrets are 1/3, 0 and −1/3. Only J is above 0, so the next plan is to play J always.</p>
+    <p><strong>Step 2.</strong> The other copy has learned the same thing, and always plays J. Against that, J earns 0, Q earns 1 and K earns −2. The plan earns 0 again. Add these to the regrets, and they become 1/3, 1 and −7/3. J and Q are above 0, and Q has three times as much. So the next plan is 1/4 J and 3/4 Q.</p>
+    <p>The average of the two plans so far, equal shares and always J, is 2/3, 1/6 and 1/6. That is far from the best plan. It takes many steps to even out.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a>. Zinkevich and others, 2007. How the same rule learns a game with many decisions, such as poker.</p>
+</section>
+
 </main>
 
 <footer>
-  <p>Every value in the toys comes from Rust, live in your browser. The game is in <a href="https://github.com/ImperialBower/pktoy-cycle" target="_blank" rel="noopener">pktoy-cycle</a>, and <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a> finds the best replies.</p>
+  <p>Every value in the toys comes from Rust, live in your browser. The game is in <a href="https://github.com/ImperialBower/pktoy-cycle" target="_blank" rel="noopener">pktoy-cycle</a>, and <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a> finds the best replies and does the learning.</p>
   <p>Ready for a real poker game? Go on to <a href="https://imperialbower.github.io/pktoy-kuhn/math.html" target="_blank" rel="noopener">the math behind Kuhn poker</a>.</p>
   <p>Version <output id="version">loading</output></p>
 </footer>

@@ -10,8 +10,8 @@
 
 [Short interactive lessons](https://imperialbower.github.io/pktoy-cycle/) on
 regret matching, the idea behind modern poker solvers, with a three-card game
-of rock-paper-scissors. Three of the five lessons are built: why to be
-unpredictable, what a bigger prize changes, and what regret is. The plan is
+of rock-paper-scissors. The five lessons go from why a player must be
+unpredictable to a computer player that learns to be. The plan is
 [EPIC-160](docs/EPIC-160_The_Three_Card_Cycle.md).
 
 It comes before [pktoy-kuhn](https://github.com/ImperialBower/pktoy-kuhn) and

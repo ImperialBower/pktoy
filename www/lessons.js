@@ -11,20 +11,29 @@ const SAME = 1e-9;
 
 const $ = id => document.getElementById(id);
 
-let CycleMath;
+let CycleMath, CycleLearner;
 
-/** Asks Rust. A refused question is a bug here, so be loud. */
-function ask(method, ...args) {
-  const reply = JSON.parse(CycleMath[method](...args));
-  if (reply.error) throw new Error(`CycleMath.${method}: ${reply.error}`);
+/** Reads an answer from Rust. A refused question is a bug here, so be loud. */
+function read(json, from) {
+  const reply = JSON.parse(json);
+  if (reply.error) throw new Error(`${from}: ${reply.error}`);
   return reply;
 }
+
+const ask = (method, ...args) => read(CycleMath[method](...args), `CycleMath.${method}`);
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
+  return node;
+}
+
+function svg(tag, attrs = {}, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (text !== undefined) node.textContent = text;
   return node;
 }
 
@@ -36,6 +45,25 @@ function chips(value, digits = 2) {
 }
 
 const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
+/** A share as rounds out of 60: "15", or "14.4". */
+const rounds = share => String(Number((share * ROUNDS).toFixed(1)));
+
+/** Draws a card by chance, each as often as its share in `mix`. */
+function draw(mix) {
+  let at = Math.random();
+  for (const [i, share] of mix.entries()) {
+    if (at < share) return CARDS[i];
+    at -= share;
+  }
+  // Only rounding gets here. The last card that the plan plays is right.
+  return CARDS[mix.findLastIndex(share => share > 0)];
+}
+
+/** "You win 2 chips.", "Nobody pays." */
+function outcome(earned) {
+  return earned === 0 ? 'Nobody pays.' : `You ${earned > 0 ? 'win' : 'lose'} ${count(Math.abs(earned), 'chip')}.`;
+}
 
 /** "J", "J and Q", "J, Q and K". */
 function list(names) {
@@ -132,13 +160,24 @@ function drawBars(box, values, best, limit) {
 
 /** Draws what the other player can do about `plan`. */
 function drawReplies(lesson, prize, plan) {
-  const { replies, best, cards } = ask('replies', prize, plan.map(rounds => rounds / ROUNDS));
+  const { replies, best, cards } = ask('replies', prize, plan.map(n => n / ROUNDS));
   const safe = best < SAME;
   drawBars($(`${lesson}-bars`), replies, safe ? [] : cards, prize);
   $(`${lesson}-verdict`).textContent = safe
     ? 'None of their cards wins from this plan. Each one earns 0.'
     : `Their best ${cards.length > 1 ? 'cards are' : 'card is'} ${list(cards)}. `
       + `They win ${best.toFixed(2)} chips from you in an average round.`;
+}
+
+/** One table row for each card. `cells(i)` gives the texts after its name. */
+function drawRows(body, cells, mine) {
+  body.replaceChildren(...CARDS.map((card, i) => {
+    const row = el('tr', { className: card === mine ? 'mine' : '' },
+      el('th', { scope: 'row', textContent: card === mine ? `${card} (yours)` : card }),
+      ...cells(i).map(textContent => el('td', { textContent })));
+    row.dataset.card = card;
+    return row;
+  }));
 }
 
 function setUpGuesses() {
@@ -166,7 +205,7 @@ function setUpHabit() {
     ['Never K', [30, 30, 0]],
     ['Equal shares', EQUAL],
   ];
-  const draw = plan => {
+  const show = plan => {
     drawReplies('habit', 1, plan);
     for (const button of $('habit-presets').children) {
       button.setAttribute('aria-pressed', String(button.dataset.plan === plan.join()));
@@ -178,60 +217,45 @@ function setUpHabit() {
     button.addEventListener('click', () => sliders.set(plan));
     return button;
   }));
-  const sliders = planSliders($('habit-plan'), presets[0][1], draw);
-  draw(sliders.get());
+  const sliders = planSliders($('habit-plan'), presets[0][1], show);
+  show(sliders.get());
 }
 
 // ── Lesson 2: the prize ───────────────────────────────────────────────────────
 
 function setUpPrize() {
   let prize = 2;
-  const draw = plan => drawReplies('prize', prize, plan);
-  const sliders = planSliders($('prize-plan'), EQUAL, draw);
+  const show = plan => drawReplies('prize', prize, plan);
+  const sliders = planSliders($('prize-plan'), EQUAL, show);
   choices($('prize-choice'), [1, 2, 3].map(p => [p, count(p, 'chip')]), prize, picked => {
     prize = picked;
-    draw(sliders.get());
+    show(sliders.get());
   });
   $('prize-answer').addEventListener('click', () => {
     sliders.set(ask('answer', prize).mix.map(share => Math.round(share * ROUNDS)));
   });
-  draw(sliders.get());
+  show(sliders.get());
 }
 
 // ── Lesson 3: the regrets of one round ────────────────────────────────────────
 
 function setUpRegret() {
   const prize = 2;
-  /** The habit that the page describes: half J, then a quarter each. */
-  const theyPlay = () => {
-    const at = Math.random();
-    return at < 0.5 ? 'J' : at < 0.75 ? 'Q' : 'K';
-  };
+  const habit = [0.5, 0.25, 0.25];
   const turnUp = (id, card) => {
     $(id).className = `card ${card ? CARD_CLASS[card] : 'down'}`;
     $(id).textContent = card ?? '?';
   };
-  const drawRows = (mine, cells) => {
-    $('regret-rows').replaceChildren(...CARDS.map((card, i) => {
-      const name = el('th', { scope: 'row', textContent: card === mine ? `${card} (yours)` : card });
-      const row = el('tr', { className: card === mine ? 'mine' : '' },
-        name, ...cells(card, i).map(textContent => el('td', { textContent })));
-      row.dataset.card = card;
-      return row;
-    }));
-  };
 
   function play(mine) {
-    const theirs = theyPlay();
+    const theirs = draw(habit);
     const { earned, regret } = ask('round', prize, mine, theirs);
     const wouldEarn = CARDS.map(card => ask('round', prize, card, theirs).earned);
     turnUp('regret-mine', mine);
     turnUp('regret-theirs', theirs);
-    drawRows(mine, (_, i) => [chips(wouldEarn[i], 0), chips(regret[i], 0)]);
+    drawRows($('regret-rows'), i => [chips(wouldEarn[i], 0), chips(regret[i], 0)], mine);
 
-    const outcome = earned === 0 ? 'Nobody pays.'
-      : `You ${earned > 0 ? 'win' : 'lose'} ${count(Math.abs(earned), 'chip')}.`;
-    $('regret-result').textContent = `You play ${mine}. They play ${theirs}. ${outcome}`;
+    $('regret-result').textContent = `You play ${mine}. They play ${theirs}. ${outcome(earned)}`;
     const most = Math.max(...regret);
     $('regret-verdict').textContent = most > 0
       ? `${CARDS[regret.indexOf(most)]} was the best card. It would have left you ${count(most, 'chip')} better off, so that is its regret.`
@@ -240,13 +264,146 @@ function setUpRegret() {
 
   turnUp('regret-mine');
   turnUp('regret-theirs');
-  drawRows(null, () => ['–', '–']);
+  drawRows($('regret-rows'), () => ['–', '–']);
   $('regret-cards').replaceChildren(...CARDS.map(card => {
     const button = el('button', { type: 'button', textContent: card });
     button.setAttribute('aria-label', `Play ${card}`);
     button.addEventListener('click', () => play(card));
     return button;
   }));
+}
+
+// ── Lesson 4: from regrets to a plan ──────────────────────────────────────────
+
+function setUpMatch() {
+  const prize = 2;
+  const habit = [0.25, 0.25, 0.5];
+  let totals, plan, played, won, last;
+
+  function show() {
+    drawRows($('match-rows'), i => [chips(totals[i], 0), String(Math.max(0, totals[i])), rounds(plan[i])]);
+    $('match-result').textContent = last ?? 'No rounds yet. The plan is equal shares.';
+    const cards = CARDS.filter((_, i) => plan[i] > 0);
+    $('match-verdict').textContent = played === 0 ? ''
+      : `After ${count(played, 'round')}, you are ${won === 0 ? 'even' : `${count(Math.abs(won), 'chip')} ${won > 0 ? 'up' : 'down'}`}. `
+        + (totals.some(total => total > 0)
+          ? `Regret above 0: ${list(cards)}. So you play ${cards.length > 1 ? 'only those' : `only ${cards[0]}`} next.`
+          : 'No regret is above 0, so you play equal shares next.');
+  }
+
+  function start() {
+    [totals, played, won, last] = [[0, 0, 0], 0, 0, undefined];
+    plan = ask('plan', totals).mix;
+    show();
+  }
+
+  function play(times) {
+    for (let n = 0; n < times; n += 1) {
+      const [mine, theirs] = [draw(plan), draw(habit)];
+      const { earned, regret } = ask('round', prize, mine, theirs);
+      totals = totals.map((total, i) => total + regret[i]);
+      plan = ask('plan', totals).mix;
+      played += 1;
+      won += earned;
+      last = `Round ${played}: you play ${mine}. They play ${theirs}. ${outcome(earned)}`;
+    }
+    show();
+  }
+
+  const button = (textContent, onClick, className = '') => {
+    const node = el('button', { type: 'button', textContent, className });
+    node.addEventListener('click', onClick);
+    return node;
+  };
+  $('match-play').replaceChildren(
+    button('Play 1 round', () => play(1)),
+    button('Play 10 rounds', () => play(10)),
+    button('Start again', start, 'quiet'));
+  start();
+}
+
+// ── Lesson 5: two copies learn from each other ────────────────────────────────
+
+const PLOT = { left: 34, right: 350, top: 10, bottom: 160 };
+
+/** Draws the share of Q after each step: the next plan, the average, and the best plan. */
+function drawLearning(chart, history, target) {
+  const steps = history.length - 1;
+  const end = Math.max(10, steps);
+  const x = step => PLOT.left + step / end * (PLOT.right - PLOT.left);
+  const y = share => PLOT.bottom - share * (PLOT.bottom - PLOT.top);
+  const parts = [];
+  for (const share of [0, 0.5, 1]) {
+    parts.push(
+      svg('line', { class: 'grid', x1: PLOT.left, x2: PLOT.right, y1: y(share), y2: y(share) }),
+      svg('text', { class: 'soft end', x: PLOT.left - 6, y: y(share) + 4.5 }, rounds(share)));
+  }
+  parts.push(
+    svg('text', { class: 'soft start', x: PLOT.left, y: PLOT.bottom + 20 }, '0'),
+    svg('text', { class: 'soft', x: (PLOT.left + PLOT.right) / 2, y: PLOT.bottom + 34 }, 'Steps'),
+    svg('text', { class: 'soft end', x: PLOT.right, y: PLOT.bottom + 20 }, String(end)));
+  for (const name of ['next', 'average']) {
+    parts.push(svg('polyline', {
+      class: `series ${name}`,
+      points: history.map((report, step) => `${x(step).toFixed(2)},${y(report[name][1]).toFixed(2)}`).join(' '),
+    }));
+  }
+  parts.push(svg('line', { class: 'target', x1: PLOT.left, x2: PLOT.right, y1: y(target), y2: y(target) }));
+  for (const name of ['next', 'average']) {
+    parts.push(svg('circle', { class: `dot ${name}`, cx: x(steps), cy: y(history.at(-1)[name][1]), r: 4.5 }));
+  }
+  chart.replaceChildren(...parts);
+}
+
+function setUpLearn() {
+  const MOST = 1000;
+  let prize = 2;
+  let learner, history, best;
+
+  /** What the best reply wins from a plan, in the words of lessons 1 and 2. */
+  const costOf = mix => ask('replies', prize, mix).best;
+
+  function show() {
+    const now = history.at(-1);
+    drawRows($('learn-rows'), i => [chips(now.regret[i]), rounds(now.next[i]), rounds(now.average[i]), rounds(best[i])]);
+    drawLearning($('learn-chart'), history, best[1]);
+    const [next, average] = [costOf(now.next), costOf(now.average)];
+    $('learn-verdict').textContent = prize === 1
+      ? 'With equal wins, it starts at the best plan. Every regret stays at 0, so there is nothing to learn. Try a bigger prize.'
+      : now.iteration === 0
+        ? `No steps yet. It plays equal shares, and the best reply wins ${average.toFixed(2)} chips a round from that.`
+        : `After ${count(now.iteration, 'step')}, the best reply wins ${next.toFixed(2)} chips a round from the next plan, and ${average.toFixed(2)} from the average.`;
+    for (const button of $('learn-steps').querySelectorAll('[data-steps]')) {
+      button.disabled = now.iteration + Number(button.dataset.steps) > MOST;
+    }
+  }
+
+  function step(times) {
+    for (let n = 0; n < times; n += 1) history.push(read(learner.step(1), 'CycleLearner.step'));
+    show();
+  }
+
+  function start() {
+    learner?.free();
+    learner = new CycleLearner(prize);
+    best = ask('answer', prize).mix;
+    history = [read(learner.step(0), 'CycleLearner.step')];
+    show();
+  }
+
+  const again = el('button', { type: 'button', textContent: 'Start again', className: 'quiet' });
+  again.addEventListener('click', start);
+  $('learn-steps').replaceChildren(...[1, 10, 100].map(times => {
+    const button = el('button', { type: 'button', textContent: count(times, 'step') });
+    button.dataset.steps = times;
+    button.addEventListener('click', () => step(times));
+    return button;
+  }), again);
+  choices($('learn-prize'), [1, 2, 3].map(p => [p, count(p, 'chip')]), prize, picked => {
+    prize = picked;
+    start();
+  });
+  start();
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
@@ -263,11 +420,13 @@ async function boot() {
   try {
     const wasm = await import('./pkg/pktoy_cycle.js');
     await wasm.default();
-    ({ CycleMath } = wasm);
+    ({ CycleMath, CycleLearner } = wasm);
     $('version').textContent = wasm.AppInfo.version();
     reveal('habit', setUpHabit);
     reveal('prize', setUpPrize);
     reveal('regret', setUpRegret);
+    reveal('match', setUpMatch);
+    reveal('learn', setUpLearn);
   } catch (error) {
     console.error(error);
     if (!CycleMath) $('version').textContent = 'unavailable';
