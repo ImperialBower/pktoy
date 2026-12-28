@@ -14,8 +14,8 @@
   draws it.
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
-- **Status:** Phases 0 and 1 are done: the scaffold is live and the game is
-  built. No lesson yet.
+- **Status:** Phases 0 to 2 are done: the scaffold is live, and the game and
+  the shim are built. No lesson yet.
 
 ---
 
@@ -54,8 +54,8 @@ move, and the answer surprises: the card to play more is Q, not J.
 | Component | Status |
 |---|---|
 | Scaffold and quality gate | **Complete** (27 December 2026, `b5ea3fb`, live) |
-| `CycleGame` (`src/cycle.rs`) | **Complete** (27 December 2026) |
-| `CycleMath` and `CycleLearner` (`src/math.rs`) | Planned |
+| `CycleGame` (`src/cycle.rs`) | **Complete** (27 December 2026, `0772dcb`) |
+| `CycleMath` and `CycleLearner` (`src/math.rs`) | **Complete** (27 December 2026) |
 | Page shell and lessons 1–3 | Planned |
 | Lessons 4–5 | Planned |
 | Reading list, links from the other pages, first deploy | Planned |
@@ -176,7 +176,8 @@ impl CycleMath {
     /// JSON: `{ mix: [f64; 3] }`
     pub fn answer(prize: f64) -> String;
     /// What each reply earns against `mix`, and the best of them.
-    /// JSON: `{ replies: [f64; 3], best }`
+    /// `cards` names every card that earns `best`: there can be a tie.
+    /// JSON: `{ replies: [f64; 3], best, cards: [String] }`
     pub fn replies(prize: f64, mix: &[f64]) -> String;
     /// One round: what I earned, and each card's regret.
     /// JSON: `{ earned, regret: [f64; 3] }`
@@ -191,7 +192,7 @@ impl CycleMath {
 impl CycleLearner {
     #[wasm_bindgen(constructor)]
     pub fn new(prize: f64) -> Result<CycleLearner, JsError>;
-    /// JSON: `{ iteration, regret, next, average, gap }`, for P0
+    /// JSON: `{ iteration, regret, next, average, gap, next_gap }`, for P0
     pub fn step(&mut self, iterations: u32) -> String;
 }
 ```
@@ -205,6 +206,8 @@ impl CycleLearner {
 - **`CfrVariant::Vanilla`, `UpdateOrder::Simultaneous`.** This is the method the
   papers describe first, and the one the worked example does by hand. With one
   decision for each player, CFR is regret matching.
+- **Two gaps.** `gap` is for the average, and `next_gap` for the plan it plays
+  next. Lesson 5 needs both, to show that only the average settles.
 - **P0 only.** Both seats do the same thing, apart from rounding.
 
 ### The page
@@ -236,9 +239,10 @@ what it does when the module cannot load. The prose is written in
 
 ### Phase 2 — The shim
 
-- [ ] **2a.** `CycleMath`. Tests: `one_round_gives_its_regrets`,
-  `bad_input_is_an_error`.
-- [ ] **2b.** `CycleLearner`. Tests: `the_first_two_steps_match_the_page`,
+- [x] **2a.** `CycleMath`. Tests: `replies_name_every_card_that_is_best`,
+  `one_round_gives_its_regrets`, `plan_shares_by_regret_above_zero`,
+  `bad_input_is_an_error`, `the_json_has_the_names_the_page_reads`.
+- [x] **2b.** `CycleLearner`. Tests: `the_first_two_steps_match_the_page`,
   `equal_wins_teach_it_nothing`, `the_average_reaches_the_answer`,
   `split_steps_equal_one_long_run`, `plan_agrees_with_the_learner`.
 
