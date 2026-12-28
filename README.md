@@ -2,6 +2,8 @@
 
 Interactive Kuhn poker trainer powered by [pkcore](https://github.com/ImperialBower/pkcore) + WebAssembly.
 
+New to game theory? Start with [the three-card cycle](https://imperialbower.github.io/pktoy-cycle/), five lessons on a game with no betting.
+
 Ready for a bigger game? Try [pktoy-leduc](https://github.com/ImperialBower/pktoy-leduc), the same idea for Leduc hold'em.
 
 **Play:** [the trainer](https://imperialbower.github.io/pktoy-kuhn/)

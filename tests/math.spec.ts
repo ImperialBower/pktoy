@@ -98,8 +98,8 @@ test('the reading list has every resource once, and every link is safe', async (
   const hrefs = (selector: string) =>
     page.locator(selector).evaluateAll(links => links.map(a => a.getAttribute('href')!));
   const listed = await hrefs('#resources a');
-  expect(listed).toHaveLength(17);
-  expect(new Set(listed).size).toBe(17);
+  expect(listed).toHaveLength(18);
+  expect(new Set(listed).size).toBe(18);
   expect(listed.filter(href => !href.startsWith('https://'))).toEqual([]);
   for (const href of await hrefs('.read-more a')) expect(listed).toContain(href);
 });
