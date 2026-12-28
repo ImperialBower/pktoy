@@ -1,89 +1,22 @@
 // The lessons. Rust works out every value (src/math.rs); this file only draws.
 
-const CARDS = ['J', 'Q', 'K'];
-const CARD_CLASS = { J: 'jack', Q: 'queen', K: 'king' };
-// A plan is counted in rounds out of 60, because 60 divides by 3, 4 and 5.
-// So each best plan on this page is a whole number of rounds.
-const ROUNDS = 60;
+import {
+  $, CARDS, ROUNDS, ask, chips, choices, count, draw, drawRows, el, list, load, outcome, read, rounds, turnUp,
+} from './shared.js';
+
 const EQUAL = [20, 20, 20];
 // Two values closer than this are the same number with rounding noise.
 const SAME = 1e-9;
 
-const $ = id => document.getElementById(id);
+let CycleLearner;
 
-let CycleMath, CycleLearner;
-
-/** Reads an answer from Rust. A refused question is a bug here, so be loud. */
-function read(json, from) {
-  const reply = JSON.parse(json);
-  if (reply.error) throw new Error(`${from}: ${reply.error}`);
-  return reply;
-}
-
-const ask = (method, ...args) => read(CycleMath[method](...args), `CycleMath.${method}`);
-
-// ── Small helpers ─────────────────────────────────────────────────────────────
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
+// ── Shared parts ──────────────────────────────────────────────────────────────
 
 function svg(tag, attrs = {}, text) {
   const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-/** Chips with a sign: "+0.50", "−1.00", "0.00". */
-function chips(value, digits = 2) {
-  const size = Math.abs(value).toFixed(digits);
-  if (Number(size) === 0) return size;
-  return (value < 0 ? '−' : '+') + size;
-}
-
-const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
-
-/** A share as rounds out of 60: "15", or "14.4". */
-const rounds = share => String(Number((share * ROUNDS).toFixed(1)));
-
-/** Draws a card by chance, each as often as its share in `mix`. */
-function draw(mix) {
-  let at = Math.random();
-  for (const [i, share] of mix.entries()) {
-    if (at < share) return CARDS[i];
-    at -= share;
-  }
-  // Only rounding gets here. The last card that the plan plays is right.
-  return CARDS[mix.findLastIndex(share => share > 0)];
-}
-
-/** "You win 2 chips.", "Nobody pays." */
-function outcome(earned) {
-  return earned === 0 ? 'Nobody pays.' : `You ${earned > 0 ? 'win' : 'lose'} ${count(Math.abs(earned), 'chip')}.`;
-}
-
-/** "J", "J and Q", "J, Q and K". */
-function list(names) {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-}
-
-// ── Shared parts ──────────────────────────────────────────────────────────────
-
-/** A row of buttons with one pressed. `onPick` gets the value of the new one. */
-function choices(box, options, start, onPick) {
-  const buttons = new Map(options.map(([value, textContent]) => [value, el('button', { type: 'button', textContent })]));
-  const press = chosen => {
-    for (const [value, button] of buttons) button.setAttribute('aria-pressed', String(value === chosen));
-  };
-  for (const [value, button] of buttons) {
-    button.dataset.value = value;
-    button.addEventListener('click', () => { press(value); onPick(value); });
-  }
-  press(start);
-  box.replaceChildren(...buttons.values());
 }
 
 /**
@@ -169,17 +102,6 @@ function drawReplies(lesson, prize, plan) {
       + `They win ${best.toFixed(2)} chips from you in an average round.`;
 }
 
-/** One table row for each card. `cells(i)` gives the texts after its name. */
-function drawRows(body, cells, mine) {
-  body.replaceChildren(...CARDS.map((card, i) => {
-    const row = el('tr', { className: card === mine ? 'mine' : '' },
-      el('th', { scope: 'row', textContent: card === mine ? `${card} (yours)` : card }),
-      ...cells(i).map(textContent => el('td', { textContent })));
-    row.dataset.card = card;
-    return row;
-  }));
-}
-
 function setUpGuesses() {
   for (const guess of document.querySelectorAll('.guess')) {
     const buttons = [...guess.querySelectorAll('button')];
@@ -242,17 +164,13 @@ function setUpPrize() {
 function setUpRegret() {
   const prize = 2;
   const habit = [0.5, 0.25, 0.25];
-  const turnUp = (id, card) => {
-    $(id).className = `card ${card ? CARD_CLASS[card] : 'down'}`;
-    $(id).textContent = card ?? '?';
-  };
 
   function play(mine) {
     const theirs = draw(habit);
     const { earned, regret } = ask('round', prize, mine, theirs);
     const wouldEarn = CARDS.map(card => ask('round', prize, card, theirs).earned);
-    turnUp('regret-mine', mine);
-    turnUp('regret-theirs', theirs);
+    turnUp($('regret-mine'), mine);
+    turnUp($('regret-theirs'), theirs);
     drawRows($('regret-rows'), i => [chips(wouldEarn[i], 0), chips(regret[i], 0)], mine);
 
     $('regret-result').textContent = `You play ${mine}. They play ${theirs}. ${outcome(earned)}`;
@@ -262,8 +180,8 @@ function setUpRegret() {
       : `${mine} was the best card. No card has a regret above 0.`;
   }
 
-  turnUp('regret-mine');
-  turnUp('regret-theirs');
+  turnUp($('regret-mine'));
+  turnUp($('regret-theirs'));
   drawRows($('regret-rows'), () => ['–', '–']);
   $('regret-cards').replaceChildren(...CARDS.map(card => {
     const button = el('button', { type: 'button', textContent: card });
@@ -418,10 +336,7 @@ function reveal(id, setUp) {
 async function boot() {
   setUpGuesses();
   try {
-    const wasm = await import('./pkg/pktoy_cycle.js');
-    await wasm.default();
-    ({ CycleMath, CycleLearner } = wasm);
-    $('version').textContent = wasm.AppInfo.version();
+    ({ CycleLearner } = await load());
     reveal('habit', setUpHabit);
     reveal('prize', setUpPrize);
     reveal('regret', setUpRegret);
@@ -429,7 +344,7 @@ async function boot() {
     reveal('learn', setUpLearn);
   } catch (error) {
     console.error(error);
-    if (!CycleMath) $('version').textContent = 'unavailable';
+    if (!CycleLearner) $('version').textContent = 'unavailable';
     for (const status of document.querySelectorAll('.toy-status:not([hidden])')) {
       status.textContent = 'This toy could not load. The text of the lesson still works.';
     }

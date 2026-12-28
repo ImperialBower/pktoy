@@ -8,7 +8,10 @@
 
 # pktoy-cycle
 
-[Short interactive lessons](https://imperialbower.github.io/pktoy-cycle/) on
+**Play:** [the game](https://imperialbower.github.io/pktoy-cycle/), against a
+habit, a learner or the best plan.
+
+**Learn:** [short interactive lessons](https://imperialbower.github.io/pktoy-cycle/math.html) on
 regret matching, the idea behind modern poker solvers, with a three-card game
 of rock-paper-scissors. The five lessons go from why a player must be
 unpredictable to a computer player that learns to be. The plan is

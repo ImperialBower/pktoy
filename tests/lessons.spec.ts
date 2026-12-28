@@ -5,14 +5,13 @@
  */
 
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'fs';
-import path from 'path';
+import { chance } from './chance';
 
 const LESSONS = ['habit', 'prize', 'regret', 'match', 'learn'];
 const CARDS = ['J', 'Q', 'K'];
 
 async function open(page: Page, hash = ''): Promise<void> {
-  await page.goto('/' + hash);
+  await page.goto('/math.html' + hash);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
 }
 
@@ -33,14 +32,6 @@ async function plan(page: Page, lesson: string): Promise<number[]> {
 /** What a lesson says each reply earns: J, Q and K. */
 async function expectReplies(page: Page, lesson: string, replies: string[]): Promise<void> {
   await expect(page.locator(`#${lesson}-bars .bar-value`)).toHaveText(replies);
-}
-
-/** Makes `Math.random` give these numbers in turn, then the last one for ever. */
-async function chance(page: Page, numbers: number[]): Promise<void> {
-  await page.evaluate(values => {
-    let next = 0;
-    Math.random = () => values[Math.min(next++, values.length - 1)];
-  }, numbers);
 }
 
 /** Makes the other player's next card certain. */
@@ -77,19 +68,9 @@ test('a link to a lesson lands on it once the toys are in', async ({ page }) => 
   await expect(page.locator('#regret h2')).toBeInViewport();
 });
 
-test('the page says what docs/page.md says', async ({ page }) => {
-  const prose = readFileSync(path.join(__dirname, '..', 'docs', 'page.md'), 'utf8');
-  const lines = prose.split('\n').filter(line => line.startsWith('> ')).map(line => line.slice(2));
-  expect(lines.length).toBeGreaterThanOrEqual(6 + 2 * LESSONS.length);
-
-  await open(page);
-  const text = (await page.locator('body').textContent())!.replace(/\s+/g, ' ');
-  for (const line of lines) expect(text).toContain(line);
-});
-
 test('links that leave the site are safe', async ({ page }) => {
   await open(page);
-  const links = page.locator('a:not([href^="#"])');
+  const links = page.locator('a:not([href^="#"], [href^="./"])');
   expect(await links.count()).toBeGreaterThan(0);
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('href', /^https:/);
@@ -112,7 +93,7 @@ test('the reading list has every link of the lessons, once', async ({ page }) =>
 
 test('without WebAssembly the text stays, and each toy says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
-  await page.goto('/');
+  await page.goto('/math.html');
   await expect(page.locator('.toy-status:visible')).toHaveCount(LESSONS.length);
   for (const status of await page.locator('.toy-status').all()) {
     await expect(status).toContainText('could not load');

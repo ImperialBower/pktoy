@@ -1,7 +1,20 @@
 # The three-card cycle
 
-The words of the page, before the page. Each line that starts with `>` must be
-on the page as it is here. A browser test checks that, so change both together.
+The words of the two pages: the game (`www/index.html`), then the lessons
+(`www/math.html`). Each line that starts with `>` must be on the site as it is
+here. A browser test checks that, so change both together.
+
+## The game
+
+> Rock-paper-scissors with a J, a Q and a K. Play it against someone with a habit, someone who learns, or the best plan there is.
+
+> They play one card in two of every three rounds. Find it, and play the card that beats it.
+
+> They start with equal shares, and learn from every card you play. If you have a habit, they find it.
+
+> They play the best plan for this prize. On average, each of your cards earns 0 against it. You can only be lucky or unlucky.
+
+## The lessons
 
 > Rock-paper-scissors with a J, a Q and a K. This small game shows why a good player must be unpredictable, and how a player can measure a mistake. Move the controls and see.
 

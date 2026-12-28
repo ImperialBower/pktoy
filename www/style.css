@@ -129,6 +129,23 @@ button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
 .card.king { color: var(--gold); }
 .card.down { color: var(--muted); border-style: dashed; }
 
+/* ── The game ──────────────────────────────────────────────────────────── */
+
+/* Room for two lines, so that the cards below do not move. */
+#result { min-height: 3.2em; }
+@media (min-width: 480px) { #result { min-height: 1.6em; } }
+
+.score { font-size: 1.6rem; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.table > div.total { margin-left: auto; align-content: start; }
+.hand { display: flex; gap: 0.75rem; }
+.hand .card { padding: 0; }
+.hand .card:hover { border-color: var(--gold); }
+.history { display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 2rem; margin: 1rem 0; padding: 0; list-style: none; font-size: 0.85rem; }
+.history li { padding: 0.15rem 0.5rem; background: var(--raised); border-left: 3px solid var(--line); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.history .won { border-color: var(--plain); }
+.history .lost { border-color: var(--best); }
+.toy hr { border: 0; border-top: 1px solid var(--line); margin: 1.25rem 0; }
+
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; }
 th, td { padding: 0.4rem 0.25rem; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }

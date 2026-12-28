@@ -5,8 +5,8 @@
 
 ## Summary
 
-- **Builds:** a page with five short lessons on regret matching, and the small
-  game they need: rock-paper-scissors with a J, a Q and a K.
+- **Builds:** a small game to play, rock-paper-scissors with a J, a Q and a K,
+  and a page with five short lessons on regret matching.
 - **Why:** regret matching is the idea that CFR repeats at every decision. The
   Kuhn and Leduc pages show regrets, but only inside a whole poker game.
 - **Shape:** the game is one Rust module that implements pkcore's
@@ -14,9 +14,10 @@
   draws it.
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
-- **Status:** Phases 0 to 4 are done: the game, the shim and all five lessons.
-  The reading list is built. Left: someone who knows no maths reads the page
-  (5c), and then the links from the Kuhn and Leduc pages go in.
+- **Status:** Phases 0 to 4 and 6 are done: the game, the shim, the five lessons
+  and a game to play. The reading list is built. Left: someone who knows no
+  maths reads the lessons (5c), and then the links from the Kuhn and Leduc
+  pages go in.
 
 ---
 
@@ -45,7 +46,7 @@ move, and the answer surprises: the card to play more is Q, not J.
 - No other games. Red or Black, and three piles, come later if at all.
 - No CFR+, sampling or other variants.
 - No shared widgets and no lab fixture. bowery EPIC-111 is not built. The
-  fixture (bower EPIC-31) is for trainers, and these lessons are not one.
+  fixture (bower EPIC-31) is not in the `rust-page` stack yet.
 - No change to pkcore.
 
 ---
@@ -59,6 +60,7 @@ move, and the answer surprises: the card to play more is Q, not J.
 | `CycleMath` and `CycleLearner` (`src/math.rs`) | **Complete** (27 December 2026, `11408dc`) |
 | Page shell and lessons 1–3 | **Complete** (27 December 2026, `1af36c8`) |
 | Lessons 4–5 | **Complete** (27 December 2026, `bb94341`) |
+| The game page (`www/index.html`) | **Complete** (27 December 2026) |
 | Reading list, links from the other pages | Built 27 December 2026. The links wait for the reader (5c) |
 | A reader who knows no maths | Not done |
 
@@ -101,7 +103,7 @@ The maths the page must get right:
 | A plan: three shares | `TabularProfile` (pkcore) | ✅ |
 | What a habit costs | `BestResponse`, `ProfileValue` (pkcore) | ✅ |
 | Regret, one step at a time | `Cfr`, `InfoNode` (pkcore) | ✅ |
-| Lesson | `<section class="lesson">` in `www/index.html` | ✅ |
+| Lesson | `<section class="lesson">` in `www/math.html` | ✅ |
 
 ---
 
@@ -212,13 +214,27 @@ impl CycleLearner {
   next. Together they show that only the average settles.
 - **P0 only.** Both seats do the same thing, apart from rounding.
 
-### The page
+### The lessons page
 
-One page: `www/index.html`, with `www/lessons.js` and `www/style.css`. There is
-no trainer, so there is no second page. It follows pktoy-leduc's `math.html` in
+The lessons are `www/math.html`, with `www/lessons.js` and `www/style.css`. The
+first plan had no game to play, so they were the front page until Phase 6. The
+page follows pktoy-leduc's `math.html` in
 layout, access (labels, keyboard, `aria-live`, no sideways scroll at 320 px) and
 what it does when the module cannot load. The prose is written in
 `docs/page.md` first.
+
+### The game page
+
+`www/index.html` and `www/game.js`. Both pages use `www/shared.js`.
+
+- **Three opponents.** A habit plays one card, chosen by chance, in two of
+  every three rounds. A learner uses regret matching on the cards you play. The
+  best plan is `CycleMath::answer`.
+- **No new Rust.** `CycleMath::round` with the two cards swapped gives the
+  learner's regrets, and `CycleMath::plan` makes its plan.
+- **Their card is drawn before you choose,** so it cannot depend on yours.
+- **How you play.** After 10 rounds, the page says what a best reply to your
+  shares would win, and which single card would have done better.
 
 ---
 
@@ -251,7 +267,7 @@ what it does when the module cannot load. The prose is written in
 ### Phase 3 — The page and lessons 1–3
 
 - [x] **3a.** Write the prose in `docs/page.md`. A browser test holds the page to
-  it: `the page says what docs/page.md says`.
+  it: `the site says what docs/page.md says`.
 - [x] **3b.** The shell: lesson layout, sliders, bars, errors. The three shares
   always add up. They are counted in rounds out of 60, because 60 divides by 3,
   4 and 5: each best plan on the page is then a whole number.
@@ -279,6 +295,16 @@ what it does when the module cannot load. The prose is written in
   lists. Written, and not committed until 5c.
 - [ ] **5c.** Someone who knows no maths reads it (exit criterion 4).
 - [ ] **5d.** Flip the Status table, and update pkdocs.
+
+### Phase 6 — A game to play
+
+Added on 27 December 2026: the site had lessons and nothing to play.
+
+- [x] **6a.** Move the lessons to `www/math.html`, and share the helpers.
+- [x] **6b.** The game against three opponents. Tests in `tests/game.spec.ts`:
+  `their card is chosen before yours`, `the learner learns from your cards by
+  regret matching`, `the best plan is the one from lesson 2`.
+- [x] **6c.** How you play, after 10 rounds.
 
 ---
 
@@ -323,7 +349,9 @@ The learner at `p = 2`, for P0:
 | `src/math.rs` | New: `CycleMath`, `CycleLearner` and their tests |
 | `src/lib.rs` | The two `mod` lines; `AppInfo` stays |
 | `docs/page.md` | The prose |
-| `www/index.html`, `www/lessons.js`, `www/style.css` | The page |
+| `www/index.html`, `www/game.js` | The game |
+| `www/math.html`, `www/lessons.js` | The lessons |
+| `www/shared.js`, `www/style.css` | What both pages use |
 | `tests/lessons.spec.ts` | New: one test for each lesson |
 
 ## Reuse (do NOT recreate)
