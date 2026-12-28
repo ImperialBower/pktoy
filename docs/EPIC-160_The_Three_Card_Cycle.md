@@ -15,7 +15,8 @@
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
 - **Status:** Phases 0 to 4 are done: the game, the shim and all five lessons.
-  Phase 5 is next: the reading list, the links, and a reader.
+  The reading list is built. Left: someone who knows no maths reads the page
+  (5c), and then the links from the Kuhn and Leduc pages go in.
 
 ---
 
@@ -57,8 +58,9 @@ move, and the answer surprises: the card to play more is Q, not J.
 | `CycleGame` (`src/cycle.rs`) | **Complete** (27 December 2026, `0772dcb`) |
 | `CycleMath` and `CycleLearner` (`src/math.rs`) | **Complete** (27 December 2026, `11408dc`) |
 | Page shell and lessons 1–3 | **Complete** (27 December 2026, `1af36c8`) |
-| Lessons 4–5 | **Complete** (27 December 2026) |
-| Reading list, links from the other pages, first deploy | Planned |
+| Lessons 4–5 | **Complete** (27 December 2026, `bb94341`) |
+| Reading list, links from the other pages | Built 27 December 2026. The links wait for the reader (5c) |
+| A reader who knows no maths | Not done |
 
 ---
 
@@ -268,8 +270,12 @@ what it does when the module cannot load. The prose is written in
 
 ### Phase 5 — Around the page
 
-- [ ] **5a.** The reading list. Open every link by hand.
-- [ ] **5b.** Links from pktoy-kuhn and pktoy-leduc, as "start here".
+- [x] **5a.** The reading list. Each link was requested on 27 December 2026 and
+  gave its page, except the Hart and Mas-Colell paper: its publisher refuses
+  scripts. Crossref confirms the title and the authors of that DOI. Open that
+  one by hand.
+- [ ] **5b.** Links from pktoy-kuhn ("start here", at the top) and both reading
+  lists. Written, and not committed until 5c.
 - [ ] **5c.** Someone who knows no maths reads it (exit criterion 4).
 - [ ] **5d.** Flip the Status table, and update pkdocs.
 

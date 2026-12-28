@@ -65,7 +65,7 @@ test('every toy loads, with no errors', async ({ page }) => {
 
 test('the contents list goes to each lesson', async ({ page }) => {
   await open(page);
-  await expect(page.locator('nav a')).toHaveCount(LESSONS.length);
+  await expect(page.locator('nav ol a')).toHaveCount(LESSONS.length);
   for (const id of LESSONS) {
     await page.locator(`nav a[href="#${id}"]`).click();
     await expect(page.locator(`#${id} h2`)).toBeInViewport();
@@ -95,6 +95,19 @@ test('links that leave the site are safe', async ({ page }) => {
     await expect(link).toHaveAttribute('href', /^https:/);
     await expect(link).toHaveAttribute('rel', /noopener/);
   }
+});
+
+test('the reading list has every link of the lessons, once', async ({ page }) => {
+  await open(page);
+  await page.locator('nav a[href="#resources"]').click();
+  await expect(page.locator('#resources h2')).toBeInViewport();
+  const hrefs = (selector: string) =>
+    page.locator(selector).evaluateAll(links => links.map(link => link.getAttribute('href')!));
+  const listed = await hrefs('#resources a');
+  expect(new Set(listed).size).toBe(listed.length);
+  const inLessons = await hrefs('.read-more a');
+  expect(inLessons).toHaveLength(LESSONS.length);
+  for (const href of inLessons) expect(listed).toContain(href);
 });
 
 test('without WebAssembly the text stays, and each toy says it failed', async ({ page }) => {

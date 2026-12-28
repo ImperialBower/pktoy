@@ -50,6 +50,8 @@ nav { border-block: 1px solid var(--line); }
 .lesson-number { display: block; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
 
 .read-more { font-size: 0.9rem; color: var(--muted); }
+#resources { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+#resources li { margin: 0.4rem 0; }
 
 .toy {
   margin: 1.25rem 0;
