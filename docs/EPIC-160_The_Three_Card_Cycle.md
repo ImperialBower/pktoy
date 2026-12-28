@@ -14,7 +14,8 @@
   draws it.
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
-- **Status:** Phase 0, the scaffold, is done. No game and no lesson yet.
+- **Status:** Phases 0 and 1 are done: the scaffold is live and the game is
+  built. No lesson yet.
 
 ---
 
@@ -52,8 +53,8 @@ move, and the answer surprises: the card to play more is Q, not J.
 
 | Component | Status |
 |---|---|
-| Scaffold and quality gate | **Complete** (27 December 2026, not committed yet) |
-| `CycleGame` (`src/cycle.rs`) | Planned |
+| Scaffold and quality gate | **Complete** (27 December 2026, `b5ea3fb`, live) |
+| `CycleGame` (`src/cycle.rs`) | **Complete** (27 December 2026) |
 | `CycleMath` and `CycleLearner` (`src/math.rs`) | Planned |
 | Page shell and lessons 1–3 | Planned |
 | Lessons 4–5 | Planned |
@@ -93,8 +94,8 @@ The maths the page must get right:
 
 | Domain concept | Code construct | Status |
 |---|---|---|
-| Card, prize, win, payoff | `Card`, `CycleGame` (`src/cycle.rs`) | ❌ |
-| Not seeing the other card | `Seat` as the information set (`src/cycle.rs`) | ❌ |
+| Card, prize, win, payoff | `Card`, `CycleGame` (`src/cycle.rs`) | ✅ |
+| Not seeing the other card | `Seat` as the information set (`src/cycle.rs`) | ✅ |
 | A plan: three shares | `TabularProfile` (pkcore) | ✅ |
 | What a habit costs | `BestResponse`, `ProfileValue` (pkcore) | ✅ |
 | Regret, one step at a time | `Cfr`, `InfoNode` (pkcore) | ✅ |
@@ -221,22 +222,22 @@ what it does when the module cannot load. The prose is written in
 ### Phase 0 — Scaffold
 
 - [x] **0a.** `/dev-playbook rust-page pktoy-cycle`; `make ayce` green.
-- [ ] **0b.** First commit, the GitHub repository, and Pages turned on. This is
-  the owner's to do.
+- [x] **0b.** First commit, the GitHub repository, and Pages turned on.
 
 ### Phase 1 — The game
 
-- [ ] **1a.** `Card`, `Seat`, `CycleState`, `CycleGame::new`. Test:
+- [x] **1a.** `Card`, `Seat`, `CycleState`, `CycleGame::new`. Test:
   `a_bad_prize_is_an_error`.
-- [ ] **1b.** `impl ExtensiveGame`. Tests: `each_pair_of_cards_pays_its_rule`,
+- [x] **1b.** `impl ExtensiveGame`. Tests: `each_pair_of_cards_pays_its_rule`,
   `the_second_player_does_not_see_the_first_card`.
-- [ ] **1c.** `answer`. Test: `no_reply_beats_the_answer`.
-- [ ] **1d.** Test: `the_game_knows_nothing_of_the_page`.
+- [x] **1c.** `answer`. Tests: `no_reply_beats_the_answer`,
+  `each_habit_has_its_price`.
+- [x] **1d.** Test: `the_game_knows_nothing_of_the_page`.
 
 ### Phase 2 — The shim
 
-- [ ] **2a.** `CycleMath`. Tests: `each_habit_has_its_price`,
-  `one_round_gives_its_regrets`, `bad_input_is_an_error`.
+- [ ] **2a.** `CycleMath`. Tests: `one_round_gives_its_regrets`,
+  `bad_input_is_an_error`.
 - [ ] **2b.** `CycleLearner`. Tests: `the_first_two_steps_match_the_page`,
   `equal_wins_teach_it_nothing`, `the_average_reaches_the_answer`,
   `split_steps_equal_one_long_run`, `plan_agrees_with_the_learner`.

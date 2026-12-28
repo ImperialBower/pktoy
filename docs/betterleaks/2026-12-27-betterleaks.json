@@ -5,16 +5,16 @@
  "scan": {
   "state": "complete",
   "source": {
-   "type": "filesystem",
+   "type": "git",
    "targets": [
     "."
    ]
   },
-  "started": "2026-12-28T01:10:04.164815Z",
-  "finished": "2026-12-28T01:10:04.457823Z",
+  "started": "2026-12-28T01:20:27.552598Z",
+  "finished": "2026-12-28T01:20:27.612042Z",
   "betterleaks_version": "2.0.3",
   "config_hash": "ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e",
-  "bytes_scanned": 614840408,
+  "bytes_scanned": 76116,
   "num_findings": 0,
   "confidence_counts": {
    "high": 0,

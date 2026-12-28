@@ -5,6 +5,8 @@
 
 use wasm_bindgen::prelude::*;
 
+pub mod cycle;
+
 /// Facts about this build, for the page to show.
 #[wasm_bindgen]
 pub struct AppInfo;
