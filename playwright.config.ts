@@ -1,7 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+import type { LabOptions } from './tests/lab';
 
-export default defineConfig({
+// Not 8080: `make serve` keeps that one, and serves only www/.
+const PORT = 8081;
+const SITE = `http://localhost:${PORT}`;
+const MATH = '**/math.spec.ts';
+const CONTRACT = '**/contract.spec.ts';
+const LAB_SPECS = { testIgnore: [MATH, CONTRACT] };
+
+export default defineConfig<LabOptions>({
   testDir: './tests',
   fullyParallel: true,
 
@@ -19,28 +26,29 @@ export default defineConfig({
     : [['html', { open: 'never' }]],
 
   use: {
-    baseURL: 'http://localhost:8080',
+    baseURL: SITE,
     // Capture a trace on the first retry so failures are diagnosable.
     trace: 'on-first-retry',
   },
 
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    // Uncomment to add browser coverage:
-    // { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
-    // { name: 'webkit',   use: { ...devices['Desktop Safari'] }  },
+    // The trainer's specs, against two targets. LAB.md says what a target must do.
+    { name: 'page', ...LAB_SPECS, use: { ...devices['Desktop Chrome'], target: 'page' } },
+    { name: 'embedded', ...LAB_SPECS, use: { ...devices['Desktop Chrome'], target: 'embedded' } },
+    // The math page is not a lab: its spec knows its own page.
+    { name: 'math', testMatch: MATH, use: { ...devices['Desktop Chrome'] } },
+    // Reads files only; opens no browser.
+    { name: 'contract', testMatch: CONTRACT },
   ],
 
   webServer: {
-    // Serve the pre-built www/ directory.  Run `make build` before testing.
-    command: 'python3 -m http.server 8080',
-    cwd: path.join(__dirname, 'www'),
-    url: 'http://localhost:8080',
-    // In CI always start fresh; locally reuse an existing server if running.
-    reuseExistingServer: !process.env.CI,
+    // Serve the whole repository, so the host page in tests/ can frame www/.
+    // Only this machine can reach it. Run `make build` before testing.
+    command: `python3 -m http.server ${PORT} --bind 127.0.0.1`,
+    cwd: __dirname,
+    url: `${SITE}/www/`,
+    // Never reuse one: it could belong to another page repository.
+    reuseExistingServer: false,
     timeout: 10_000,
   },
 });
