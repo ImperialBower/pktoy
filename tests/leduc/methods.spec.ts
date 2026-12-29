@@ -10,7 +10,7 @@ import path from 'node:path';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /** Every section, in page order. A method adds its own when it is built. */
-const METHODS = ['cfr', 'cfr-plus', 'dcfr'];
+const METHODS = ['cfr', 'cfr-plus', 'dcfr', 'fictitious-play'];
 
 /** The parts of one section. Selectors live here only. */
 const parts = (page: Page, id: string) => ({
@@ -22,6 +22,7 @@ const parts = (page: Page, id: string) => ({
   gap: page.locator(`#${id}-gap`),
   nextGap: page.locator(`#${id}-now-gap`),
   verdict: page.locator(`#${id}-verdict`),
+  legend: page.locator(`#${id}-gap-chart .start`),
   chartLines: page.locator(`#${id}-gap-chart polyline`),
   card: page.locator(`#${id}-card`),
   spot: page.locator(`#${id}-spot`),
@@ -87,6 +88,19 @@ test('no sideways scroll at 320 px', async ({ page }) => {
   await expect(page.locator('.lesson details[open]')).toHaveCount(METHODS.length);
   for (const id of METHODS) await parts(page, id).spot.selectOption('Check,Bet,Raise');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('no chart cuts off the names of its lines', async ({ page }) => {
+  await openMethods(page);
+  for (const id of METHODS) {
+    const { legend } = parts(page, id);
+    await expect(legend).toHaveCount(2);
+    const over = await legend.evaluateAll(names => names.map(name => {
+      const text = (name as SVGTextElement).getBBox();
+      return text.x + text.width - (name as SVGTextElement).ownerSVGElement!.viewBox.baseVal.width;
+    }));
+    expect(Math.max(...over), id).toBeLessThanOrEqual(0);
+  }
 });
 
 test('the page says what docs/leduc/page.md says', async ({ page }) => {
@@ -280,5 +294,65 @@ test.describe('DCFR', () => {
     for (let i = 0; i < 10; i++) await dcfr.steps(100).click();
     await expect(dcfr.gap).toHaveText('0.0003');
     await expect(dcfr.steps(1)).toBeDisabled();
+  });
+});
+
+// ── Fictitious Play ───────────────────────────────────────────────────────────
+
+test.describe('Fictitious Play', () => {
+  test('100 steps bring the gap of the average down, but not that of the best answer', async ({ page }) => {
+    await openMethods(page);
+    const play = parts(page, 'fictitious-play');
+    await expect(play.heading).toHaveText('Fictitious Play');
+    await expect(play.gap).toHaveText('4.7472');
+    await play.steps(100).click();
+    await expect(play.count).toHaveText('100');
+    await expect(play.gap).toHaveText('0.5850');
+    expect(await numberIn(play.nextGap)).toBeGreaterThan(2);
+    await expect(play.verdict).toContainText('still has mistakes');
+    await expect(play.legend).toHaveText(['Answer', 'Average']);
+  });
+
+  test('the table has the best answer beside the average, and no regret', async ({ page }) => {
+    await openMethods(page);
+    const play = parts(page, 'fictitious-play');
+    await expect(play.columns).toHaveText(['Action', 'Best answer', 'Average']);
+    await play.steps(100).click();
+    // The answer is one action. The average mixes.
+    await expect(play.cells('Fold')).toHaveText(['0.00', '0.01']);
+    await expect(play.cells('Call')).toHaveText(['1.00', '0.20']);
+    await expect(play.cells('Raise')).toHaveText(['0.00', '0.79']);
+  });
+
+  test('a step adds the best answer on show to the average', async ({ page }) => {
+    await openMethods(page);
+    const play = parts(page, 'fictitious-play');
+    await expect(play.cells('Call')).toHaveText(['1.00', '0.33']);
+    await play.steps(1).click();
+    // The worked example in "Show the rule": call, then fold.
+    await expect(play.cells('Call').nth(1)).toHaveText('1.00');
+    await expect(play.cells('Fold').nth(0)).toHaveText('1.00');
+    await play.steps(1).click();
+    await expect(play.cells('Fold').nth(1)).toHaveText('0.50');
+    await expect(play.cells('Call').nth(1)).toHaveText('0.50');
+  });
+
+  test('1,000 steps are the limit, and it can start again', async ({ page }) => {
+    await openMethods(page);
+    const play = parts(page, 'fictitious-play');
+    for (let i = 0; i < 10; i++) await play.steps(100).click();
+    await expect(play.gap).toHaveText('0.1236');
+    await expect(play.steps(1)).toBeDisabled();
+    await play.again.click();
+    await expect(play.gap).toHaveText('4.7472');
+  });
+
+  test('the guess says yes to one action', async ({ page }) => {
+    await openMethods(page);
+    const { guess } = parts(page, 'fictitious-play');
+    await guess.getByRole('button', { name: 'All three' }).click();
+    await expect(guess.getByRole('status')).toContainText('Not quite');
+    await guess.getByRole('button', { name: 'Only one' }).click();
+    await expect(guess.getByRole('status')).toContainText('Yes');
   });
 });

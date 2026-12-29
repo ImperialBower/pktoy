@@ -40,3 +40,13 @@ The answer is about −0.4.
 > A step plays the whole game twice, once for each player, as in CFR+. Then it moves every total closer to 0.
 
 > DCFR is short for discounted CFR. The early plans were poor, so the lessons from them are poor too. CFR keeps them for ever. DCFR lets them fade: after each step, it multiplies every total by a number below 1. A total below 0 is cut in half each time, so an old debt is soon almost gone. A total above 0 loses half after step 1, but only about one part in 1,000 after step 100. In the average, later plans count more than in CFR+: the plan of step 100 counts 10,000 times as much as the plan of step 1. The players take turns, as in CFR+.
+
+## Fictitious Play
+
+> Take a guess first. P1 holds a King and faces a bet. P1 can fold, call or raise. The computer finds the best answer to how P0 has played so far. How many of the three actions does that answer use?
+
+The answer is only one.
+
+> In each step, each player finds the best answer to the average plan of the other. Then both add their answer to their own average.
+
+> Fictitious Play is from 1951, long before CFR. It keeps no regrets. Each player looks at everything the other has done so far, takes the average of it, and finds the best answer. The answer never mixes: it takes one action at each decision, every time. So the answer alone is easy to beat. But the best answer changes from step to step, and the average of the answers does mix. That average gets close to perfect, slowly: after 1,000 steps, one more answer changes it by only about one part in 1,000.

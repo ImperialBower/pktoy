@@ -7,7 +7,7 @@ import { CARD_NAME, fill, many, number, SPOTS } from './shared.js';
 const LIMIT = 1000;
 const CLOSE = 0.05; // a gap this small is close to perfect
 
-let LeducLearner;
+let LeducFictitiousPlay, LeducLearner;
 
 // Steps go on a log scale: the first ten matter more than the last ten.
 const across = step => Math.log(step + 1) / Math.log(LIMIT + 1);
@@ -15,42 +15,44 @@ const across = step => Math.log(step + 1) / Math.log(LIMIT + 1);
 const power = gap => Math.log10(Math.max(gap, 1e-9));
 
 /**
- * Fills the section `id`, whose parts are named `<id>-…`, with a run of `method`.
- * With `beside`, the table also shows the regret of that method after the same steps.
+ * Fills the section `id`, whose parts are named `<id>-…`, with a run of the learner
+ * that `start` makes. With `beside`, which makes another, the table also shows the
+ * regret of that one after the same steps. `next` names the plan in use.
  */
-function setUpMethod(id, method, beside) {
+function setUpMethod(id, start, { beside, next = 'Next plan' } = {}) {
   const part = name => $(`${id}-${name}`);
   let learner, reports, other, otherLast;
 
   const last = () => reports.at(-1);
-  const report = steps => read(learner.step(steps), 'LeducLearner.step');
+  const report = steps => read(learner.step(steps), `${id} step`);
 
   function restart() {
     learner?.free();
-    learner = new LeducLearner(method);
+    learner = start();
     reports = [report(0)];
     if (!beside) return;
     other?.free();
-    other = new LeducLearner(beside);
-    otherLast = read(other.step(0), 'LeducLearner.step');
+    other = beside();
+    otherLast = read(other.step(0), `${id} step beside`);
   }
 
   function run(steps) {
     const end = last().iteration + steps;
     // Every early step gets its own point. Later points are 10% apart.
     for (let at = last().iteration; at < end;) {
-      const next = Math.min(end, Math.max(at + 1, Math.ceil(at * 1.1)));
-      reports.push(report(next - at));
-      at = next;
+      const stop = Math.min(end, Math.max(at + 1, Math.ceil(at * 1.1)));
+      reports.push(report(stop - at));
+      at = stop;
     }
-    if (beside) otherLast = read(other.step(steps), 'LeducLearner.step');
+    if (beside) otherLast = read(other.step(steps), `${id} step beside`);
   }
 
   const rowOf = shown => shown.rows.find(row => row.card === part('card').value && row.history === part('spot').value);
 
   function drawTable() {
     const { actions, regret, current, average } = rowOf(last());
-    const regrets = beside ? [regret, rowOf(otherLast).regret] : [regret];
+    // A method that keeps no regret has no column for it.
+    const regrets = [regret, beside && rowOf(otherLast).regret].filter(Boolean);
     part('table').tBodies[0].replaceChildren(...actions.map((action, i) => {
       const row = el('tr', {},
         el('th', { scope: 'row', textContent: action }),
@@ -76,7 +78,7 @@ function setUpMethod(id, method, beside) {
     lineChart(part('gap-chart'), {
       xTicks: [0, 10, 100, 1000].map(n => [across(n), number(n)]),
       xTitle: 'Steps',
-      legend: ['Next plan', 'Average'],
+      legend: [next, 'Average'],
       series: [['active', 'current_nash_conv'], ['passive', 'nash_conv']].map(([style, gap]) => ({
         style, points: reports.map(r => [across(r.iteration), power(r[gap])]),
       })),
@@ -117,10 +119,12 @@ async function boot() {
   try {
     const wasm = await import('./pkg/pktoy_leduc.js');
     await wasm.default();
-    ({ LeducLearner } = wasm);
-    reveal('cfr', () => setUpMethod('cfr', 'cfr'));
-    reveal('cfr-plus', () => setUpMethod('cfr-plus', 'cfr_plus', 'cfr'));
-    reveal('dcfr', () => { showDiscounts(); setUpMethod('dcfr', 'dcfr', 'cfr'); });
+    ({ LeducFictitiousPlay, LeducLearner } = wasm);
+    const cfr = method => () => new LeducLearner(method);
+    reveal('cfr', () => setUpMethod('cfr', cfr('cfr')));
+    reveal('cfr-plus', () => setUpMethod('cfr-plus', cfr('cfr_plus'), { beside: cfr('cfr') }));
+    reveal('dcfr', () => { showDiscounts(); setUpMethod('dcfr', cfr('dcfr'), { beside: cfr('cfr') }); });
+    reveal('fictitious-play', () => setUpMethod('fictitious-play', () => new LeducFictitiousPlay(), { next: 'Answer' }));
   } catch (e) {
     console.error(e);
     for (const status of document.querySelectorAll('.toy-status')) {

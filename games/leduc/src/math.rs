@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use pkcore::analysis::gto::solver_config::CfrVariant;
 use pkcore::analysis::tabular::TabularSolver;
 use pkcore::analysis::tabular::cfr::{Cfr, CfrConfig, UpdateOrder};
+use pkcore::analysis::tabular::fictitious_play::{FictitiousPlay, FpConfig};
 use pkcore::games::extensive::{
     BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn,
 };
@@ -490,7 +491,9 @@ struct LearnerRow {
     card: String,
     history: String,
     actions: Vec<String>,
-    /// Total regret so far for each action.
+    /// Total regret so far for each action. Empty, and not in the JSON, for a
+    /// method that keeps none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     regret: Vec<f64>,
     /// The chance of each action in the plan the next step will play.
     current: Vec<f64>,
@@ -501,12 +504,47 @@ struct LearnerRow {
 #[derive(Debug, PartialEq, Serialize)]
 struct LearnerResult {
     iteration: u64,
-    /// The gap of the average plan, which is the answer CFR gives.
+    /// The gap of the average plan, which is the answer each method gives.
     nash_conv: f64,
     /// The gap of the plan the next step will play.
     current_nash_conv: f64,
     /// The 18 decisions of round one.
     rows: Vec<LearnerRow>,
+}
+
+impl LearnerResult {
+    /// The report of any method. `regret_at` gives the total regrets at an
+    /// information set, or nothing if the method keeps none.
+    fn of(
+        game: &LeducGame,
+        iteration: u64,
+        average: &TabularProfile<LeducInfoSet>,
+        current: &TabularProfile<LeducInfoSet>,
+        regret_at: impl Fn(&LeducInfoSet) -> Vec<f64>,
+    ) -> Result<Self, ShimError> {
+        let mut rows = vec![];
+        for (info_set, average_row) in average.iter().filter(|(set, _)| set.public.is_none()) {
+            let now = current
+                .get(info_set)
+                .ok_or_else(|| ShimError::NoStrategy(info_set.to_string()))?;
+            let decision = Decision::at(game, info_set)?;
+            rows.push(LearnerRow {
+                player: decision.player,
+                card: info_set.rank.to_string(),
+                history: HandText::rounds_text(&info_set.rounds),
+                actions: decision.names(),
+                regret: regret_at(info_set),
+                current: now.to_vec(),
+                average: average_row.to_vec(),
+            });
+        }
+        Ok(LearnerResult {
+            iteration,
+            nash_conv: BestResponse::nash_gap(game, average)?.nash_conv,
+            current_nash_conv: BestResponse::nash_gap(game, current)?.nash_conv,
+            rows,
+        })
+    }
 }
 
 /// How fast DCFR forgets. A larger number keeps more of the regret, and counts
@@ -602,35 +640,84 @@ impl LeducLearner {
         self.solver.run(u64::from(iterations))?;
         let game = *self.solver.game();
         let average = self.solver.average_profile();
+        let table = self.solver.table();
         let mut current = TabularProfile::default();
-        let mut rows = vec![];
-        for (info_set, average_row) in average.iter() {
-            let node = self
-                .solver
-                .table()
+        for (info_set, _) in average.iter() {
+            let node = table
                 .node(info_set)
                 .ok_or_else(|| ShimError::NoStrategy(info_set.to_string()))?;
-            let now = node.current_strategy();
-            if info_set.public.is_none() {
-                let decision = Decision::at(&game, info_set)?;
-                rows.push(LearnerRow {
-                    player: decision.player,
-                    card: info_set.rank.to_string(),
-                    history: HandText::rounds_text(&info_set.rounds),
-                    actions: decision.names(),
-                    regret: node.regret().to_vec(),
-                    current: now.clone(),
-                    average: average_row.to_vec(),
-                });
-            }
-            current.set(info_set.clone(), now)?;
+            current.set(info_set.clone(), node.current_strategy())?;
         }
-        Ok(LearnerResult {
-            iteration: self.solver.iteration(),
-            nash_conv: BestResponse::nash_gap(&game, &average)?.nash_conv,
-            current_nash_conv: BestResponse::nash_gap(&game, &current)?.nash_conv,
-            rows,
+        LearnerResult::of(
+            &game,
+            self.solver.iteration(),
+            &average,
+            &current,
+            |info_set| {
+                table
+                    .node(info_set)
+                    .map_or_default(|node| node.regret().to_vec())
+            },
+        )
+    }
+}
+
+/// Fictitious Play for Leduc, one step at a time, with its working shown.
+///
+/// It reports the same things as [`LeducLearner`], but it keeps no regrets. Its
+/// plan in use is the best answer to the average plan.
+#[wasm_bindgen]
+pub struct LeducFictitiousPlay {
+    solver: FictitiousPlay<LeducGame>,
+}
+
+#[wasm_bindgen]
+impl LeducFictitiousPlay {
+    /// A learner that has seen nothing: its average picks each action equally
+    /// often.
+    ///
+    /// # Errors
+    ///
+    /// When `pkcore` cannot lay out the game.
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Result<LeducFictitiousPlay, JsError> {
+        Ok(Self::build()?)
+    }
+
+    /// Runs `iterations` more, then reports. `step(0)` only reports.
+    ///
+    /// Returns the JSON of [`LeducLearner::step`] with no `regret`. `current` is
+    /// each player's best answer to the average plan as it is now, which the
+    /// next step adds to the average.
+    pub fn step(&mut self, iterations: u32) -> String {
+        Json::of(self.advance(iterations))
+    }
+}
+
+impl LeducFictitiousPlay {
+    fn build() -> Result<Self, ShimError> {
+        Ok(LeducFictitiousPlay {
+            solver: FictitiousPlay::new(LeducGame::default(), FpConfig::default())?,
         })
+    }
+
+    fn advance(&mut self, iterations: u32) -> Result<LearnerResult, ShimError> {
+        self.solver.run(u64::from(iterations))?;
+        let game = *self.solver.game();
+        let average = self.solver.average_profile();
+        let mut answers = TabularProfile::default();
+        for player in [0, 1] {
+            for (info_set, row) in BestResponse::strategy(&game, &average, player)?.iter() {
+                answers.set(info_set.clone(), row.to_vec())?;
+            }
+        }
+        LearnerResult::of(
+            &game,
+            self.solver.iteration(),
+            &average,
+            &answers,
+            |_| vec![],
+        )
     }
 }
 
@@ -1262,6 +1349,58 @@ mod learner__tests {
             progress["gap"]["nash_conv"].as_f64(),
             Some(report.nash_conv)
         );
+    }
+
+    #[test]
+    fn fictitious_play_starts_even_and_learns() {
+        let mut player = LeducFictitiousPlay::build().unwrap();
+        let start = player.advance(0).unwrap();
+        assert_eq!((start.iteration, start.rows.len()), (0, 18));
+        assert!((start.nash_conv - 4.747_222).abs() < 1e-6);
+        let report = player.advance(100).unwrap();
+        assert_eq!(report.iteration, 100);
+        assert!(
+            (report.nash_conv - 0.5850).abs() < 5e-5,
+            "{}",
+            report.nash_conv
+        );
+    }
+
+    #[test]
+    fn a_best_answer_never_mixes_but_the_average_does() {
+        let report = LeducFictitiousPlay::build().unwrap().advance(100).unwrap();
+        for row in &report.rows {
+            assert_eq!(row.regret, [] as [f64; 0]);
+            assert!((row.average.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+            let taken = row.current.iter().filter(|chance| **chance > 0.0);
+            assert_eq!(taken.count(), 1, "{row:?}");
+            assert!((row.current.iter().sum::<f64>() - 1.0).abs() < 1e-9);
+        }
+        let king = Run::row(&report, "K", "Bet");
+        assert!(king.average[1] > 0.1 && king.average[2] > 0.1, "{king:?}");
+    }
+
+    /// The answer on show is the one that the next step adds.
+    #[test]
+    fn the_first_step_adds_the_answer_on_show_before_it() {
+        let mut player = LeducFictitiousPlay::build().unwrap();
+        let before = player.advance(0).unwrap();
+        let after = player.advance(1).unwrap();
+        for (card, history) in [("J", ""), ("Q", "Check"), ("K", "Bet")] {
+            assert_eq!(
+                Run::row(&after, card, history).average,
+                Run::row(&before, card, history).current
+            );
+        }
+    }
+
+    #[test]
+    fn fictitious_play_gives_json_with_no_regret() {
+        let mut player = LeducFictitiousPlay::build().unwrap();
+        let report: serde_json::Value = serde_json::from_str(&player.step(1)).unwrap();
+        assert_eq!(report["iteration"], 1);
+        assert!(report["rows"][0].get("regret").is_none());
+        assert!(report["rows"][0].get("average").is_some());
     }
 
     #[test]

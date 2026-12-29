@@ -31,6 +31,7 @@
     <li><a href="#cfr">CFR</a></li>
     <li><a href="#cfr-plus">CFR+</a></li>
     <li><a href="#dcfr">DCFR</a></li>
+    <li><a href="#fictitious-play">Fictitious Play</a></li>
   </ol>
 </nav>
 
@@ -235,6 +236,65 @@
   </details>
 
   <p class="read-more">Read more: <a href="https://arxiv.org/abs/1809.04040" target="_blank" rel="noopener">Solving Imperfect-Information Games via Discounted Regret Minimization</a></p>
+</section>
+
+<!-- ── Fictitious Play ──────────────────────────────────────────────────── -->
+
+<section class="lesson" id="fictitious-play">
+  <h2>Fictitious Play</h2>
+
+  <div class="guess" data-right="Only one">
+    <p class="guess-question" id="fictitious-play-question">Take a guess first. P1 holds a King and faces a bet. P1 can fold, call or raise. The computer finds the best answer to how P0 has played so far. How many of the three actions does that answer use?</p>
+    <div class="buttons" role="group" aria-labelledby="fictitious-play-question">
+      <button type="button">Only one</button>
+      <button type="button">Two</button>
+      <button type="button">All three</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, each player finds the best answer to the average plan of the other. Then both add their answer to their own average.</p>
+      <h3>Run it</h3>
+      <div id="fictitious-play-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="fictitious-play-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="fictitious-play-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the best answer</span> <output id="fictitious-play-now-gap" class="big-number"></output></p>
+      <p id="fictitious-play-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="fictitious-play-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls slowly. The gap of the best answer stays high."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="fictitious-play-card"></select></label>
+        <label class="field">Spot <select id="fictitious-play-spot"></select></label>
+      </div>
+      <table id="fictitious-play-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Best answer</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">Both columns are the chance of each action. “Best answer” is the best answer to the average plan as it is now. The next step adds it to the average.</p>
+    </div>
+  </div>
+
+  <p class="reason">Fictitious Play is from 1951, long before CFR. It keeps <strong>no regrets</strong>. Each player looks at everything the other has done so far, takes the average of it, and finds the <strong>best answer</strong>. The answer never mixes: it takes one action at each decision, every time. So the answer alone is easy to beat. But the best answer changes from step to step, and the average of the answers does mix. That average gets close to perfect, slowly: after 1,000 steps, one more answer changes it by only about one part in 1,000.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>The average only counts. At each decision:</p>
+    <math display="block"><mtext>chance to call</mtext><mo>=</mo><mfrac><mtext>answers that called here</mtext><mtext>answers that got here</mtext></mfrac></math>
+    <p>An answer that never gets to a decision does not count there.</p>
+    <p>Try it with the King at “P1 after a bet”. Before step 1, P0 picks at random, and the best answer is to call. So after step 1, the average calls every time. Now P0 has given one answer too, and the best reply to it is to fold. So after step 2, the average calls 1 time in 2 and folds 1 time in 2.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Fictitious_play" target="_blank" rel="noopener">Fictitious play</a> · <a href="https://proceedings.mlr.press/v37/heinrich15.html" target="_blank" rel="noopener">Fictitious Self-Play in Extensive-Form Games</a></p>
 </section>
 
 </main>
