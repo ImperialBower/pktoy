@@ -3,6 +3,10 @@ on:
   push:
   schedule:
     - cron: "17 4 * * *"   # daily — new advisories appear every day
+
+permissions:
+  contents: read
+
 jobs:
   security-scan:
     runs-on: ubuntu-latest

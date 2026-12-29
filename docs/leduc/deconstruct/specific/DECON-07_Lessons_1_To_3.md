@@ -150,9 +150,9 @@ call has only one question in it: how often is it a bluff?
 
 ## How pktoy-leduc does it
 
-The page is [`www/math.html`](../../../www/math.html), and [`www/math.js`](../../../www/math.js) does the rest. The engine works out every value.
+The page is [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.html), and [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js) does the rest. The engine works out every value.
 
-**1. Signs and zeros** ([`www/math.js`](../../../www/math.js#L65-L70)). The amount is rounded first, so a tiny loss does not show as `−0.00`:
+**1. Signs and zeros** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L65-L70)). The amount is rounded first, so a tiny loss does not show as `−0.00`:
 
 ```js
 function chips(value, digits = 2) {
@@ -162,7 +162,7 @@ function chips(value, digits = 2) {
 }
 ```
 
-**2. Guesses compare text** ([`www/math.js`](../../../www/math.js#L201-L215)). The right answer is in the page, beside the question:
+**2. Guesses compare text** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L201-L215)). The right answer is in the page, beside the question:
 
 ```js
 button.addEventListener('click', () => {
@@ -173,7 +173,7 @@ button.addEventListener('click', () => {
 });
 ```
 
-**3. Lesson 1 gets its buttons from the rules** ([`www/math.js`](../../../www/math.js#L256-L267)). Four cards are left, but a set keeps one of each rank:
+**3. Lesson 1 gets its buttons from the rules** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L256-L267)). Four cards are left, but a set keeps one of each rank:
 
 ```js
 } else if (hand.turn === 'chance') {
@@ -189,7 +189,7 @@ button.addEventListener('click', () => {
   }));
 ```
 
-**4. Lesson 2 uses "nobody bets"** ([`www/math.js`](../../../www/math.js#L285-L289)). In that plan the first action is always a check, so its worth is the worth of the
+**4. Lesson 2 uses "nobody bets"** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L285-L289)). In that plan the first action is always a check, so its worth is the worth of the
 card ([DECON-03](DECON-03_Scoring_Strategies.md), rule 9):
 
 ```js
@@ -199,7 +199,7 @@ const worth = CARDS.map(card => [card, spotOf(nobodyBets, card, '', '').actions[
 nobodyBets.free();
 ```
 
-**5. Lesson 3 turns a share into a plan** ([`www/math.js`](../../../www/math.js#L338-L352)). P0 has two Jacks to bluff with but only one King, so the share of bluffs is
+**5. Lesson 3 turns a share into a plan** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L338-L352)). P0 has two Jacks to bluff with but only one King, so the share of bluffs is
 not the same as the chance to bluff. The engine then scores the plan:
 
 ```js
@@ -219,7 +219,7 @@ function facing(line, share) {
 }
 ```
 
-**6. The slider's size** ([`www/math.js`](../../../www/math.js#L380-L381)):
+**6. The slider's size** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L380-L381)):
 
 ```js
 // In these steps, a call is as good as a fold at step 8 for every pot.
@@ -229,8 +229,8 @@ of = 2 * (pot + bet + call);
 Things to notice:
 
 - Rule 18's formulas are nowhere in the code. The page asks the engine for two points and draws straight lines
-  ([`www/math.js`](../../../www/math.js#L382-L388)).
-- The toys are revealed one by one, so an error in one of them stops the later ones ([`www/math.js`](../../../www/math.js#L738-L759)).
+  ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L382-L388)).
+- The toys are revealed one by one, so an error in one of them stops the later ones ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L738-L759)).
 
 ## Perspectives
 
@@ -297,8 +297,8 @@ Any implementation must reproduce every file under `vectors/lessons-1-to-3/`, wi
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Formats: [`www/math.js`](../../../www/math.js#L58-L80). Slider and chart: [`www/math.js`](../../../www/math.js#L89-L182). Guesses: [`www/math.js`](../../../www/math.js#L201-L215).
-- Lesson 1: [`www/math.js`](../../../www/math.js#L217-L281). Lesson 2: [`www/math.js`](../../../www/math.js#L283-L322). Lesson 3: [`www/math.js`](../../../www/math.js#L324-L398).
-- Loading: [`www/math.js`](../../../www/math.js#L722-L765).
-- Text and questions: [`www/math.html`](../../../www/math.html#L50-L206).
-- Tests: [`tests/math.spec.ts`](../../../tests/math.spec.ts), [`src/math.rs`](../../../src/math.rs#L614-L697).
+- Formats: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L58-L80). Slider and chart: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L89-L182). Guesses: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L201-L215).
+- Lesson 1: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L217-L281). Lesson 2: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L283-L322). Lesson 3: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L324-L398).
+- Loading: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L722-L765).
+- Text and questions: [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.html#L50-L206).
+- Tests: [`tests/math.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/math.spec.ts), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L614-L697).

@@ -8,3 +8,6 @@
 * **Update**: Kuhn moved in from pktoy-kuhn, as `games/kuhn/`, `www/kuhn/` and `tests/kuhn/`. The three games now share one repository.
 * **Update**: The pages share their style in `www/shared/`. `make look-check` compares each page with a picture taken before the change; it runs on one computer only, not in CI.
 * **Update**: The lessons share their helpers and charts in `www/shared/lesson.js`. A site test fails if a game keeps its own copy.
+* **Update**: Kuhn's exports are now methods of `KuhnTrainer`, so no Rust function is free except `main`. The page calls `KuhnTrainer.deal(…)`, not `deal(…)`.
+* **Update**: The code links in `docs/<game>/deconstruct/specific/` go to the commit each pack was made from, in this repository's history. Their line numbers stay right when the code changes.
+* **Update**: The Pages workflow runs `make lint` before it deploys.

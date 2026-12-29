@@ -187,10 +187,10 @@ that. "Fold" does not.
 
 ## How pktoy-kuhn does it
 
-The page is [`www/math.html`](../../../www/math.html), and [`www/math.js`](../../../www/math.js) makes it move. The engine works out every
+The page is [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html), and [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js) makes it move. The engine works out every
 value of play. The script builds plans, subtracts, and chooses words.
 
-**1. Numbers become text** ([`www/math.js`](../../../www/math.js#L44-L56)). Fractions are reduced whole numbers,
+**1. Numbers become text** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L44-L56)). Fractions are reduced whole numbers,
 never decimals turned back into fractions:
 
 ```js
@@ -208,7 +208,7 @@ function chips(value, digits = 2) {
 }
 ```
 
-**2. Two values become a sentence** ([`www/math.js`](../../../www/math.js#L160-L167)). `SAME` is 1e-9:
+**2. Two values become a sentence** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L160-L167)). `SAME` is 1e-9:
 
 ```js
 function verdict(spot) {
@@ -221,7 +221,7 @@ function verdict(spot) {
 }
 ```
 
-**3. A lesson offers only the choices that matter** ([`www/math.js`](../../../www/math.js#L334-L345)). This is rule
+**3. A lesson offers only the choices that matter** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L334-L345)). This is rule
 13:
 
 ```js
@@ -239,7 +239,7 @@ function choicesThatMatter(history, card) {
 }
 ```
 
-**4. A share becomes a plan** ([`www/math.js`](../../../www/math.js#L389-L394)):
+**4. A share becomes a plan** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L389-L394)):
 
 ```js
 function queenFacing(share) {
@@ -250,7 +250,7 @@ function queenFacing(share) {
 }
 ```
 
-**5. Lesson 4 compares both actions of two cards** ([`www/math.js`](../../../www/math.js#L455-L467)):
+**5. Lesson 4 compares both actions of two cards** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L455-L467)):
 
 ```js
 const mix = p1Plays(bluff / STEPS, call / STEPS);
@@ -268,7 +268,7 @@ $('why-verdict').textContent = says.join(' ')
   || 'P0’s Jack and Queen earn the same either way. P0 cannot do better than this.';
 ```
 
-**6. Lesson 5 asks what P1 can win** ([`www/math.js`](../../../www/math.js#L488-L493)). P0's earnings are the
+**6. Lesson 5 asks what P1 can win** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L488-L493)). P0's earnings are the
 negative of P1's best-reply value:
 
 ```js
@@ -280,7 +280,7 @@ function p0Plays(n, keepsUp) {
 const earns = (n, keepsUp) => -ask('score', p0Plays(n, keepsUp)).best_response[1];
 ```
 
-**7. A failed load leaves the text alone** ([`www/math.js`](../../../www/math.js#L780-L799)). The quizzes are set up
+**7. A failed load leaves the text alone** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L780-L799)). The quizzes are set up
 before the engine is asked for, so they keep working.
 
 Things to notice:
@@ -288,8 +288,8 @@ Things to notice:
 - Lesson 4 explains only P0's Jack and Queen. When P1's Queen calls every bet, P0's best reply
   also bets every King. The page does not say so.
 - Lesson 5 says alpha is "the same slider as in the trainer"
-  ([`www/math.html`](../../../www/math.html#L264)). The idea is the same, but the steps are not ([SD-14](#sd-14)).
-- [`docs/EPIC-WEB-05_Learn_The_Math.md`](../../../docs/EPIC-WEB-05_Learn_The_Math.md#L77-L101) says that no number is a constant in the
+  ([`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html#L264)). The idea is the same, but the steps are not ([SD-14](#sd-14)).
+- [`docs/EPIC-WEB-05_Learn_The_Math.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-05_Learn_The_Math.md#L77-L101) says that no number is a constant in the
   script. Two are: the 1/2 of rule 12 and the fixed 1/3 of rule 19.
 
 ## Perspectives
@@ -365,11 +365,11 @@ Any implementation must reproduce every file under `vectors/lessons-1-to-5/`, wi
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Shared: formats [`www/math.js`](../../../www/math.js#L44-L58), sliders [`www/math.js`](../../../www/math.js#L62-L81), verdicts
-  [`www/math.js`](../../../www/math.js#L160-L167), quizzes [`www/math.js`](../../../www/math.js#L169-L183), loading
-  [`www/math.js`](../../../www/math.js#L780-L808).
-- Lessons: 1 [`www/math.js`](../../../www/math.js#L185-L329), 2 [`www/math.js`](../../../www/math.js#L331-L384), 3
-  [`www/math.js`](../../../www/math.js#L386-L422), 4 [`www/math.js`](../../../www/math.js#L424-L479), 5 [`www/math.js`](../../../www/math.js#L481-L538).
-- Text and facts: [`www/math.html`](../../../www/math.html#L47-L291).
-- Tests: [`tests/math.spec.ts`](../../../tests/math.spec.ts#L22-L349).
-- Design history: [`docs/EPIC-WEB-05_Learn_The_Math.md`](../../../docs/EPIC-WEB-05_Learn_The_Math.md).
+- Shared: formats [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L44-L58), sliders [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L62-L81), verdicts
+  [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L160-L167), quizzes [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L169-L183), loading
+  [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L780-L808).
+- Lessons: 1 [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L185-L329), 2 [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L331-L384), 3
+  [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L386-L422), 4 [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L424-L479), 5 [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L481-L538).
+- Text and facts: [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html#L47-L291).
+- Tests: [`tests/math.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/math.spec.ts#L22-L349).
+- Design history: [`docs/EPIC-WEB-05_Learn_The_Math.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-05_Learn_The_Math.md).

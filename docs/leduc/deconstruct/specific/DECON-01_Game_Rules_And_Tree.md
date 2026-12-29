@@ -265,7 +265,7 @@ Ok(match winner {
 })
 ```
 
-**5. A hand is three short strings** ([`src/hand_text.rs`](../../../src/hand_text.rs#L101-L114)). The page sends the cards, the
+**5. A hand is three short strings** ([`src/hand_text.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/hand_text.rs#L101-L114)). The page sends the cards, the
 public card and the history each time. The wrapper keeps nothing. It replays the hand from the
 start, so an impossible hand fails on the way:
 
@@ -285,7 +285,7 @@ pub fn state(&self, game: &LeducGame) -> Result<LeducState, ShimError> {
 }
 ```
 
-**6. A draw becomes a card** ([`src/table.rs`](../../../src/table.rs#L119-L127)). Dealing and turning up the public card are
+**6. A draw becomes a card** ([`src/table.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/table.rs#L119-L127)). Dealing and turning up the public card are
 the same call. It works whenever the game says that a card is next:
 
 ```rust
@@ -300,7 +300,7 @@ fn chance(hand: &Result<HandText, ShimError>, rand: f64) -> Result<HandView, Shi
 }
 ```
 
-**7. The counts come from walking everything** ([`src/math.rs`](../../../src/math.rs#L219-L238)). The decisions fall out of
+**7. The counts come from walking everything** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L219-L238)). The decisions fall out of
 a set, and the spots out of a counter:
 
 ```rust
@@ -328,7 +328,7 @@ fn visit(&mut self, game: &LeducGame, state: &LeducState) -> Result<(), ShimErro
 Things to notice:
 
 - What an action costs is not a rule of its own. The wrapper plays the action and subtracts
-  ([`src/table.rs`](../../../src/table.rs#L37-L46)).
+  ([`src/table.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/table.rs#L37-L46)).
 - Some refusals carry the engine's words, such as `pkcore: Invalid Action Error`.
 - The engine can play Leduc with other chip sizes. This repo always uses the 2005 sizes
   ([`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L154-L161)).
@@ -409,13 +409,13 @@ Any implementation must reproduce every file under `vectors/game-rules/`, within
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Text to hand and back: [`src/hand_text.rs`](../../../src/hand_text.rs#L29-L67), [`src/hand_text.rs`](../../../src/hand_text.rs#L101-L114),
-  [`src/hand_text.rs`](../../../src/hand_text.rs#L157-L196).
-- Deal, reveal, act, look: [`src/table.rs`](../../../src/table.rs#L79-L150). What the page is told: [`src/table.rs`](../../../src/table.rs#L33-L64).
-- Counts and runouts: [`src/math.rs`](../../../src/math.rs#L211-L246), [`src/math.rs`](../../../src/math.rs#L323-L354).
+- Text to hand and back: [`src/hand_text.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/hand_text.rs#L29-L67), [`src/hand_text.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/hand_text.rs#L101-L114),
+  [`src/hand_text.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/hand_text.rs#L157-L196).
+- Deal, reveal, act, look: [`src/table.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/table.rs#L79-L150). What the page is told: [`src/table.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/table.rs#L33-L64).
+- Counts and runouts: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L211-L246), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L323-L354).
 - Engine rules: cards [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L56-L66), stakes
   [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L154-L161), turns [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L427-L439), dealing
   [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L441-L475), legal actions [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L477-L494),
   chips [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L496-L512), payoffs [`pkcore src/games/leduc.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/leduc.rs#L525-L541).
-- Refusal texts: [`src/error.rs`](../../../src/error.rs#L34-L50).
-- Tests: [`src/hand_text.rs`](../../../src/hand_text.rs#L227-L291), [`src/table.rs`](../../../src/table.rs#L182-L293).
+- Refusal texts: [`src/error.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/error.rs#L34-L50).
+- Tests: [`src/hand_text.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/hand_text.rs#L227-L291), [`src/table.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/table.rs#L182-L293).

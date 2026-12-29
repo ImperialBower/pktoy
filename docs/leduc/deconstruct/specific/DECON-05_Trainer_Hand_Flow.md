@@ -142,9 +142,9 @@ tools. A card that is only covered up is not hidden. The odds panel is a differe
 
 ## How pktoy-leduc does it
 
-All of this is in [`www/index.html`](../../../www/index.html). The page holds the last answer from the engine and draws it.
+All of this is in [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html). The page holds the last answer from the engine and draws it.
 
-**1. One function decides what happens next** ([`www/index.html`](../../../www/index.html#L989-L1009)). `said` carries what just
+**1. One function decides what happens next** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L989-L1009)). `said` carries what just
 happened, so the two halves of the status come together here:
 
 ```js
@@ -170,7 +170,7 @@ function next(said) {
 }
 ```
 
-**2. A pause remembers its hand** ([`www/index.html`](../../../www/index.html#L644-L648)). `handGen` goes up with every deal and every
+**2. A pause remembers its hand** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L644-L648)). `handGen` goes up with every deal and every
 change of seats. That is the whole of rule 15:
 
 ```js
@@ -180,7 +180,7 @@ function later(ms, step) {
 }
 ```
 
-**3. The card is not sent to the page's text** ([`www/index.html`](../../../www/index.html#L669-L676)). For a face-down card the rank is
+**3. The card is not sent to the page's text** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L669-L676)). For a face-down card the rank is
 an empty string, so nothing on the page holds it:
 
 ```js
@@ -193,7 +193,7 @@ for (const seat of [0, 1]) {
 }
 ```
 
-**4. The opponent's turn** ([`www/index.html`](../../../www/index.html#L1022-L1027)). The odds that it used go to the panel ([DECON-06](DECON-06_Trainer_Panels_And_Training.md)), and
+**4. The opponent's turn** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1022-L1027)). The odds that it used go to the panel ([DECON-06](DECON-06_Trainer_Panels_And_Training.md)), and
 the action goes back into step 1:
 
 ```js
@@ -205,7 +205,7 @@ function opponentAction() {
 }
 ```
 
-**5. The result** ([`www/index.html`](../../../www/index.html#L1029-L1045)):
+**5. The result** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1029-L1045)):
 
 ```js
 function endHand(said) {
@@ -226,7 +226,7 @@ function endHand(said) {
   renderDealButton('Deal Again');
 ```
 
-**6. Changing seats** ([`www/index.html`](../../../www/index.html#L1049-L1071)). The question "was there a hand?" is asked before the
+**6. Changing seats** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1049-L1071)). The question "was there a hand?" is asked before the
 hand is thrown away:
 
 ```js
@@ -246,7 +246,7 @@ if (wasInHand) {
 }
 ```
 
-**7. The rules panel opens once** ([`www/index.html`](../../../www/index.html#L1081-L1094)):
+**7. The rules panel opens once** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1081-L1094)):
 
 ```js
 // Some browsers block storage. Then the rules open on each visit.
@@ -262,7 +262,7 @@ Things to notice:
 
 - The opponent's card **is** in the page's memory, in the answer that the script holds. It is only kept off
   the screen.
-- [`LAB.md`](../../../LAB.md#L85-L91) lists the pauses for other pages that reuse the tests. It has the 700 ms but not
+- [`LAB.md`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/LAB.md#L85-L91) lists the pauses for other pages that reuse the tests. It has the 700 ms but not
   the 500 ms ([SD-09](#sd-09)).
 
 ## Perspectives
@@ -346,10 +346,10 @@ Any implementation must reproduce every file under `vectors/hand-flow/`:
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Constants: [`www/index.html`](../../../www/index.html#L562-L563). State: [`www/index.html`](../../../www/index.html#L592-L605).
-- Errors and pauses: [`www/index.html`](../../../www/index.html#L633-L648).
-- Drawing: [`www/index.html`](../../../www/index.html#L652-L716). Playing: [`www/index.html`](../../../www/index.html#L976-L1045).
-- Seats: [`www/index.html`](../../../www/index.html#L1047-L1071). Rules panel: [`www/index.html`](../../../www/index.html#L430-L440),
-  [`www/index.html`](../../../www/index.html#L1081-L1094). Start: [`www/index.html`](../../../www/index.html#L1096-L1126).
-- Lab contract: [`LAB.md`](../../../LAB.md#L72-L96).
-- Tests: [`tests/game.spec.ts`](../../../tests/game.spec.ts), [`tests/controls.spec.ts`](../../../tests/controls.spec.ts).
+- Constants: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L562-L563). State: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L592-L605).
+- Errors and pauses: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L633-L648).
+- Drawing: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L652-L716). Playing: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L976-L1045).
+- Seats: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1047-L1071). Rules panel: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L430-L440),
+  [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1081-L1094). Start: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1096-L1126).
+- Lab contract: [`LAB.md`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/LAB.md#L72-L96).
+- Tests: [`tests/game.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/game.spec.ts), [`tests/controls.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/controls.spec.ts).

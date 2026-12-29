@@ -136,7 +136,7 @@ reason bluffing works.
 ## How pktoy-kuhn does it
 
 The rules live in the `pkcore` engine. This repo wraps them in text-in, JSON-out
-functions in [`src/lib.rs`](../../../src/lib.rs), compiled to WebAssembly.
+functions in [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs), compiled to WebAssembly.
 
 **1. The rules are one table of histories**
 ([`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L469-L477)). Rule 6 is a match on the actions so far:
@@ -172,7 +172,7 @@ pub fn legal_actions(&self) -> Vec<KuhnAction> {
 }
 ```
 
-**3. A draw becomes a deal** ([`src/lib.rs`](../../../src/lib.rs#L190-L215)). The `.min(5)` only guards
+**3. A draw becomes a deal** ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L190-L215)). The `.min(5)` only guards
 against a draw outside the range of rule 4:
 
 ```rust
@@ -188,7 +188,7 @@ let idx = ((rand * 6.0).floor() as usize).min(5);
 let (p0, p1) = DEALS[idx];
 ```
 
-**4. A move replays the hand** ([`src/lib.rs`](../../../src/lib.rs#L221-L281)). The page sends the cards,
+**4. A move replays the hand** ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L221-L281)). The page sends the cards,
 the history and the action as text each time. The function keeps nothing between
 calls, so it rebuilds the hand and lets the engine refuse an impossible history:
 
@@ -210,7 +210,7 @@ let next = match state.apply(act) {
 };
 ```
 
-**5. The whole game is a walk** ([`src/math.rs`](../../../src/math.rs#L108-L146)). The listing of rule 11
+**5. The whole game is a walk** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L108-L146)). The listing of rule 11
 comes from visiting every branch in order. The 12 decisions fall out of a set:
 
 ```rust
@@ -297,11 +297,11 @@ Any implementation must reproduce every file under `vectors/game-rules/`, within
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Deal by draw: [`src/lib.rs`](../../../src/lib.rs#L190-L215). Move: [`src/lib.rs`](../../../src/lib.rs#L221-L281).
-- Text parsing and case rules: [`src/lib.rs`](../../../src/lib.rs#L29-L57).
-- Whole-game walk and its result: [`src/math.rs`](../../../src/math.rs#L108-L170).
+- Deal by draw: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L190-L215). Move: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L221-L281).
+- Text parsing and case rules: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L29-L57).
+- Whole-game walk and its result: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L108-L170).
 - Engine rules: legal actions [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L469-L477), endings
   [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L413-L420), payoffs
   [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L540-L565), deal order
   [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L796-L803).
-- Tests: [`src/math.rs`](../../../src/math.rs#L398-L419), [`tests/helpers.ts`](../../../tests/helpers.ts#L7-L14).
+- Tests: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L398-L419), [`tests/helpers.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/helpers.ts#L7-L14).

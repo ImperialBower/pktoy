@@ -135,10 +135,10 @@ folded card tells the user whether the bet was a bluff.
 
 ## How pktoy-kuhn does it
 
-All of this is one script inside [`www/index.html`](../../../www/index.html). It keeps the two cards and the
+All of this is one script inside [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html). It keeps the two cards and the
 history in variables and asks the engine about each move.
 
-**1. A hand starts** ([`www/index.html`](../../../www/index.html#L1330-L1360)). A counter, `handGen`, gives each
+**1. A hand starts** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1330-L1360)). A counter, `handGen`, gives each
 hand a number:
 
 ```js
@@ -167,7 +167,7 @@ function startHand() {
   }
 ```
 
-**2. The user acts** ([`www/index.html`](../../../www/index.html#L1230-L1272)). The timer remembers the hand's
+**2. The user acts** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1230-L1272)). The timer remembers the hand's
 number and does nothing if it has changed. That is how a stale move dies:
 
 ```js
@@ -188,7 +188,7 @@ if (playingAsP1) {
 }
 ```
 
-**3. The AI answers** ([`www/index.html`](../../../www/index.html#L1274-L1300)). Alpha is read here, when the
+**3. The AI answers** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1274-L1300)). Alpha is read here, when the
 move is made, and not when the user acted:
 
 ```js
@@ -209,7 +209,7 @@ function aiTurnAsP1() {
   setActiveRow('0:' + applied.history + ':' + p0Card);
 ```
 
-**4. The pot is counted from the history** ([`www/index.html`](../../../www/index.html#L997-L1004)):
+**4. The pot is counted from the history** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L997-L1004)):
 
 ```js
 function computePot(histStr) {
@@ -222,7 +222,7 @@ function computePot(histStr) {
 }
 ```
 
-**5. The hand ends** ([`www/index.html`](../../../www/index.html#L1362-L1382)). As P1, the payoff's sign is
+**5. The hand ends** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1362-L1382)). As P1, the payoff's sign is
 flipped, because payoffs are listed for P0 first:
 
 ```js
@@ -236,7 +236,7 @@ else              setStatus('Chop \u2014 no chips change hands.', 'chop');
 updateScore(payoff);
 ```
 
-**6. Switching seats raises the counter too** ([`www/index.html`](../../../www/index.html#L1386-L1420)):
+**6. Switching seats raises the counter too** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1386-L1420)):
 
 ```js
 function switchToMode(asP1) {
@@ -343,12 +343,12 @@ Any implementation must reproduce every file under `vectors/hand-flow/`, within
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Start, user action, AI actions, end: [`www/index.html`](../../../www/index.html#L1230-L1382).
-- Seat switch: [`www/index.html`](../../../www/index.html#L1386-L1423). Score:
-  [`www/index.html`](../../../www/index.html#L955-L966). Pot: [`www/index.html`](../../../www/index.html#L997-L1004).
-- Hidden card: [`www/index.html`](../../../www/index.html#L977-L980). Loading:
-  [`www/index.html`](../../../www/index.html#L905-L920). Version: [`src/lib.rs`](../../../src/lib.rs#L19-L25),
-  [`www/index.html`](../../../www/index.html#L909).
-- Tests: [`tests/game.spec.ts`](../../../tests/game.spec.ts#L21-L354), [`tests/p1-mode.spec.ts`](../../../tests/p1-mode.spec.ts#L43-L366).
-- Design history: [`docs/EPIC-WEB-04_Play_As_P1.md`](../../../docs/EPIC-WEB-04_Play_As_P1.md#L62-L63) planned a "You (P1)" label
+- Start, user action, AI actions, end: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1230-L1382).
+- Seat switch: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1386-L1423). Score:
+  [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L955-L966). Pot: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L997-L1004).
+- Hidden card: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L977-L980). Loading:
+  [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L905-L920). Version: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L19-L25),
+  [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L909).
+- Tests: [`tests/game.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/game.spec.ts#L21-L354), [`tests/p1-mode.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/p1-mode.spec.ts#L43-L366).
+- Design history: [`docs/EPIC-WEB-04_Play_As_P1.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-04_Play_As_P1.md#L62-L63) planned a "You (P1)" label
   in the score bar. The built bar keeps Wins, Losses and Chips for both seats.

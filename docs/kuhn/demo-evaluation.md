@@ -115,7 +115,7 @@ and adding a P0-side strategy display would make this demo a complete reference 
 
 | Epic | Title | Gap addressed |
 |---|---|---|
-| [EPIC-WEB-01](EPIC-WEB-01_Wire_KuhnStrategy.md) | Wire `gto_action` through `KuhnStrategy` | GTO logic duplicated in shim; P0 strategy never shown |
-| [EPIC-WEB-02](EPIC-WEB-02_Nash_Strategy_Matrix.md) | Full Nash Strategy Matrix Panel | No information-set view; alpha slider is one-sided |
-| [EPIC-WEB-03](EPIC-WEB-03_CFR_Convergence_Panel.md) | CFR Convergence Panel | `KuhnCfr` never exercised; no proof of convergence |
-| [EPIC-WEB-04](EPIC-WEB-04_Play_As_P1.md) | Play as P1 (Responder Mode) | P1 info sets never experienced from the user's side |
+| [EPIC-WEB-01](../EPIC-WEB-01_Wire_KuhnStrategy.md) | Wire `gto_action` through `KuhnStrategy` | GTO logic duplicated in shim; P0 strategy never shown |
+| [EPIC-WEB-02](../EPIC-WEB-02_Nash_Strategy_Matrix.md) | Full Nash Strategy Matrix Panel | No information-set view; alpha slider is one-sided |
+| [EPIC-WEB-03](../EPIC-WEB-03_CFR_Convergence_Panel.md) | CFR Convergence Panel | `KuhnCfr` never exercised; no proof of convergence |
+| [EPIC-WEB-04](../EPIC-WEB-04_Play_As_P1.md) | Play as P1 (Responder Mode) | P1 info sets never experienced from the user's side |

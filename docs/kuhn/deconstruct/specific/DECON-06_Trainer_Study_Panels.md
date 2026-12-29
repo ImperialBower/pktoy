@@ -134,9 +134,9 @@ the odds for 1/3, a correct result would look wrong ([DECON-04](DECON-04_Learnin
 
 ## How pktoy-kuhn does it
 
-This is also in the script of [`www/index.html`](../../../www/index.html).
+This is also in the script of [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html).
 
-**1. The control counts in thousandths** ([`www/index.html`](../../../www/index.html#L924-L951)). Rules 1 to 4
+**1. The control counts in thousandths** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L924-L951)). Rules 1 to 4
 are in two short functions and one listener:
 
 ```js
@@ -152,7 +152,7 @@ alphaSlider.addEventListener('input', () => {
 ```
 
 **2. The user's odds are saved as a question, not an answer**
-([`www/index.html`](../../../www/index.html#L1242-L1248)). The page keeps the card and the history, so it can
+([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1242-L1248)). The page keeps the card and the history, so it can
 ask again when alpha moves:
 
 ```js
@@ -173,7 +173,7 @@ function refreshP0Panel() {
 ```
 
 **3. The AI's odds show before the move is applied**
-([`www/index.html`](../../../www/index.html#L1276-L1282)). They were computed at that moment and are not kept,
+([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1276-L1282)). They were computed at that moment and are not kept,
 so they cannot follow the control:
 
 ```js
@@ -186,7 +186,7 @@ const aiAction = result.action;
 const applied = JSON.parse(apply_action(p0Card, p1Card, history, aiAction));
 ```
 
-**4. The gap gets a grade** ([`www/index.html`](../../../www/index.html#L1434-L1438)):
+**4. The gap gets a grade** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1434-L1438)):
 
 ```js
 function exploitClass(val) {
@@ -196,7 +196,7 @@ function exploitClass(val) {
 }
 ```
 
-**5. Run and Step** ([`www/index.html`](../../../www/index.html#L1562-L1586)). Only Step opens the panel
+**5. Run and Step** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1562-L1586)). Only Step opens the panel
 ([SD-13](#sd-13)):
 
 ```js
@@ -224,8 +224,8 @@ Things to notice:
   number.
 - 100,000 rounds run on the page's main thread, so the page freezes until they finish.
 - The engine offers a request for the gap alone
-  ([`src/lib.rs`](../../../src/lib.rs#L475-L488)). The page imports it and never calls it.
-- [`docs/EPIC-WEB-03_CFR_Convergence_Panel.md`](../../../docs/EPIC-WEB-03_CFR_Convergence_Panel.md#L83-L89) sketched a list of results with
+  ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L475-L488)). The page imports it and never calls it.
+- [`docs/EPIC-WEB-03_CFR_Convergence_Panel.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-03_CFR_Convergence_Panel.md#L83-L89) sketched a list of results with
   0.142 at 100 rounds. The built panel shows one result at a time, and the real number
   is 0.0466.
 
@@ -308,12 +308,12 @@ Any implementation must reproduce every file under `vectors/study-panels/`, with
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Alpha control: [`www/index.html`](../../../www/index.html#L795-L809), [`www/index.html`](../../../www/index.html#L924-L951).
-- Odds panels: [`www/index.html`](../../../www/index.html#L1042-L1126). Strategy table:
-  [`www/index.html`](../../../www/index.html#L1130-L1226).
-- Learning panel: [`www/index.html`](../../../www/index.html#L824-L844), [`www/index.html`](../../../www/index.html#L1427-L1586).
-- Tests: [`tests/ui.spec.ts`](../../../tests/ui.spec.ts#L37-L285), [`tests/strategy-table.spec.ts`](../../../tests/strategy-table.spec.ts#L58-L263),
-  [`tests/cfr.spec.ts`](../../../tests/cfr.spec.ts#L51-L285).
-- Design history: [`docs/EPIC-WEB-01_Wire_KuhnStrategy.md`](../../../docs/EPIC-WEB-01_Wire_KuhnStrategy.md#L95-L97) lists live updates of
-  the AI panel as open work. [`docs/EPIC-WEB-02_Nash_Strategy_Matrix.md`](../../../docs/EPIC-WEB-02_Nash_Strategy_Matrix.md) and
-  [`docs/EPIC-WEB-03_CFR_Convergence_Panel.md`](../../../docs/EPIC-WEB-03_CFR_Convergence_Panel.md) planned the table and the panel.
+- Alpha control: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L795-L809), [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L924-L951).
+- Odds panels: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1042-L1126). Strategy table:
+  [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1130-L1226).
+- Learning panel: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L824-L844), [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1427-L1586).
+- Tests: [`tests/ui.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/ui.spec.ts#L37-L285), [`tests/strategy-table.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/strategy-table.spec.ts#L58-L263),
+  [`tests/cfr.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/cfr.spec.ts#L51-L285).
+- Design history: [`docs/EPIC-WEB-01_Wire_KuhnStrategy.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-01_Wire_KuhnStrategy.md#L95-L97) lists live updates of
+  the AI panel as open work. [`docs/EPIC-WEB-02_Nash_Strategy_Matrix.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-02_Nash_Strategy_Matrix.md) and
+  [`docs/EPIC-WEB-03_CFR_Convergence_Panel.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-03_CFR_Convergence_Panel.md) planned the table and the panel.

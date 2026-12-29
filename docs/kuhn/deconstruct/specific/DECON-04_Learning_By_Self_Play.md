@@ -221,7 +221,7 @@ for (sum, prob) in node.strategy_sum.iter_mut().zip(strategy) {
 }
 ```
 
-**5. The trainer finds the alpha it learned** ([`src/lib.rs`](../../../src/lib.rs#L170-L183)):
+**5. The trainer finds the alpha it learned** ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L170-L183)):
 
 ```rust
 fn of(strategy: &KuhnStrategy) -> f64 {
@@ -234,7 +234,7 @@ fn of(strategy: &KuhnStrategy) -> f64 {
 }
 ```
 
-**6. The lesson learner reports its working** ([`src/math.rs`](../../../src/math.rs#L322-L346)). It fills the
+**6. The lesson learner reports its working** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L322-L346)). It fills the
 12 rows, then scores both plans:
 
 ```rust
@@ -258,8 +258,8 @@ Ok(LearnerResult {
 
 Things to notice:
 
-- Both are described as "vanilla CFR" in comments ([`src/lib.rs`](../../../src/lib.rs#L413-L414),
-  [`src/math.rs`](../../../src/math.rs#L284-L287)). They are not the same algorithm ([SD-08](#sd-08)).
+- Both are described as "vanilla CFR" in comments ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L413-L414),
+  [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L284-L287)). They are not the same algorithm ([SD-08](#sd-08)).
 - The engine's own comment says the gap "decreases monotonically". It does not.
 - The factor 1/6 does not change any plan. It does change the regrets that lesson 7
   prints, so a rebuild must keep it.
@@ -333,11 +333,11 @@ Any implementation must reproduce every file under `vectors/learning/`, within
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Trainer requests: [`src/lib.rs`](../../../src/lib.rs#L423-L488). Learned alpha:
-  [`src/lib.rs`](../../../src/lib.rs#L167-L183).
-- Lesson learner: [`src/math.rs`](../../../src/math.rs#L260-L347).
+- Trainer requests: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L423-L488). Learned alpha:
+  [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L167-L183).
+- Lesson learner: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L260-L347).
 - Engine: trainer learner [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L880-L1102), lesson learner
   [`pkcore src/analysis/tabular/cfr.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/analysis/tabular/cfr.rs#L157-L312).
-- Tests: [`src/lib.rs`](../../../src/lib.rs#L516-L533), [`src/math.rs`](../../../src/math.rs#L549-L671).
-- Design history: [`docs/EPIC-WEB-03_CFR_Convergence_Panel.md`](../../../docs/EPIC-WEB-03_CFR_Convergence_Panel.md) compared against a
-  fixed alpha of 1/3; [`docs/EPIC-WEB-05_Learn_The_Math.md`](../../../docs/EPIC-WEB-05_Learn_The_Math.md#L44-L46) changed that.
+- Tests: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L516-L533), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L549-L671).
+- Design history: [`docs/EPIC-WEB-03_CFR_Convergence_Panel.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-03_CFR_Convergence_Panel.md) compared against a
+  fixed alpha of 1/3; [`docs/EPIC-WEB-05_Learn_The_Math.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-05_Learn_The_Math.md#L44-L46) changed that.

@@ -8,10 +8,10 @@
 **What this is:** 8 epics that explain how pktoy-leduc plays, scores, learns and
 teaches Leduc hold'em. Each epic gives the rules, then a **How pktoy-leduc does it**
 walkthrough with excerpts from the source, then **Code references** linked to the
-files at line anchors. The golden vectors under `vectors/` were produced by running
+files at line anchors, as they were at that commit. The golden vectors under `vectors/` were produced by running
 that code (see [`vectors/README.md`](vectors/README.md)). The trainer's design document,
 `EPIC-127a_Leduc_Web.md`, is in the pkcore repo. No design document was found for the
-math page. Where the code and the lab contract [`LAB.md`](../../../LAB.md) disagree, the pack
+math page. Where the code and the lab contract [`LAB.md`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/LAB.md) disagree, the pack
 follows the code and the epic says so.
 **Twin:** the [neutral pack](../neutral/MANIFEST.md) states the same rules and has the
 same vectors, without the code. Epic and SD numbers match.

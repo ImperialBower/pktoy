@@ -152,7 +152,7 @@ Turn::Player(player) => {
     }
 ```
 
-**2. Beats random is two best replies glued together** ([`src/opponent.rs`](../../../src/opponent.rs#L163-L173)):
+**2. Beats random is two best replies glued together** ([`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L163-L173)):
 
 ```rust
 fn build_beats_random() -> Result<Self, ShimError> {
@@ -193,7 +193,7 @@ fn choices(&self) -> Vec<usize> {
 }
 ```
 
-**4. The odds come from the player's own view** ([`src/opponent.rs`](../../../src/opponent.rs#L229-L249)). The hand holds both
+**4. The odds come from the player's own view** ([`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L229-L249)). The hand holds both
 cards, but the row is looked up by what the player to act can see:
 
 ```rust
@@ -210,7 +210,7 @@ let probs = self
     .ok_or_else(|| ShimError::NoStrategy(info_set.to_string()))?;
 ```
 
-**5. A draw picks an action** ([`src/sampler.rs`](../../../src/sampler.rs#L6-L23)). The same few lines deal the cards. `last`
+**5. A draw picks an action** ([`src/sampler.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/sampler.rs#L6-L23)). The same few lines deal the cards. `last`
 is what makes a draw of 1 safe:
 
 ```rust
@@ -230,7 +230,7 @@ pub fn pick(weights: impl IntoIterator<Item = f64>, rand: f64) -> Option<usize> 
 }
 ```
 
-**6. Loading compares with Random** ([`src/opponent.rs`](../../../src/opponent.rs#L175-L191)). Random has exactly the right rows,
+**6. Loading compares with Random** ([`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L175-L191)). Random has exactly the right rows,
 so it serves as the checklist:
 
 ```rust
@@ -257,7 +257,7 @@ Things to notice:
 - The rows go into a map, so a row that comes twice replaces the first one without a word
   ([SD-04](#sd-04)).
 - The grid's order falls out of a sorted map with the key "player, length, betting"
-  ([`src/opponent.rs`](../../../src/opponent.rs#L197-L227)).
+  ([`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L197-L227)).
 
 ## Perspectives
 
@@ -335,11 +335,11 @@ Any implementation must reproduce every file under `vectors/strategies/`, within
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- The two built-in plans: [`src/opponent.rs`](../../../src/opponent.rs#L157-L173). Loading: [`src/opponent.rs`](../../../src/opponent.rs#L175-L191).
-- Odds and choice: [`src/opponent.rs`](../../../src/opponent.rs#L229-L259), [`src/sampler.rs`](../../../src/sampler.rs#L6-L23).
-- Blocks: [`src/opponent.rs`](../../../src/opponent.rs#L197-L227).
-- Rows as text: [`src/opponent.rs`](../../../src/opponent.rs#L33-L54).
+- The two built-in plans: [`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L157-L173). Loading: [`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L175-L191).
+- Odds and choice: [`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L229-L259), [`src/sampler.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/sampler.rs#L6-L23).
+- Blocks: [`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L197-L227).
+- Rows as text: [`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L33-L54).
 - Engine: even rows [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L278-L302), row check
   [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L406-L422), best reply
   [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L566-L580) and [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L734-L751).
-- Tests: [`src/trainer.rs`](../../../src/trainer.rs#L71-L78), [`tests/grid.spec.ts`](../../../tests/grid.spec.ts).
+- Tests: [`src/trainer.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/trainer.rs#L71-L78), [`tests/grid.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/grid.spec.ts).
