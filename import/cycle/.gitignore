@@ -1,0 +1,11 @@
+/target
+/node_modules/
+/www/pkg/
+/playwright-report/
+/test-results/
+.idea/
+
+# The build needs these. A personal global gitignore may hide them.
+!/.tool-versions
+!/.devcontainer/
+!/bin/
