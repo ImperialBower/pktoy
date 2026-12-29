@@ -15,6 +15,8 @@ const METHODS = ['cfr', 'cfr-plus', 'dcfr', 'fictitious-play', 'external-samplin
 /** The parts of one section. Selectors live here only. */
 const parts = (page: Page, id: string) => ({
   heading: page.locator(`#${id} h2`),
+  theory: page.locator(`#${id} h2 + .theory`),
+  guessAfterTheory: page.locator(`#${id} .theory + .guess`),
   guess: page.locator(`#${id} .guess`),
   steps: (count: number) => page.locator(`#${id}-steps [data-steps="${count}"]`),
   again: page.locator(`#${id}-steps`).getByRole('button', { name: 'Start again' }),
@@ -72,6 +74,17 @@ test('the contents list goes to each method', async ({ page }) => {
   for (const id of METHODS) {
     await page.locator(`nav a[href="#${id}"]`).click();
     await expect(parts(page, id).heading).toBeInViewport();
+  }
+});
+
+test('each method explains its idea before the quiz, with or without WASM', async ({ page }) => {
+  await page.route('**/*.wasm', route => route.abort());
+  await page.goto('./methods.html');
+  for (const id of METHODS) {
+    const { theory, guessAfterTheory } = parts(page, id);
+    await expect(theory.getByRole('heading', { name: 'The idea' })).toBeVisible();
+    await expect(theory).toContainText('equilibrium');
+    await expect(guessAfterTheory).toHaveCount(1);
   }
 });
 
