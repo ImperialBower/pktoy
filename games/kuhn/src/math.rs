@@ -7,7 +7,9 @@ use pkcore::PKError;
 use pkcore::analysis::gto::solver_config::CfrVariant;
 use pkcore::analysis::tabular::TabularSolver;
 use pkcore::analysis::tabular::cfr::{Cfr, CfrConfig, UpdateOrder};
-use pkcore::games::extensive::{BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn};
+use pkcore::games::extensive::{
+    BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn,
+};
 use pkcore::games::kuhn::{KuhnCard, KuhnGame, KuhnInfoSet, KuhnNode, KuhnStrategy};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -41,7 +43,9 @@ impl Mix {
         let mut profile = TabularProfile::default();
         for (info_set, &chance) in Self::info_sets().zip(mix) {
             if !(0.0..=1.0).contains(&chance) {
-                return Err(format!("The chance at {info_set} must be from 0 to 1, got {chance}"));
+                return Err(format!(
+                    "The chance at {info_set} must be from 0 to 1, got {chance}"
+                ));
             }
             profile
                 .set(info_set, vec![1.0 - chance, chance])
@@ -163,11 +167,15 @@ impl KuhnMath {
     #[must_use]
     pub fn game() -> String {
         let mut walk = TreeWalk::default();
-        Self::json(walk.visit(&KuhnGame.root()).map_err(|e| e.to_string()).map(|()| GameResult {
-            endings: walk.endings,
-            info_sets: walk.info_sets.len(),
-            decisions: walk.decisions,
-        }))
+        Self::json(
+            walk.visit(&KuhnGame.root())
+                .map_err(|e| e.to_string())
+                .map(|()| GameResult {
+                    endings: walk.endings,
+                    info_sets: walk.info_sets.len(),
+                    decisions: walk.decisions,
+                }),
+        )
     }
 
     /// The mix of the equilibrium at `alpha`, which must be in [0, 1/3].
@@ -178,7 +186,9 @@ impl KuhnMath {
         Self::json(
             KuhnStrategy::gto(alpha)
                 .map_err(|e| format!("Invalid alpha: {e}"))
-                .map(|strategy| MixResult { mix: Mix::of(&TabularProfile::from(&strategy)) }),
+                .map(|strategy| MixResult {
+                    mix: Mix::of(&TabularProfile::from(&strategy)),
+                }),
         )
     }
 
@@ -191,7 +201,9 @@ impl KuhnMath {
     /// `{ value, best_response: [p0, p1], nash_conv, exploitability, replies: [mix, mix] }`
     #[must_use]
     pub fn score(mix: &[f64]) -> String {
-        Self::json(Mix::profile(mix).and_then(|profile| Self::scored(&profile).map_err(|e| e.to_string())))
+        Self::json(
+            Mix::profile(mix).and_then(|profile| Self::scored(&profile).map_err(|e| e.to_string())),
+        )
     }
 
     /// The value of each action to the player who acts with `card` after
@@ -217,7 +229,11 @@ impl KuhnMath {
 
     fn scored(profile: &TabularProfile<KuhnInfoSet>) -> Result<ScoreResult, PKError> {
         let [value, _] = ProfileValue::of(&KuhnGame, profile)?;
-        let NashGap { best_response, nash_conv, exploitability } = BestResponse::nash_gap(&KuhnGame, profile)?;
+        let NashGap {
+            best_response,
+            nash_conv,
+            exploitability,
+        } = BestResponse::nash_gap(&KuhnGame, profile)?;
         Ok(ScoreResult {
             value,
             best_response,
@@ -242,7 +258,8 @@ impl KuhnMath {
         if names.is_empty() {
             return Err(format!("No decision after '{history}'"));
         }
-        let values = ProfileValue::actions(&KuhnGame, &profile, &info_set).map_err(|e| e.to_string())?;
+        let values =
+            ProfileValue::actions(&KuhnGame, &profile, &info_set).map_err(|e| e.to_string())?;
         Ok(SpotResult {
             actions: names
                 .iter()
@@ -315,8 +332,13 @@ impl KuhnLearner {
 
 impl KuhnLearner {
     fn build() -> Result<Self, PKError> {
-        let config = CfrConfig { variant: CfrVariant::Vanilla, order: UpdateOrder::Simultaneous };
-        Ok(Self { solver: Cfr::new(KuhnGame, config)? })
+        let config = CfrConfig {
+            variant: CfrVariant::Vanilla,
+            order: UpdateOrder::Simultaneous,
+        };
+        Ok(Self {
+            solver: Cfr::new(KuhnGame, config)?,
+        })
     }
 
     fn advance(&mut self, iterations: u32) -> Result<LearnerResult, PKError> {
@@ -325,7 +347,11 @@ impl KuhnLearner {
         let mut current = TabularProfile::default();
         let mut rows = Vec::with_capacity(Mix::LEN);
         for info_set in Mix::info_sets() {
-            let node = self.solver.table().node(&info_set).ok_or(PKError::Misaligned)?;
+            let node = self
+                .solver
+                .table()
+                .node(&info_set)
+                .ok_or(PKError::Misaligned)?;
             let [now, average] = [node.current_strategy(), node.average_strategy()];
             rows.push(LearnerRow {
                 player: info_set.history.len() % 2,
@@ -366,17 +392,23 @@ mod math_tests {
         }
 
         fn number(&self, field: &str) -> f64 {
-            self.0[field].as_f64().unwrap_or_else(|| panic!("no number {field} in {}", self.0))
+            self.0[field]
+                .as_f64()
+                .unwrap_or_else(|| panic!("no number {field} in {}", self.0))
         }
 
         fn numbers(&self, field: &str) -> Vec<f64> {
-            let list = self.0[field].as_array().unwrap_or_else(|| panic!("no list {field} in {}", self.0));
+            let list = self.0[field]
+                .as_array()
+                .unwrap_or_else(|| panic!("no list {field} in {}", self.0));
             list.iter().map(|n| n.as_f64().expect("a number")).collect()
         }
 
         /// The action names and values of a `spot` reply.
         fn actions(&self) -> Vec<(&str, Option<f64>)> {
-            let list = self.0["actions"].as_array().unwrap_or_else(|| panic!("no actions in {}", self.0));
+            let list = self.0["actions"]
+                .as_array()
+                .unwrap_or_else(|| panic!("no actions in {}", self.0));
             list.iter()
                 .map(|a| (a["action"].as_str().expect("a name"), a["value"].as_f64()))
                 .collect()
@@ -391,7 +423,10 @@ mod math_tests {
 
     impl Close {
         fn check(actual: f64, expected: f64) {
-            assert!((actual - expected).abs() < 1e-9, "got {actual}, expected {expected}");
+            assert!(
+                (actual - expected).abs() < 1e-9,
+                "got {actual}, expected {expected}"
+            );
         }
     }
 
@@ -412,7 +447,9 @@ mod math_tests {
             .as_array()
             .expect("endings is a list")
             .iter()
-            .find(|e| e["p0_card"] == "J" && e["p1_card"] == "K" && e["history"] == "Check,Bet,Call")
+            .find(|e| {
+                e["p0_card"] == "J" && e["p1_card"] == "K" && e["history"] == "Check,Bet,Call"
+            })
             .expect("the line is in the tree");
 
         assert_eq!(ending["payoff"], serde_json::json!([-2, 2]));
@@ -421,7 +458,20 @@ mod math_tests {
     #[test]
     fn the_mix_is_in_strategy_table_order() {
         // Opening, after a check, after a bet, after check-bet; J, Q, K in each.
-        let expected = [0.2, 0.0, 0.6, THIRD, 0.0, 1.0, 0.0, THIRD, 1.0, 0.0, 0.2 + THIRD, 1.0];
+        let expected = [
+            0.2,
+            0.0,
+            0.6,
+            THIRD,
+            0.0,
+            1.0,
+            0.0,
+            THIRD,
+            1.0,
+            0.0,
+            0.2 + THIRD,
+            1.0,
+        ];
         let mix = Reply::mix(0.2);
 
         assert_eq!(mix.len(), 12);
@@ -442,7 +492,10 @@ mod math_tests {
     #[test]
     fn an_alpha_outside_the_family_is_an_error() {
         for alpha in [-0.1, 0.34, f64::NAN] {
-            assert!(Reply::of(&KuhnMath::equilibrium(alpha)).is_error(), "alpha {alpha}");
+            assert!(
+                Reply::of(&KuhnMath::equilibrium(alpha)).is_error(),
+                "alpha {alpha}"
+            );
         }
     }
 
@@ -485,7 +538,9 @@ mod math_tests {
         for (player, own) in [(0, [0, 1, 2, 9, 10, 11]), (1, [3, 4, 5, 6, 7, 8])] {
             let mut played = mix;
             for place in own {
-                played[place] = score.0["replies"][player][place].as_f64().expect("a chance");
+                played[place] = score.0["replies"][player][place]
+                    .as_f64()
+                    .expect("a chance");
             }
             let value = Reply::of(&KuhnMath::score(&played)).number("value");
             Close::check(if player == 0 { value } else { -value }, best[player]);
@@ -501,8 +556,14 @@ mod math_tests {
             bad.push(mix);
         }
         for mix in bad {
-            assert!(Reply::of(&KuhnMath::score(&mix)).is_error(), "score {mix:?}");
-            assert!(Reply::of(&KuhnMath::spot(&mix, "Q", "Bet")).is_error(), "spot {mix:?}");
+            assert!(
+                Reply::of(&KuhnMath::score(&mix)).is_error(),
+                "score {mix:?}"
+            );
+            assert!(
+                Reply::of(&KuhnMath::spot(&mix, "Q", "Bet")).is_error(),
+                "spot {mix:?}"
+            );
         }
     }
 
@@ -514,7 +575,10 @@ mod math_tests {
             let actions = spot.actions();
             assert_eq!(spot.0["reachable"], true);
             assert_eq!(actions.len(), 2);
-            Close::check(actions[0].1.expect("a value"), actions[1].1.expect("a value"));
+            Close::check(
+                actions[0].1.expect("a value"),
+                actions[1].1.expect("a value"),
+            );
         }
     }
 
@@ -541,7 +605,10 @@ mod math_tests {
     #[test]
     fn a_spot_that_is_not_a_decision_is_an_error() {
         for (card, history) in [("A", ""), ("Q", "Raise"), ("Q", "Bet,Call"), ("Q", "Call")] {
-            assert!(Reply::of(&KuhnMath::spot(&[0.5; 12], card, history)).is_error(), "{card} {history}");
+            assert!(
+                Reply::of(&KuhnMath::spot(&[0.5; 12], card, history)).is_error(),
+                "{card} {history}"
+            );
         }
     }
 }
@@ -568,12 +635,18 @@ mod learner_tests {
         }
 
         fn column(report: &Value, name: &str) -> Vec<f64> {
-            let rows = report["rows"].as_array().unwrap_or_else(|| panic!("no rows in {report}"));
-            rows.iter().map(|row| row[name].as_f64().expect("a number")).collect()
+            let rows = report["rows"]
+                .as_array()
+                .unwrap_or_else(|| panic!("no rows in {report}"));
+            rows.iter()
+                .map(|row| row[name].as_f64().expect("a number"))
+                .collect()
         }
 
         fn regrets(report: &Value) -> Vec<[f64; 2]> {
-            let rows = report["rows"].as_array().unwrap_or_else(|| panic!("no rows in {report}"));
+            let rows = report["rows"]
+                .as_array()
+                .unwrap_or_else(|| panic!("no rows in {report}"));
             rows.iter()
                 .map(|row| [0, 1].map(|i| row["regret"][i].as_f64().expect("a regret")))
                 .collect()
@@ -597,15 +670,33 @@ mod learner_tests {
         let rows = report["rows"].as_array().expect("rows");
         let named: Vec<_> = rows
             .iter()
-            .map(|r| format!("{}:{}:{}", r["player"], r["history"].as_str().expect("text"), r["card"].as_str().expect("text")))
+            .map(|r| {
+                format!(
+                    "{}:{}:{}",
+                    r["player"],
+                    r["history"].as_str().expect("text"),
+                    r["card"].as_str().expect("text")
+                )
+            })
             .collect();
 
-        assert_eq!(named, [
-            "0::J", "0::Q", "0::K",
-            "1:Check:J", "1:Check:Q", "1:Check:K",
-            "1:Bet:J", "1:Bet:Q", "1:Bet:K",
-            "0:Check,Bet:J", "0:Check,Bet:Q", "0:Check,Bet:K",
-        ]);
+        assert_eq!(
+            named,
+            [
+                "0::J",
+                "0::Q",
+                "0::K",
+                "1:Check:J",
+                "1:Check:Q",
+                "1:Check:K",
+                "1:Bet:J",
+                "1:Bet:Q",
+                "1:Bet:K",
+                "0:Check,Bet:J",
+                "0:Check,Bet:Q",
+                "0:Check,Bet:K",
+            ]
+        );
     }
 
     #[test]
@@ -617,10 +708,20 @@ mod learner_tests {
     #[test]
     fn the_next_play_follows_the_regrets() {
         let report = Run::last(&[7]);
-        for ([passive, active], current) in Run::regrets(&report).into_iter().zip(Run::column(&report, "current")) {
+        for ([passive, active], current) in Run::regrets(&report)
+            .into_iter()
+            .zip(Run::column(&report, "current"))
+        {
             let (passive, active) = (passive.max(0.0), active.max(0.0));
-            let expected = if passive + active > 0.0 { active / (passive + active) } else { 0.5 };
-            assert!((current - expected).abs() < 1e-9, "regrets {passive} {active}, plays {current}");
+            let expected = if passive + active > 0.0 {
+                active / (passive + active)
+            } else {
+                0.5
+            };
+            assert!(
+                (current - expected).abs() < 1e-9,
+                "regrets {passive} {active}, plays {current}"
+            );
         }
     }
 
@@ -649,10 +750,12 @@ mod learner_tests {
     #[test]
     fn the_average_settles_and_the_last_play_does_not() {
         let worst = |field: &str| {
-            Run::reports(&[1_000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
-                .iter()
-                .map(|r| r[field].as_f64().expect("a gap"))
-                .fold(0.0, f64::max)
+            Run::reports(&[
+                1_000, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            ])
+            .iter()
+            .map(|r| r[field].as_f64().expect("a gap"))
+            .fold(0.0, f64::max)
         };
 
         assert!(worst("current_nash_conv") > 2.0 * worst("nash_conv"));
@@ -663,8 +766,12 @@ mod learner_tests {
         let report = Run::last(&[25]);
         for (column, field) in [("average", "nash_conv"), ("current", "current_nash_conv")] {
             let score: Value =
-                serde_json::from_str(&KuhnMath::score(&Run::column(&report, column))).expect("JSON");
-            let (ours, theirs) = (report[field].as_f64().expect("a gap"), score["nash_conv"].as_f64().expect("a gap"));
+                serde_json::from_str(&KuhnMath::score(&Run::column(&report, column)))
+                    .expect("JSON");
+            let (ours, theirs) = (
+                report[field].as_f64().expect("a gap"),
+                score["nash_conv"].as_f64().expect("a gap"),
+            );
             assert!((ours - theirs).abs() < 1e-9, "{field}: {ours} and {theirs}");
         }
     }

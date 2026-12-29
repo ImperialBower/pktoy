@@ -1,6 +1,8 @@
 mod math;
 
-use pkcore::games::kuhn::{KuhnAction, KuhnCard, KuhnCfr, KuhnHistory, KuhnInfoSet, KuhnState, KuhnStrategy};
+use pkcore::games::kuhn::{
+    KuhnAction, KuhnCard, KuhnCfr, KuhnHistory, KuhnInfoSet, KuhnState, KuhnStrategy,
+};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -38,9 +40,9 @@ fn parse_card(s: &str) -> Option<KuhnCard> {
 fn parse_action(s: &str) -> Option<KuhnAction> {
     match s {
         "Check" => Some(KuhnAction::Check),
-        "Bet"   => Some(KuhnAction::Bet),
-        "Call"  => Some(KuhnAction::Call),
-        "Fold"  => Some(KuhnAction::Fold),
+        "Bet" => Some(KuhnAction::Bet),
+        "Call" => Some(KuhnAction::Call),
+        "Fold" => Some(KuhnAction::Fold),
         _ => None,
     }
 }
@@ -189,12 +191,12 @@ impl LearnedAlpha {
 #[wasm_bindgen]
 pub fn deal(rand: f64) -> String {
     const DEALS: [(KuhnCard, KuhnCard); 6] = [
-        (KuhnCard::Jack,  KuhnCard::Queen),
-        (KuhnCard::Jack,  KuhnCard::King),
+        (KuhnCard::Jack, KuhnCard::Queen),
+        (KuhnCard::Jack, KuhnCard::King),
         (KuhnCard::Queen, KuhnCard::Jack),
         (KuhnCard::Queen, KuhnCard::King),
-        (KuhnCard::King,  KuhnCard::Jack),
-        (KuhnCard::King,  KuhnCard::Queen),
+        (KuhnCard::King, KuhnCard::Jack),
+        (KuhnCard::King, KuhnCard::Queen),
     ];
     let idx = ((rand * 6.0).floor() as usize).min(5);
     let (p0, p1) = DEALS[idx];
@@ -320,7 +322,10 @@ pub fn gto_action(p1_card: &str, history: &str, alpha: f64, rand: f64) -> String
         action: action.to_string(),
         probabilities: probs
             .iter()
-            .map(|(a, p)| ProbEntry { action: a.to_string(), prob: *p })
+            .map(|(a, p)| ProbEntry {
+                action: a.to_string(),
+                prob: *p,
+            })
             .collect(),
     })
     .unwrap_or_default()
@@ -354,15 +359,16 @@ pub fn p0_hint(p0_card: &str, history: &str, alpha: f64) -> String {
     let probs = strategy.action_probs(&info_set);
 
     if probs.is_empty() {
-        return err(&format!(
-            "No P0 strategy for history '{history}'"
-        ));
+        return err(&format!("No P0 strategy for history '{history}'"));
     }
 
     serde_json::to_string(&HintResult {
         probabilities: probs
             .iter()
-            .map(|(a, p)| ProbEntry { action: a.to_string(), prob: *p })
+            .map(|(a, p)| ProbEntry {
+                action: a.to_string(),
+                prob: *p,
+            })
             .collect(),
     })
     .unwrap_or_default()
@@ -382,12 +388,7 @@ pub fn full_strategy_table(alpha: f64) -> String {
     };
 
     // Four info-set groups in display order.
-    let groups: &[(u8, &str)] = &[
-        (0, ""),
-        (1, "Check"),
-        (1, "Bet"),
-        (0, "Check,Bet"),
-    ];
+    let groups: &[(u8, &str)] = &[(0, ""), (1, "Check"), (1, "Bet"), (0, "Check,Bet")];
     let cards = [KuhnCard::Jack, KuhnCard::Queen, KuhnCard::King];
 
     let mut rows = Vec::with_capacity(12);
@@ -402,7 +403,10 @@ pub fn full_strategy_table(alpha: f64) -> String {
                 card: card.to_string(),
                 probabilities: probs
                     .iter()
-                    .map(|(a, p)| ProbEntry { action: a.to_string(), prob: *p })
+                    .map(|(a, p)| ProbEntry {
+                        action: a.to_string(),
+                        prob: *p,
+                    })
                     .collect(),
             });
         }
@@ -434,12 +438,7 @@ pub fn run_cfr(iterations: u32) -> String {
         Err(e) => return err(&format!("Nash strategy error: {e}")),
     };
 
-    let groups: &[(u8, &str)] = &[
-        (0, ""),
-        (1, "Check"),
-        (1, "Bet"),
-        (0, "Check,Bet"),
-    ];
+    let groups: &[(u8, &str)] = &[(0, ""), (1, "Check"), (1, "Bet"), (0, "Check,Bet")];
     let cards = [KuhnCard::Jack, KuhnCard::Queen, KuhnCard::King];
 
     let mut rows = Vec::with_capacity(12);
@@ -455,17 +454,29 @@ pub fn run_cfr(iterations: u32) -> String {
                 card: card.to_string(),
                 learned: learned_probs
                     .iter()
-                    .map(|(a, p)| ProbEntry { action: a.to_string(), prob: *p })
+                    .map(|(a, p)| ProbEntry {
+                        action: a.to_string(),
+                        prob: *p,
+                    })
                     .collect(),
                 nash: nash_probs
                     .iter()
-                    .map(|(a, p)| ProbEntry { action: a.to_string(), prob: *p })
+                    .map(|(a, p)| ProbEntry {
+                        action: a.to_string(),
+                        prob: *p,
+                    })
                     .collect(),
             });
         }
     }
 
-    serde_json::to_string(&CfrResult { iterations, exploitability, alpha, rows }).unwrap_or_default()
+    serde_json::to_string(&CfrResult {
+        iterations,
+        exploitability,
+        alpha,
+        rows,
+    })
+    .unwrap_or_default()
 }
 
 /// Return exploitability after `iterations` of vanilla CFR (no strategy rows).
@@ -503,7 +514,8 @@ mod tests {
 
         /// The chance of Bet or Call in each row, as (learned, nash).
         fn pairs(&self) -> Vec<(f64, f64)> {
-            let second = |row: &Value, column: &str| row[column][1]["prob"].as_f64().expect("a probability");
+            let second =
+                |row: &Value, column: &str| row[column][1]["prob"].as_f64().expect("a probability");
             self.0["rows"]
                 .as_array()
                 .expect("rows is a list")
@@ -519,9 +531,15 @@ mod tests {
         let pairs = comparison.pairs();
 
         assert_eq!(pairs.len(), 12);
-        assert!((comparison.alpha() - pairs[0].0).abs() < 1e-12, "alpha is the learned Jack bet");
+        assert!(
+            (comparison.alpha() - pairs[0].0).abs() < 1e-12,
+            "alpha is the learned Jack bet"
+        );
         for (learned, nash) in pairs {
-            assert!((learned - nash).abs() < 0.05, "learned {learned}, nash {nash}");
+            assert!(
+                (learned - nash).abs() < 0.05,
+                "learned {learned}, nash {nash}"
+            );
         }
     }
 
