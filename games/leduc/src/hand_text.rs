@@ -108,13 +108,19 @@ impl HandText {
         }
         state = Self::replay(game, state, &self.rounds[0])?;
         if let Some(public) = self.public {
-            state = Self::deal(game, &state, &self.public_text(), |next| next.public() == Some(public))?;
+            state = Self::deal(game, &state, &self.public_text(), |next| {
+                next.public() == Some(public)
+            })?;
         }
         Self::replay(game, state, &self.rounds[1])
     }
 
     pub fn private_text(&self) -> String {
-        self.private.iter().flatten().map(ToString::to_string).collect()
+        self.private
+            .iter()
+            .flatten()
+            .map(ToString::to_string)
+            .collect()
     }
 
     pub fn public_text(&self) -> String {
@@ -188,7 +194,11 @@ impl HandText {
             .ok_or_else(|| ShimError::Cards(text.to_string()))
     }
 
-    fn replay(game: &LeducGame, mut state: LeducState, round: &[LeducAction]) -> Result<LeducState, ShimError> {
+    fn replay(
+        game: &LeducGame,
+        mut state: LeducState,
+        round: &[LeducAction],
+    ) -> Result<LeducState, ShimError> {
         for action in round {
             state = game.apply(&state, *action)?;
         }
@@ -210,7 +220,11 @@ mod hand_text__tests {
             let mut pending = vec![game.root()];
             while let Some(state) = pending.pop() {
                 match game.turn(&state) {
-                    Turn::Chance => pending.extend(game.chance_outcomes(&state).into_iter().map(|(next, _)| next)),
+                    Turn::Chance => pending.extend(
+                        game.chance_outcomes(&state)
+                            .into_iter()
+                            .map(|(next, _)| next),
+                    ),
                     Turn::Player(_) => {
                         for action in game.legal_actions(&state) {
                             pending.push(game.apply(&state, action).unwrap());
@@ -231,7 +245,12 @@ mod hand_text__tests {
         assert_eq!(states.len(), 9_451);
         for state in states {
             let text = HandText::from_state(&game, &state).unwrap();
-            let back = HandText::parse(&text.private_text(), &text.public_text(), &text.history_text()).unwrap();
+            let back = HandText::parse(
+                &text.private_text(),
+                &text.public_text(),
+                &text.history_text(),
+            )
+            .unwrap();
             assert_eq!(back.state(&game).unwrap(), state);
         }
     }
@@ -256,7 +275,10 @@ mod hand_text__tests {
             "Check,Check,Check",
         ] {
             let hand = HandText::parse("QK", "", history).unwrap();
-            assert!(matches!(hand.state(&game), Err(ShimError::Rules(_))), "{history}");
+            assert!(
+                matches!(hand.state(&game), Err(ShimError::Rules(_))),
+                "{history}"
+            );
         }
     }
 
@@ -265,7 +287,11 @@ mod hand_text__tests {
         let game = LeducGame::default();
         for history in ["", "Bet", "Bet,Fold"] {
             let hand = HandText::parse("QK", "J", history).unwrap();
-            assert_eq!(hand.state(&game), Err(ShimError::Cards("J".to_string())), "{history}");
+            assert_eq!(
+                hand.state(&game),
+                Err(ShimError::Cards("J".to_string())),
+                "{history}"
+            );
         }
     }
 

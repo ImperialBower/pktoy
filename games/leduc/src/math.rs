@@ -6,7 +6,9 @@ use std::collections::BTreeSet;
 use pkcore::analysis::gto::solver_config::CfrVariant;
 use pkcore::analysis::tabular::TabularSolver;
 use pkcore::analysis::tabular::cfr::{Cfr, CfrConfig, UpdateOrder};
-use pkcore::games::extensive::{BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn};
+use pkcore::games::extensive::{
+    BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn,
+};
 use pkcore::games::leduc::{LeducAction, LeducGame, LeducInfoSet, LeducRank, LeducState};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -135,7 +137,9 @@ impl Leak {
             Leak::JackNeverBluffs if round_one && info_set.rank == LeducRank::Jack => row
                 .moved(LeducAction::Bet, LeducAction::Check)
                 .moved(LeducAction::Raise, LeducAction::Call),
-            Leak::KingAlwaysBets if round_one && info_set.rank == LeducRank::King => row.all_on_the_strongest(),
+            Leak::KingAlwaysBets if round_one && info_set.rank == LeducRank::King => {
+                row.all_on_the_strongest()
+            }
             Leak::FoldsWithoutAPair if !round_one && !pair => row.all_on(LeducAction::Fold),
             Leak::FlipsACoin => row.even(),
             Leak::JackNeverBluffs | Leak::KingAlwaysBets | Leak::FoldsWithoutAPair => row,
@@ -375,7 +379,9 @@ impl LeducMath {
 
     fn checked_down() -> Result<LeducOpponent, ShimError> {
         Self::remade(&LeducOpponent::build_random()?, |_, _, row| {
-            row.all_on(LeducAction::Check).all_on(LeducAction::Call).chances
+            row.all_on(LeducAction::Check)
+                .all_on(LeducAction::Call)
+                .chances
         })
     }
 
@@ -424,7 +430,12 @@ impl LeducMath {
         })
     }
 
-    fn valued(plan: &LeducOpponent, card: &str, public: &str, history: &str) -> Result<SpotResult, ShimError> {
+    fn valued(
+        plan: &LeducOpponent,
+        card: &str,
+        public: &str,
+        history: &str,
+    ) -> Result<SpotResult, ShimError> {
         let info_set = HandText::info_set(card, public, history)?;
         let decision = Decision::at(plan.game(), &info_set)?;
         let chances = plan
@@ -443,7 +454,10 @@ impl LeducMath {
                 .map(|(place, (action, chance))| ActionValue {
                     action,
                     chance: *chance,
-                    value: values.as_ref().and_then(|values| values.get(place)).copied(),
+                    value: values
+                        .as_ref()
+                        .and_then(|values| values.get(place))
+                        .copied(),
                 })
                 .collect(),
             reachable: values.is_some(),
@@ -573,12 +587,18 @@ mod math__tests {
 
     impl Close {
         fn check(actual: f64, expected: f64) {
-            assert!((actual - expected).abs() < 1e-9, "got {actual}, expected {expected}");
+            assert!(
+                (actual - expected).abs() < 1e-9,
+                "got {actual}, expected {expected}"
+            );
         }
 
         /// For numbers that come out of training: four decimal places, as the page shows them.
         fn shown(actual: f64, expected: f64) {
-            assert!((actual - expected).abs() < 5e-5, "got {actual}, expected {expected}");
+            assert!(
+                (actual - expected).abs() < 5e-5,
+                "got {actual}, expected {expected}"
+            );
         }
     }
 
@@ -607,7 +627,10 @@ mod math__tests {
         }
 
         fn values(spot: &SpotResult) -> Vec<f64> {
-            spot.actions.iter().map(|action| action.value.unwrap()).collect()
+            spot.actions
+                .iter()
+                .map(|action| action.value.unwrap())
+                .collect()
         }
     }
 
@@ -626,17 +649,26 @@ mod math__tests {
     #[test]
     fn a_jack_beats_a_king_one_time_in_four() {
         let RunoutsResult { runouts } = LeducMath::run_out("JK").unwrap();
-        let publics: String = runouts.iter().map(|runout| runout.public.as_str()).collect();
+        let publics: String = runouts
+            .iter()
+            .map(|runout| runout.public.as_str())
+            .collect();
         assert_eq!(publics, "JQQK");
         assert!(runouts.iter().all(|runout| runout.prob == 0.25));
         let payoffs: Vec<_> = runouts.iter().map(|runout| runout.payoff).collect();
-        assert_eq!(payoffs, [[1.0, -1.0], [-1.0, 1.0], [-1.0, 1.0], [-1.0, 1.0]]);
+        assert_eq!(
+            payoffs,
+            [[1.0, -1.0], [-1.0, 1.0], [-1.0, 1.0], [-1.0, 1.0]]
+        );
     }
 
     #[test]
     fn equal_cards_always_split() {
         let RunoutsResult { runouts } = LeducMath::run_out("QQ").unwrap();
-        let publics: String = runouts.iter().map(|runout| runout.public.as_str()).collect();
+        let publics: String = runouts
+            .iter()
+            .map(|runout| runout.public.as_str())
+            .collect();
         assert_eq!(publics, "JJKK");
         assert!(runouts.iter().all(|runout| runout.payoff == [0.0, 0.0]));
     }
@@ -676,7 +708,11 @@ mod math__tests {
                 LeducMath::valued(&plan, "Q", "K", &format!("{round_one}|Bet")).unwrap()
             };
             let spot = facing(even);
-            let names: Vec<_> = spot.actions.iter().map(|action| action.action.as_str()).collect();
+            let names: Vec<_> = spot
+                .actions
+                .iter()
+                .map(|action| action.action.as_str())
+                .collect();
             assert_eq!((spot.player, names), (1, vec!["Fold", "Call", "Raise"]));
             let [fold, call, _] = Plans::values(&spot)[..] else {
                 panic!("three actions")
@@ -690,7 +726,8 @@ mod math__tests {
             };
             Close::check(no_bluffs, -(pot / 2.0 + 4.0));
             let only_bluffs = Plans::bettor(round_one, 1.0, 0.0);
-            let spot = LeducMath::valued(&only_bluffs, "Q", "K", &format!("{round_one}|Bet")).unwrap();
+            let spot =
+                LeducMath::valued(&only_bluffs, "Q", "K", &format!("{round_one}|Bet")).unwrap();
             Close::check(Plans::values(&spot)[1], pot / 2.0 + 4.0);
         }
     }
@@ -738,7 +775,9 @@ mod math__tests {
     #[test]
     fn a_bad_row_is_an_error() {
         let plan = Plans::random();
-        let refused = |history: &str, chances: &[f64]| LeducMath::replaced(&plan, "Q", "", history, chances).is_err();
+        let refused = |history: &str, chances: &[f64]| {
+            LeducMath::replaced(&plan, "Q", "", history, chances).is_err()
+        };
         assert!(!refused("", &[0.25, 0.75]));
         assert!(refused("", &[0.5, 0.25, 0.25]));
         assert!(refused("", &[1.0]));
@@ -762,7 +801,10 @@ mod math__tests {
             .filter(|(before, after)| before != after)
             .map(|(_, (info_set, chances))| (info_set.to_string(), chances.to_vec()))
             .collect();
-        assert_eq!(different, [("Q [Bet, Call] K []".to_string(), vec![0.25, 0.75])]);
+        assert_eq!(
+            different,
+            [("Q [Bet, Call] K []".to_string(), vec![0.25, 0.75])]
+        );
     }
 
     #[test]
@@ -771,7 +813,10 @@ mod math__tests {
         Close::check(score.value, -5.0 / 64.0);
         Close::check(score.best_response[0], 2.0875);
         Close::check(score.best_response[1], 383.0 / 144.0);
-        Close::check(score.nash_conv, score.best_response[0] + score.best_response[1]);
+        Close::check(
+            score.nash_conv,
+            score.best_response[0] + score.best_response[1],
+        );
         Close::check(score.exploitability, score.nash_conv / 2.0);
     }
 
@@ -798,10 +843,14 @@ mod math__tests {
             ("flips_a_coin", 0, -0.8229, -0.0855, 2.6597),
             ("flips_a_coin", 1, 0.5918, 2.0875, 0.0860),
         ] {
-            let score = LeducMath::scored(&LeducMath::leaked(&perfect, leak, seat).unwrap()).unwrap();
+            let score =
+                LeducMath::scored(&LeducMath::leaked(&perfect, leak, seat).unwrap()).unwrap();
             let got = [score.value, score.best_response[0], score.best_response[1]];
             for (actual, expected) in got.into_iter().zip([now, p0, p1]) {
-                assert!((actual - expected).abs() < 5e-5, "{leak} in seat {seat}: got {got:?}");
+                assert!(
+                    (actual - expected).abs() < 5e-5,
+                    "{leak} in seat {seat}: got {got:?}"
+                );
             }
         }
     }
@@ -811,7 +860,9 @@ mod math__tests {
         let plan = Plans::random();
         for (name, _) in Leak::NAMES {
             let leaky = LeducMath::leaked(&plan, name, 1).unwrap();
-            for ((info_set, before), (_, after)) in plan.profile().iter().zip(leaky.profile().iter()) {
+            for ((info_set, before), (_, after)) in
+                plan.profile().iter().zip(leaky.profile().iter())
+            {
                 if Decision::at(plan.game(), info_set).unwrap().player == 0 {
                     assert_eq!(before, after, "{name} at {info_set}");
                 }
@@ -829,10 +880,16 @@ mod math__tests {
             leaky.profile().get(&info_set).unwrap().to_vec()
         };
         let third = 1.0 / 3.0;
-        assert_eq!(row("never_folds", "J", "", "Bet"), [0.0, 2.0 * third, third]);
+        assert_eq!(
+            row("never_folds", "J", "", "Bet"),
+            [0.0, 2.0 * third, third]
+        );
         assert_eq!(row("never_folds", "J", "", "Bet,Raise"), [0.0, 1.0]);
         assert_eq!(row("never_folds", "J", "", ""), [0.5, 0.5]);
-        assert_eq!(row("never_raises", "J", "", "Bet"), [third, 2.0 * third, 0.0]);
+        assert_eq!(
+            row("never_raises", "J", "", "Bet"),
+            [third, 2.0 * third, 0.0]
+        );
         assert_eq!(row("jack_never_bluffs", "J", "", ""), [1.0, 0.0]);
         assert_eq!(
             row("jack_never_bluffs", "J", "", "Check,Bet"),
@@ -840,7 +897,10 @@ mod math__tests {
         );
         assert_eq!(row("jack_never_bluffs", "J", "", "Bet,Raise"), [0.5, 0.5]);
         assert_eq!(row("jack_never_bluffs", "Q", "", ""), [0.5, 0.5]);
-        assert_eq!(row("jack_never_bluffs", "J", "Q", "Check,Check"), [0.5, 0.5]);
+        assert_eq!(
+            row("jack_never_bluffs", "J", "Q", "Check,Check"),
+            [0.5, 0.5]
+        );
         assert_eq!(row("king_always_bets", "K", "", "Check"), [0.0, 1.0]);
         assert_eq!(row("king_always_bets", "K", "", "Bet"), [0.0, 0.0, 1.0]);
         assert_eq!(row("king_always_bets", "K", "", "Bet,Raise"), [0.0, 1.0]);
@@ -853,16 +913,26 @@ mod math__tests {
             row("folds_without_a_pair", "J", "Q", "Check,Check|Bet,Raise"),
             [1.0, 0.0]
         );
-        assert_eq!(row("folds_without_a_pair", "Q", "Q", "Check,Check|Bet"), [third; 3]);
-        assert_eq!(row("folds_without_a_pair", "J", "Q", "Check,Check"), [0.5, 0.5]);
+        assert_eq!(
+            row("folds_without_a_pair", "Q", "Q", "Check,Check|Bet"),
+            [third; 3]
+        );
+        assert_eq!(
+            row("folds_without_a_pair", "J", "Q", "Check,Check"),
+            [0.5, 0.5]
+        );
         assert_eq!(row("folds_without_a_pair", "J", "", "Bet"), [third; 3]);
     }
 
     #[test]
     fn a_coin_flipper_with_a_coin_flip_leak_is_unchanged() {
         let plan = Plans::random();
-        let leaky =
-            LeducMath::leaked(&LeducMath::leaked(&plan, "flips_a_coin", 0).unwrap(), "flips_a_coin", 1).unwrap();
+        let leaky = LeducMath::leaked(
+            &LeducMath::leaked(&plan, "flips_a_coin", 0).unwrap(),
+            "flips_a_coin",
+            1,
+        )
+        .unwrap();
         assert_eq!(LeducMath::scored(&leaky), LeducMath::scored(&plan));
     }
 
@@ -885,7 +955,14 @@ mod math__tests {
         let worst = |plan: &LeducOpponent| {
             let mut worst: f64 = 0.0;
             for card in ["J", "Q", "K"] {
-                for history in ["", "Check", "Bet", "Check,Bet", "Bet,Raise", "Check,Bet,Raise"] {
+                for history in [
+                    "",
+                    "Check",
+                    "Bet",
+                    "Check,Bet",
+                    "Bet,Raise",
+                    "Check,Bet,Raise",
+                ] {
                     let spot = LeducMath::valued(plan, card, "", history).unwrap();
                     let used: Vec<f64> = spot
                         .actions
@@ -898,7 +975,9 @@ mod math__tests {
                         .iter()
                         .map(|action| action.value.unwrap())
                         .fold(f64::MIN, f64::max);
-                    worst = used.into_iter().fold(worst, |worst, value| worst.max(best - value));
+                    worst = used
+                        .into_iter()
+                        .fold(worst, |worst, value| worst.max(best - value));
                 }
             }
             worst
@@ -916,7 +995,10 @@ mod math__tests {
                 r#""rounds":[{"endings":120,"spots":180,"decisions":18},{"endings":5400,"spots":3600,"decisions":270}]}"#
             )
         );
-        assert_eq!(LeducMath::runouts("J"), r#"{"error":"'J' cannot be dealt here"}"#);
+        assert_eq!(
+            LeducMath::runouts("J"),
+            r#"{"error":"'J' cannot be dealt here"}"#
+        );
         assert_eq!(
             LeducMath::spot(&LeducMath::checked_down().unwrap(), "Q", "", "Bet,Raise"),
             concat!(
@@ -938,7 +1020,10 @@ mod learner__tests {
         /// The report after each of `steps`, from one learner.
         fn reports(method: &str, steps: &[u32]) -> Vec<LearnerResult> {
             let mut learner = LeducLearner::build(method).unwrap();
-            steps.iter().map(|&count| learner.advance(count).unwrap()).collect()
+            steps
+                .iter()
+                .map(|&count| learner.advance(count).unwrap())
+                .collect()
         }
 
         fn last(method: &str, steps: &[u32]) -> LearnerResult {
@@ -1009,7 +1094,11 @@ mod learner__tests {
         let values = [-1.0, 191.0 / 120.0, 601.0 / 240.0];
         let plan: f64 = values.iter().sum::<f64>() / 3.0;
         for (regret, value) in king.regret.iter().zip(values) {
-            assert!((regret - (value - plan) / 6.0).abs() < 1e-9, "{:?}", king.regret);
+            assert!(
+                (regret - (value - plan) / 6.0).abs() < 1e-9,
+                "{:?}",
+                king.regret
+            );
         }
         assert_eq!(king.current[0], 0.0);
         assert!(king.current[2] > king.current[1]);
@@ -1035,14 +1124,26 @@ mod learner__tests {
     #[test]
     fn the_average_settles_and_the_last_play_does_not() {
         let report = Run::last("cfr", &[100]);
-        assert!((report.nash_conv - 0.3461).abs() < 5e-5, "{}", report.nash_conv);
-        assert!(report.current_nash_conv > 2.0, "{}", report.current_nash_conv);
+        assert!(
+            (report.nash_conv - 0.3461).abs() < 5e-5,
+            "{}",
+            report.nash_conv
+        );
+        assert!(
+            report.current_nash_conv > 2.0,
+            "{}",
+            report.current_nash_conv
+        );
     }
 
     #[test]
     fn cfr_plus_learns_faster_and_keeps_no_regret_below_zero() {
         let report = Run::last("cfr_plus", &[100]);
-        assert!((report.nash_conv - 0.0268).abs() < 5e-5, "{}", report.nash_conv);
+        assert!(
+            (report.nash_conv - 0.0268).abs() < 5e-5,
+            "{}",
+            report.nash_conv
+        );
         assert!(
             report
                 .rows
@@ -1082,6 +1183,9 @@ mod learner__tests {
         let report: serde_json::Value = serde_json::from_str(&learner.step(1)).unwrap();
         assert_eq!(report["iteration"], 1);
         assert_eq!(report["rows"].as_array().map(Vec::len), Some(18));
-        assert_eq!(report["rows"][0]["actions"], serde_json::json!(["Check", "Bet"]));
+        assert_eq!(
+            report["rows"][0]["actions"],
+            serde_json::json!(["Check", "Bet"])
+        );
     }
 }

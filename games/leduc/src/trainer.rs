@@ -74,12 +74,18 @@ mod trainer__tests {
         let mut trainer = LeducTrainer::build().unwrap();
         let trained = trainer.advance(10).unwrap();
         let opponent = LeducOpponent::from_json(&trainer.snapshot()).ok().unwrap();
-        assert_eq!(opponent.nash_gap(), serde_json::to_string(&trained.gap).unwrap());
+        assert_eq!(
+            opponent.nash_gap(),
+            serde_json::to_string(&trained.gap).unwrap()
+        );
     }
 
     #[test]
     fn steps_add_up() {
-        let (mut small, mut large) = (LeducTrainer::build().unwrap(), LeducTrainer::build().unwrap());
+        let (mut small, mut large) = (
+            LeducTrainer::build().unwrap(),
+            LeducTrainer::build().unwrap(),
+        );
         small.advance(3).unwrap();
         assert_eq!(small.advance(7), large.advance(10));
     }

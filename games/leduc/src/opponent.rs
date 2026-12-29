@@ -161,7 +161,10 @@ impl LeducOpponent {
     }
 
     fn build_beats_random() -> Result<Self, ShimError> {
-        let LeducOpponent { game, profile: random } = Self::build_random()?;
+        let LeducOpponent {
+            game,
+            profile: random,
+        } = Self::build_random()?;
         // Each reply holds one seat's rows, so the two together fill both seats.
         let mut profile = TabularProfile::default();
         for player in 0..2 {
@@ -174,8 +177,12 @@ impl LeducOpponent {
 
     /// Accepts exactly the rows that Leduc has, each with the right length.
     fn build_from_json(text: &str) -> Result<Self, ShimError> {
-        let rows: Vec<ProfileRow> = serde_json::from_str(text).map_err(|error| ShimError::Rows(error.to_string()))?;
-        let LeducOpponent { game, profile: random } = Self::build_random()?;
+        let rows: Vec<ProfileRow> =
+            serde_json::from_str(text).map_err(|error| ShimError::Rows(error.to_string()))?;
+        let LeducOpponent {
+            game,
+            profile: random,
+        } = Self::build_random()?;
         let mut profile = TabularProfile::default();
         for row in rows {
             let info_set = HandText::info_set(&row.card, &row.public, &row.history)?;
@@ -185,7 +192,11 @@ impl LeducOpponent {
             profile.set(info_set, row.probs)?;
         }
         if profile.len() != random.len() {
-            return Err(ShimError::Rows(format!("{} rows, not {}", profile.len(), random.len())));
+            return Err(ShimError::Rows(format!(
+                "{} rows, not {}",
+                profile.len(),
+                random.len()
+            )));
         }
         Ok(LeducOpponent { game, profile })
     }
@@ -200,7 +211,8 @@ impl LeducOpponent {
         let round = usize::from(wanted.public.is_some());
         let mut spots: BTreeMap<(usize, usize, Vec<LeducAction>), Vec<Cell>> = BTreeMap::new();
         for (info_set, _) in self.profile.iter() {
-            let same_block = info_set.public == wanted.public && (round == 0 || info_set.rounds[0] == wanted.rounds[0]);
+            let same_block = info_set.public == wanted.public
+                && (round == 0 || info_set.rounds[0] == wanted.rounds[0]);
             if same_block {
                 let hand = HandText::example_of(&self.game, info_set)?;
                 let betting = info_set.rounds[round].clone();
@@ -209,7 +221,11 @@ impl LeducOpponent {
                     .or_default()
                     .push(Cell {
                         card: info_set.rank.to_string(),
-                        probabilities: self.row(&hand.private_text(), &hand.public_text(), &hand.history_text())?,
+                        probabilities: self.row(
+                            &hand.private_text(),
+                            &hand.public_text(),
+                            &hand.history_text(),
+                        )?,
                     });
             }
         }
@@ -226,7 +242,12 @@ impl LeducOpponent {
             .collect())
     }
 
-    fn row(&self, private: &str, public: &str, history: &str) -> Result<Vec<ActionProb>, ShimError> {
+    fn row(
+        &self,
+        private: &str,
+        public: &str,
+        history: &str,
+    ) -> Result<Vec<ActionProb>, ShimError> {
         let state = HandText::parse(private, public, history)?.state(&self.game)?;
         let Turn::Player(player) = self.game.turn(&state) else {
             return Err(ShimError::NotAPlayersTurn);
@@ -248,14 +269,23 @@ impl LeducOpponent {
             .collect())
     }
 
-    fn choose(&self, private: &str, public: &str, history: &str, rand: f64) -> Result<Choice, ShimError> {
+    fn choose(
+        &self,
+        private: &str,
+        public: &str,
+        history: &str,
+        rand: f64,
+    ) -> Result<Choice, ShimError> {
         let probabilities = self.row(private, public, history)?;
         let action = Sampler::pick(probabilities.iter().map(|entry| entry.prob), rand)
             .and_then(|index| probabilities.get(index))
             .ok_or_else(|| ShimError::NoStrategy(history.to_string()))?
             .action
             .clone();
-        Ok(Choice { action, probabilities })
+        Ok(Choice {
+            action,
+            probabilities,
+        })
     }
 }
 
@@ -269,8 +299,16 @@ mod opponent__tests {
         let random = LeducOpponent::build_random().unwrap();
         let beats_random = LeducOpponent::build_beats_random().unwrap();
         assert_eq!(random.profile.len(), 288);
-        let random_sets: Vec<_> = random.profile.iter().map(|(info_set, _)| info_set).collect();
-        let reply_sets: Vec<_> = beats_random.profile.iter().map(|(info_set, _)| info_set).collect();
+        let random_sets: Vec<_> = random
+            .profile
+            .iter()
+            .map(|(info_set, _)| info_set)
+            .collect();
+        let reply_sets: Vec<_> = beats_random
+            .profile
+            .iter()
+            .map(|(info_set, _)| info_set)
+            .collect();
         assert_eq!(random_sets, reply_sets);
     }
 
@@ -279,17 +317,25 @@ mod opponent__tests {
         let random = LeducOpponent::build_random().unwrap();
         let row = random.row("QK", "", "Bet").unwrap();
         assert_eq!(
-            row.iter().map(|entry| entry.action.as_str()).collect::<Vec<_>>(),
+            row.iter()
+                .map(|entry| entry.action.as_str())
+                .collect::<Vec<_>>(),
             ["Fold", "Call", "Raise"]
         );
-        assert!(row.iter().all(|entry| (entry.prob - 1.0 / 3.0).abs() < 1e-12));
+        assert!(
+            row.iter()
+                .all(|entry| (entry.prob - 1.0 / 3.0).abs() < 1e-12)
+        );
     }
 
     #[test]
     fn random_follows_rand() {
         let random = LeducOpponent::build_random().unwrap();
         for (rand, expected) in [(0.1, "Fold"), (0.5, "Call"), (0.9, "Raise"), (1.0, "Raise")] {
-            assert_eq!(random.choose("QK", "", "Bet", rand).unwrap().action, expected);
+            assert_eq!(
+                random.choose("QK", "", "Bet", rand).unwrap().action,
+                expected
+            );
         }
     }
 
@@ -321,7 +367,8 @@ mod opponent__tests {
     fn sixteen_blocks_hold_every_row_once() {
         let random = LeducOpponent::build_random().unwrap();
         let mut blocks = vec![(String::new(), String::new())];
-        let lines: Vec<String> = serde_json::from_str(&crate::LeducTable::round_one_lines()).unwrap();
+        let lines: Vec<String> =
+            serde_json::from_str(&crate::LeducTable::round_one_lines()).unwrap();
         for public in ["J", "Q", "K"] {
             blocks.extend(lines.iter().map(|line| (public.to_string(), line.clone())));
         }
@@ -334,7 +381,10 @@ mod opponent__tests {
             );
             for spot in &spots {
                 assert_eq!(
-                    spot.cells.iter().map(|cell| cell.card.as_str()).collect::<String>(),
+                    spot.cells
+                        .iter()
+                        .map(|cell| cell.card.as_str())
+                        .collect::<String>(),
                     "JQK"
                 );
             }
@@ -381,7 +431,10 @@ mod opponent__tests {
     fn no_strategy_when_no_player_is_to_act() {
         let random = LeducOpponent::build_random().unwrap();
         for (private, history) in [("", ""), ("QK", "Check,Check"), ("QK", "Bet,Fold")] {
-            assert_eq!(random.row(private, "", history), Err(ShimError::NotAPlayersTurn));
+            assert_eq!(
+                random.row(private, "", history),
+                Err(ShimError::NotAPlayersTurn)
+            );
         }
     }
 }

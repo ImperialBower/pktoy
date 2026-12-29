@@ -146,10 +146,18 @@ impl LeducTable {
 
     fn seen(private: &str, public: &str, history: &str) -> Result<HandView, ShimError> {
         let game = LeducGame::default();
-        HandView::new(&game, &HandText::parse(private, public, history)?.state(&game)?)
+        HandView::new(
+            &game,
+            &HandText::parse(private, public, history)?.state(&game)?,
+        )
     }
 
-    fn play(private: &str, public: &str, history: &str, action: &str) -> Result<HandView, ShimError> {
+    fn play(
+        private: &str,
+        public: &str,
+        history: &str,
+        action: &str,
+    ) -> Result<HandView, ShimError> {
         let game = LeducGame::default();
         let state = HandText::parse(private, public, history)?.state(&game)?;
         HandView::new(&game, &game.apply(&state, HandText::action(action)?)?)
@@ -183,7 +191,9 @@ mod table__tests {
     fn thirty_steps_give_the_thirty_deals() {
         let mut counts = BTreeMap::new();
         for rand in Deals::even_steps(30) {
-            *counts.entry(Deals::undealt(rand).unwrap().private).or_insert(0) += 1;
+            *counts
+                .entry(Deals::undealt(rand).unwrap().private)
+                .or_insert(0) += 1;
         }
         let expected = [
             ("JJ", 2),
@@ -196,7 +206,12 @@ mod table__tests {
             ("QK", 4),
             ("QQ", 2),
         ];
-        assert_eq!(counts, expected.map(|(deal, count)| (deal.to_string(), count)).into());
+        assert_eq!(
+            counts,
+            expected
+                .map(|(deal, count)| (deal.to_string(), count))
+                .into()
+        );
     }
 
     #[test]
@@ -216,22 +231,36 @@ mod table__tests {
     #[test]
     fn a_deal_starts_with_antes_and_player_zero() {
         let hand = Deals::undealt(0.0).unwrap();
-        assert_eq!((hand.turn.as_str(), hand.chips, hand.payoff), ("player0", [1, 1], None));
-        let legal: Vec<_> = hand.legal_actions.iter().map(|l| (l.action.as_str(), l.cost)).collect();
+        assert_eq!(
+            (hand.turn.as_str(), hand.chips, hand.payoff),
+            ("player0", [1, 1], None)
+        );
+        let legal: Vec<_> = hand
+            .legal_actions
+            .iter()
+            .map(|l| (l.action.as_str(), l.cost))
+            .collect();
         assert_eq!(legal, [("Check", 0), ("Bet", 2)]);
     }
 
     #[test]
     fn action_costs_come_from_the_chips() {
         let hand = LeducTable::play("QK", "J", "Check,Check", "Bet").unwrap();
-        let legal: Vec<_> = hand.legal_actions.iter().map(|l| (l.action.as_str(), l.cost)).collect();
+        let legal: Vec<_> = hand
+            .legal_actions
+            .iter()
+            .map(|l| (l.action.as_str(), l.cost))
+            .collect();
         assert_eq!(legal, [("Fold", 0), ("Call", 4), ("Raise", 8)]);
     }
 
     #[test]
     fn round_one_ends_on_chance_and_round_two_on_a_payoff() {
         let round_one = LeducTable::play("KQ", "", "Bet", "Call").unwrap();
-        assert_eq!((round_one.turn.as_str(), round_one.chips), ("chance", [3, 3]));
+        assert_eq!(
+            (round_one.turn.as_str(), round_one.chips),
+            ("chance", [3, 3])
+        );
         let round_two = LeducTable::play("KQ", "Q", "Bet,Call|Check", "Check").unwrap();
         assert_eq!(round_two.turn, "terminal");
         assert_eq!(round_two.payoff, Some([-3.0, 3.0]));
@@ -240,15 +269,25 @@ mod table__tests {
     #[test]
     fn a_look_changes_nothing() {
         let hand = LeducTable::seen("QK", "J", "Bet,Call|Check").unwrap();
-        assert_eq!((hand.turn.as_str(), hand.chips, hand.payoff), ("player1", [3, 3], None));
+        assert_eq!(
+            (hand.turn.as_str(), hand.chips, hand.payoff),
+            ("player1", [3, 3], None)
+        );
         assert_eq!((hand.private.as_str(), hand.public.as_str()), ("QK", "J"));
         assert_eq!(hand.history, "Bet,Call|Check");
-        assert_eq!(hand, LeducTable::play("QK", "J", "Bet,Call", "Check").unwrap());
+        assert_eq!(
+            hand,
+            LeducTable::play("QK", "J", "Bet,Call", "Check").unwrap()
+        );
     }
 
     #[test]
     fn a_look_at_a_hand_that_cannot_be_is_an_error() {
-        for (private, public, history) in [("JJ", "J", "Check,Check"), ("QK", "", "Call"), ("QK", "J", "Bet")] {
+        for (private, public, history) in [
+            ("JJ", "J", "Check,Check"),
+            ("QK", "", "Call"),
+            ("QK", "J", "Bet"),
+        ] {
             assert!(
                 LeducTable::seen(private, public, history).is_err(),
                 "{private} {public} {history}"
