@@ -112,6 +112,10 @@ Whenever one of these changes, check the others:
 - **Prose lives in `docs/<game>/page.md`** and is shown on the page from there.
   Kuhn and Leduc came in with their prose in their HTML, and still have it
   there.
+- **Style is shared.** `www/shared/base.css` is for every page, and
+  `www/shared/lesson.css` for the Kuhn and Leduc lessons. A game's own file
+  holds only what differs. Before a change to a shared file, run
+  `make build look-baseline`; after it, `make look-check`.
 - **Nothing comes from another origin.** Scripts, fonts, styles and widgets
   are served from this site.
 - **No threads in the browser build.** `make lint` fails if `rayon` gets in.

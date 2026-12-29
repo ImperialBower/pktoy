@@ -62,6 +62,12 @@ install-playwright: ## install the browser test tools (`make test` does this whe
 node_modules/.package-lock.json: package-lock.json
 	$(MAKE) install-playwright
 
+.PHONY: look-baseline look-check
+look-baseline: node_modules/.package-lock.json ## take a picture of every page as built now (kept out of git)
+	LOOK=1 npx playwright test --project=look --update-snapshots=all
+look-check: node_modules/.package-lock.json ## check that every page still looks like the baseline
+	LOOK=1 npx playwright test --project=look
+
 .PHONY: betterleaks
 betterleaks: ## secrets scan (betterleaks); dated report under docs/betterleaks/
 	./bin/secrets-scan

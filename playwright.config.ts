@@ -37,8 +37,19 @@ export default defineConfig<LabOptions>({
     {
       name: 'site',
       testDir: './tests/site',
+      testIgnore: '**/look.spec.ts',
       use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/` },
     },
+    // Only on request, and only on one computer: see tests/site/look.spec.ts.
+    ...(process.env.LOOK
+      ? [{
+          name: 'look',
+          testDir: './tests/site',
+          testMatch: '**/look.spec.ts',
+          snapshotDir: './.look',
+          use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/` },
+        }]
+      : []),
     {
       name: 'cycle',
       testDir: './tests/cycle',

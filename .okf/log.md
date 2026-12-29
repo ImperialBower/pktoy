@@ -6,3 +6,4 @@
 * **Update**: pktoy-cycle became the first game of `pktoy`, a workspace. Its code is in `games/cycle/src/`, its pages in `www/cycle/`. Older entries name the old paths.
 * **Update**: Leduc moved in from pktoy-leduc, as `games/leduc/`, `www/leduc/` and `tests/leduc/`.
 * **Update**: Kuhn moved in from pktoy-kuhn, as `games/kuhn/`, `www/kuhn/` and `tests/kuhn/`. The three games now share one repository.
+* **Update**: The pages share their style in `www/shared/`. `make look-check` compares each page with a picture taken before the change; it runs on one computer only, not in CI.
