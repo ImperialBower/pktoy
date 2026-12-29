@@ -20,14 +20,15 @@ average plan, both seats added, as in lesson 7.
 | D-1 | The page opens from the Leduc lessons, with a **CFR** section | Run (new): on `/leduc/math.html`, follow the link to the page. In "CFR", run 100 steps.<br>See: gap `0.3461`, and a table of regret, next plan and average for one decision | shown 2026-12-29 22bce44 |
 | D-2 | A **CFR+** section that shows what the three changes do | Run (new): in "CFR+", run 100 steps.<br>See: gap `0.0268`, and no regret below 0 in the table | shown 2026-12-29 e4b5a70 |
 | D-3 | A **DCFR** section that shows old steps fade | Run (new): in "DCFR", run 100 steps.<br>See: gap `0.0155`, and the three discount settings 1.5, 0 and 2 | shown 2026-12-29 a08c028 |
-| D-4 | A **Fictitious Play** section: each player answers the other's average | Run (new): in "Fictitious Play", run 100 steps.<br>See: gap `0.5850`, and the latest best answer beside the average plan. No regret column | shown 2026-12-29 uncommitted |
-| D-5 | An **external-sampling MCCFR** section: each step plays a small random part of the game | Run (new): in "External sampling", run 10,000 steps with seed 7.<br>See: gap `0.2971`, and `417,281` states visited, next to 9,451 for one step of plain CFR | todo |
+| D-4 | A **Fictitious Play** section: each player answers the other's average | Run (new): in "Fictitious Play", run 100 steps.<br>See: gap `0.5850`, and the latest best answer beside the average plan. No regret column | shown 2026-12-29 3344b08 |
+| D-5 | An **external-sampling MCCFR** section: each step plays a small random part of the game | Run (new): in "External sampling", run 10,000 steps with seed 7.<br>See: gap `0.2540`, and `429,067` states visited, next to 9,451 for one step of plain CFR | shown 2026-12-29 uncommitted |
 
 Status is `todo`, `doing`, or `shown <YYYY-MM-DD> <short commit>`.
 
 The numbers were measured on 2026-12-29 with pkcore 0.27.1. CFR updates both
 players at once. CFR+ and DCFR take turns. Fictitious Play and external
-sampling use pkcore's plain form (not linear). If the pkcore pin moves,
+sampling use pkcore's plain form (not linear). The D-5 numbers are
+from a browser: the same seed gives other numbers in `cargo test`. If the pkcore pin moves,
 measure again.
 
 ## Not goals

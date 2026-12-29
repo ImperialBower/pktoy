@@ -10,7 +10,7 @@ import path from 'node:path';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /** Every section, in page order. A method adds its own when it is built. */
-const METHODS = ['cfr', 'cfr-plus', 'dcfr', 'fictitious-play'];
+const METHODS = ['cfr', 'cfr-plus', 'dcfr', 'fictitious-play', 'external-sampling'];
 
 /** The parts of one section. Selectors live here only. */
 const parts = (page: Page, id: string) => ({
@@ -20,6 +20,9 @@ const parts = (page: Page, id: string) => ({
   again: page.locator(`#${id}-steps`).getByRole('button', { name: 'Start again' }),
   count: page.locator(`#${id}-count`),
   gap: page.locator(`#${id}-gap`),
+  states: page.locator(`#${id}-states`),
+  cfrStates: page.locator(`#${id}-cfr-states`),
+  seed: (seed: number) => page.locator(`#${id}-seed [data-value="${seed}"]`),
   nextGap: page.locator(`#${id}-now-gap`),
   verdict: page.locator(`#${id}-verdict`),
   legend: page.locator(`#${id}-gap-chart .start`),
@@ -94,7 +97,8 @@ test('no chart cuts off the names of its lines', async ({ page }) => {
   await openMethods(page);
   for (const id of METHODS) {
     const { legend } = parts(page, id);
-    await expect(legend).toHaveCount(2);
+    // External sampling shows only its average.
+    await expect(legend).toHaveCount(id === 'external-sampling' ? 1 : 2);
     const over = await legend.evaluateAll(names => names.map(name => {
       const text = (name as SVGTextElement).getBBox();
       return text.x + text.width - (name as SVGTextElement).ownerSVGElement!.viewBox.baseVal.width;
@@ -354,5 +358,66 @@ test.describe('Fictitious Play', () => {
     await expect(guess.getByRole('status')).toContainText('Not quite');
     await guess.getByRole('button', { name: 'Only one' }).click();
     await expect(guess.getByRole('status')).toContainText('Yes');
+  });
+});
+
+// ── External sampling ─────────────────────────────────────────────────────────
+
+// These numbers are the browser's. pkcore draws other random numbers on a
+// 64-bit computer, so `cargo test` cannot check them.
+test.describe('External sampling', () => {
+  test('10,000 steps with seed 7 visit few states and bring the gap down', async ({ page }) => {
+    await openMethods(page);
+    const sampling = parts(page, 'external-sampling');
+    await expect(sampling.heading).toHaveText('External-sampling MCCFR');
+    await expect(sampling.seed(7)).toHaveAttribute('aria-pressed', 'true');
+    await sampling.steps(10_000).click();
+    await expect(sampling.count).toHaveText('10,000');
+    await expect(sampling.gap).toHaveText('0.2540');
+    await expect(sampling.states).toHaveText('429,067');
+    await expect(sampling.cfrStates).toHaveText('9,451');
+    await expect(sampling.chartLines).toHaveCount(1);
+  });
+
+  test('the guess is right: one step visits about 40 states', async ({ page }) => {
+    await openMethods(page);
+    const sampling = parts(page, 'external-sampling');
+    await expect(sampling.states).toHaveText('0');
+    await sampling.guess.getByRole('button', { name: 'About 40', exact: true }).click();
+    await expect(sampling.guess.getByRole('status')).toContainText('Yes');
+    await sampling.steps(1).click();
+    await expect(sampling.states).toHaveText('42');
+  });
+
+  test('another seed gives another run, and the same seed gives the same one', async ({ page }) => {
+    await openMethods(page);
+    const sampling = parts(page, 'external-sampling');
+    for (const [seed, gap] of [[8, '0.2926'], [9, '0.3077'], [7, '0.2540']] as const) {
+      await sampling.seed(seed).click();
+      await expect(sampling.count).toHaveText('0');
+      await expect(sampling.gap).toHaveText('4.7472');
+      await sampling.steps(10_000).click();
+      await expect(sampling.gap).toHaveText(gap);
+    }
+  });
+
+  test('the table shows only the average', async ({ page }) => {
+    await openMethods(page);
+    const sampling = parts(page, 'external-sampling');
+    await expect(sampling.columns).toHaveText(['Action', 'Average']);
+    await sampling.steps(10_000).click();
+    await expect(sampling.cells('Call')).toHaveText(['0.27']);
+    await expect(sampling.cells('Raise')).toHaveText(['0.73']);
+  });
+
+  test('100,000 steps are the limit', async ({ page }) => {
+    await openMethods(page);
+    const sampling = parts(page, 'external-sampling');
+    for (let i = 0; i < 10; i++) await sampling.steps(10_000).click();
+    await expect(sampling.count).toHaveText('100,000');
+    await expect(sampling.gap).toHaveText('0.0686');
+    await expect(sampling.steps(1)).toBeDisabled();
+    await sampling.again.click();
+    await expect(sampling.states).toHaveText('0');
   });
 });

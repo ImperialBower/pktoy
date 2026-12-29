@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use pkcore::analysis::gto::solver_config::CfrVariant;
 use pkcore::analysis::tabular::TabularSolver;
 use pkcore::analysis::tabular::cfr::{Cfr, CfrConfig, UpdateOrder};
+use pkcore::analysis::tabular::external_sampling::ExternalSampling;
 use pkcore::analysis::tabular::fictitious_play::{FictitiousPlay, FpConfig};
 use pkcore::games::extensive::{
     BestResponse, ExtensiveGame, NashGap, ProfileValue, TabularProfile, Turn,
@@ -495,15 +496,48 @@ struct LearnerRow {
     /// method that keeps none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     regret: Vec<f64>,
-    /// The chance of each action in the plan the next step will play.
+    /// The chance of each action in the plan the next step will play. Empty, and
+    /// not in the JSON, for a method that does not show it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     current: Vec<f64>,
     /// The chance of each action in the average of all plans so far.
     average: Vec<f64>,
 }
 
+impl LearnerRow {
+    /// The 18 decisions of round one. `current_at` and `regret_at` give the plan
+    /// in use and the total regrets at an information set, or nothing if the
+    /// method does not show them.
+    fn all(
+        game: &LeducGame,
+        average: &TabularProfile<LeducInfoSet>,
+        current_at: impl Fn(&LeducInfoSet) -> Vec<f64>,
+        regret_at: impl Fn(&LeducInfoSet) -> Vec<f64>,
+    ) -> Result<Vec<Self>, ShimError> {
+        average
+            .iter()
+            .filter(|(info_set, _)| info_set.public.is_none())
+            .map(|(info_set, average_row)| {
+                let decision = Decision::at(game, info_set)?;
+                Ok(LearnerRow {
+                    player: decision.player,
+                    card: info_set.rank.to_string(),
+                    history: HandText::rounds_text(&info_set.rounds),
+                    actions: decision.names(),
+                    regret: regret_at(info_set),
+                    current: current_at(info_set),
+                    average: average_row.to_vec(),
+                })
+            })
+            .collect()
+    }
+}
+
 #[derive(Debug, PartialEq, Serialize)]
 struct LearnerResult {
     iteration: u64,
+    /// How many states of the game all the steps so far went through.
+    states_visited: u64,
     /// The gap of the average plan, which is the answer each method gives.
     nash_conv: f64,
     /// The gap of the plan the next step will play.
@@ -513,38 +547,36 @@ struct LearnerResult {
 }
 
 impl LearnerResult {
-    /// The report of any method. `regret_at` gives the total regrets at an
-    /// information set, or nothing if the method keeps none.
+    /// The report of a method that shows its plan in use. `regret_at` gives the
+    /// total regrets at an information set, or nothing if the method keeps none.
     fn of(
-        game: &LeducGame,
-        iteration: u64,
+        solver: &impl TabularSolver<LeducGame>,
         average: &TabularProfile<LeducInfoSet>,
         current: &TabularProfile<LeducInfoSet>,
         regret_at: impl Fn(&LeducInfoSet) -> Vec<f64>,
     ) -> Result<Self, ShimError> {
-        let mut rows = vec![];
-        for (info_set, average_row) in average.iter().filter(|(set, _)| set.public.is_none()) {
-            let now = current
-                .get(info_set)
-                .ok_or_else(|| ShimError::NoStrategy(info_set.to_string()))?;
-            let decision = Decision::at(game, info_set)?;
-            rows.push(LearnerRow {
-                player: decision.player,
-                card: info_set.rank.to_string(),
-                history: HandText::rounds_text(&info_set.rounds),
-                actions: decision.names(),
-                regret: regret_at(info_set),
-                current: now.to_vec(),
-                average: average_row.to_vec(),
-            });
-        }
+        let game = solver.game();
+        let current_at = |info_set: &LeducInfoSet| current.get(info_set).unwrap_or(&[]).to_vec();
         Ok(LearnerResult {
-            iteration,
+            iteration: solver.iteration(),
+            states_visited: solver.states_visited(),
             nash_conv: BestResponse::nash_gap(game, average)?.nash_conv,
             current_nash_conv: BestResponse::nash_gap(game, current)?.nash_conv,
-            rows,
+            rows: LearnerRow::all(game, average, current_at, regret_at)?,
         })
     }
+}
+
+/// The report of a method that shows only its average plan.
+#[derive(Debug, PartialEq, Serialize)]
+struct SamplerResult {
+    iteration: u64,
+    /// How many states of the game all the steps so far went through.
+    states_visited: u64,
+    /// The gap of the average plan.
+    nash_conv: f64,
+    /// The 18 decisions of round one.
+    rows: Vec<LearnerRow>,
 }
 
 /// How fast DCFR forgets. A larger number keeps more of the regret, and counts
@@ -587,7 +619,7 @@ impl LeducLearner {
     /// Runs `iterations` more, then reports. `step(0)` only reports.
     ///
     /// Returns JSON:
-    /// `{ iteration, nash_conv, current_nash_conv,
+    /// `{ iteration, states_visited, nash_conv, current_nash_conv,
     ///    rows: [{ player, card, history, actions, regret, current, average }] }`
     pub fn step(&mut self, iterations: u32) -> String {
         Json::of(self.advance(iterations))
@@ -638,7 +670,6 @@ impl LeducLearner {
 
     fn advance(&mut self, iterations: u32) -> Result<LearnerResult, ShimError> {
         self.solver.run(u64::from(iterations))?;
-        let game = *self.solver.game();
         let average = self.solver.average_profile();
         let table = self.solver.table();
         let mut current = TabularProfile::default();
@@ -648,17 +679,11 @@ impl LeducLearner {
                 .ok_or_else(|| ShimError::NoStrategy(info_set.to_string()))?;
             current.set(info_set.clone(), node.current_strategy())?;
         }
-        LearnerResult::of(
-            &game,
-            self.solver.iteration(),
-            &average,
-            &current,
-            |info_set| {
-                table
-                    .node(info_set)
-                    .map_or_default(|node| node.regret().to_vec())
-            },
-        )
+        LearnerResult::of(&self.solver, &average, &current, |info_set| {
+            table
+                .node(info_set)
+                .map_or_default(|node| node.regret().to_vec())
+        })
     }
 }
 
@@ -711,13 +736,61 @@ impl LeducFictitiousPlay {
                 answers.set(info_set.clone(), row.to_vec())?;
             }
         }
-        LearnerResult::of(
-            &game,
-            self.solver.iteration(),
-            &average,
-            &answers,
-            |_| vec![],
-        )
+        LearnerResult::of(&self.solver, &average, &answers, |_| vec![])
+    }
+}
+
+/// External sampling for Leduc, one step at a time. Each step plays a small
+/// random part of the game.
+///
+/// `pkcore` shows only the average plan of this method, so the report has no
+/// regrets and no plan in use.
+#[wasm_bindgen]
+pub struct LeducExternalSampling {
+    solver: ExternalSampling<LeducGame>,
+}
+
+#[wasm_bindgen]
+impl LeducExternalSampling {
+    /// A learner that knows nothing. All its random choices come from `seed`.
+    ///
+    /// The same seed gives the same run in every browser, but another run on a
+    /// 64-bit computer: `pkcore` uses a generator that depends on the machine.
+    ///
+    /// # Errors
+    ///
+    /// When `pkcore` cannot lay out the game.
+    #[wasm_bindgen(constructor)]
+    pub fn new(seed: u32) -> Result<LeducExternalSampling, JsError> {
+        Ok(Self::build(seed)?)
+    }
+
+    /// Runs `iterations` more, then reports. `step(0)` only reports.
+    ///
+    /// Returns JSON: `{ iteration, states_visited, nash_conv,
+    ///    rows: [{ player, card, history, actions, average }] }`
+    pub fn step(&mut self, iterations: u32) -> String {
+        Json::of(self.advance(iterations))
+    }
+}
+
+impl LeducExternalSampling {
+    fn build(seed: u32) -> Result<Self, ShimError> {
+        Ok(LeducExternalSampling {
+            solver: ExternalSampling::new(LeducGame::default(), u64::from(seed), false)?,
+        })
+    }
+
+    fn advance(&mut self, iterations: u32) -> Result<SamplerResult, ShimError> {
+        self.solver.run(u64::from(iterations))?;
+        let game = self.solver.game();
+        let average = self.solver.average_profile();
+        Ok(SamplerResult {
+            iteration: self.solver.iteration(),
+            states_visited: self.solver.states_visited(),
+            nash_conv: BestResponse::nash_gap(game, &average)?.nash_conv,
+            rows: LearnerRow::all(game, &average, |_| vec![], |_| vec![])?,
+        })
     }
 }
 
@@ -1401,6 +1474,56 @@ mod learner__tests {
         assert_eq!(report["iteration"], 1);
         assert!(report["rows"][0].get("regret").is_none());
         assert!(report["rows"][0].get("average").is_some());
+    }
+
+    #[test]
+    fn one_step_of_cfr_visits_every_state() {
+        assert_eq!(Run::last("cfr", &[1]).states_visited, 9_451);
+    }
+
+    /// No exact gap here: `pkcore` draws other random numbers in the browser
+    /// than on a 64-bit computer. The browser tests have the browser's numbers.
+    #[test]
+    fn external_sampling_learns_from_small_steps() {
+        for seed in [7, 8, 9] {
+            let mut sampler = LeducExternalSampling::build(seed).unwrap();
+            let start = sampler.advance(0).unwrap();
+            assert_eq!((start.states_visited, start.rows.len()), (0, 18));
+            assert!((start.nash_conv - 4.747_222).abs() < 1e-6);
+            let report = sampler.advance(10_000).unwrap();
+            assert_eq!(report.iteration, 10_000);
+            assert!(report.nash_conv < 0.5, "{}", report.nash_conv);
+            let each = report.states_visited / report.iteration;
+            assert!((30..=55).contains(&each), "{each}");
+        }
+    }
+
+    #[test]
+    fn a_seed_gives_the_same_run_however_it_is_split() {
+        let whole = LeducExternalSampling::build(7)
+            .unwrap()
+            .advance(500)
+            .unwrap();
+        let mut parts = LeducExternalSampling::build(7).unwrap();
+        parts.advance(200).unwrap();
+        assert_eq!(parts.advance(300).unwrap(), whole);
+        let other = LeducExternalSampling::build(8)
+            .unwrap()
+            .advance(500)
+            .unwrap();
+        assert!((other.nash_conv - whole.nash_conv).abs() > 1e-9);
+    }
+
+    #[test]
+    fn external_sampling_gives_json_with_only_the_average() {
+        let mut sampler = LeducExternalSampling::build(7).unwrap();
+        let report: serde_json::Value = serde_json::from_str(&sampler.step(1)).unwrap();
+        assert_eq!(report["iteration"], 1);
+        assert!(report["states_visited"].as_u64().unwrap() < 200);
+        assert!(report.get("current_nash_conv").is_none());
+        let row = &report["rows"][0];
+        assert!(row.get("regret").is_none() && row.get("current").is_none());
+        assert!(row.get("average").is_some());
     }
 
     #[test]

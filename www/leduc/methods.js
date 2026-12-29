@@ -1,25 +1,25 @@
 // The methods page. pkcore runs every method; this file only draws.
 // Each section has a learner of its own, held by the WebAssembly.
 
-import { $, CARDS, chips, el, lineChart, read, reveal, setUpGuesses } from '../shared/lesson.js';
+import { $, CARDS, chips, choices, el, lineChart, read, reveal, setUpGuesses } from '../shared/lesson.js';
 import { CARD_NAME, fill, many, number, SPOTS } from './shared.js';
 
-const LIMIT = 1000;
 const CLOSE = 0.05; // a gap this small is close to perfect
 
-let LeducFictitiousPlay, LeducLearner;
+let LeducExternalSampling, LeducFictitiousPlay, LeducLearner;
 
-// Steps go on a log scale: the first ten matter more than the last ten.
-const across = step => Math.log(step + 1) / Math.log(LIMIT + 1);
-// So do gaps: each line of the chart is ten times smaller than the one above.
+// Gaps go on a log scale: each line of the chart is ten times smaller than the one above.
 const power = gap => Math.log10(Math.max(gap, 1e-9));
 
 /**
  * Fills the section `id`, whose parts are named `<id>-…`, with a run of the learner
  * that `start` makes. With `beside`, which makes another, the table also shows the
  * regret of that one after the same steps. `next` names the plan in use.
+ * The buttons run `sizes` steps, up to `limit`. Returns a way to start again.
  */
-function setUpMethod(id, start, { beside, next = 'Next plan' } = {}) {
+function setUpMethod(id, start, { beside, next = 'Next plan', sizes = [1, 10, 100], limit = 1000, ticks = [0, 10, 100, 1000] } = {}) {
+  // Steps go on a log scale too: the first ten matter more than the last ten.
+  const across = step => Math.log(step + 1) / Math.log(limit + 1);
   const part = name => $(`${id}-${name}`);
   let learner, reports, other, otherLast;
 
@@ -51,51 +51,54 @@ function setUpMethod(id, start, { beside, next = 'Next plan' } = {}) {
 
   function drawTable() {
     const { actions, regret, current, average } = rowOf(last());
-    // A method that keeps no regret has no column for it.
+    // A method that does not show its regrets, or its plan in use, has no column for them.
     const regrets = [regret, beside && rowOf(otherLast).regret].filter(Boolean);
     part('table').tBodies[0].replaceChildren(...actions.map((action, i) => {
       const row = el('tr', {},
         el('th', { scope: 'row', textContent: action }),
-        ...[...regrets.map(of => chips(of[i])), current[i].toFixed(2), average[i].toFixed(2)].map(textContent => el('td', { textContent })));
+        ...[...regrets.map(of => chips(of[i])), ...[current, average].filter(Boolean).map(of => of[i].toFixed(2))].map(textContent => el('td', { textContent })));
       row.dataset.action = action;
       return row;
     }));
   }
 
   function draw() {
-    const { iteration, nash_conv, current_nash_conv } = last();
+    const { iteration, states_visited, nash_conv, current_nash_conv } = last();
+    const lines = [['active', next, 'current_nash_conv'], ['passive', 'Average', 'nash_conv']].filter(([, , gap]) => gap in last());
     part('count').textContent = number(iteration);
     part('gap').textContent = nash_conv.toFixed(4);
-    part('now-gap').textContent = current_nash_conv.toFixed(4);
+    if (part('now-gap')) part('now-gap').textContent = current_nash_conv.toFixed(4);
+    if (part('states')) part('states').textContent = number(states_visited);
     part('verdict').textContent = iteration === 0
       ? 'The computer knows nothing yet. It picks each action equally often.'
       : nash_conv < CLOSE
         ? 'The average plan is close to perfect.'
         : 'The average plan still has mistakes. Run more steps.';
     for (const button of part('steps').querySelectorAll('[data-steps]')) {
-      button.disabled = iteration + Number(button.dataset.steps) > LIMIT;
+      button.disabled = iteration + Number(button.dataset.steps) > limit;
     }
     lineChart(part('gap-chart'), {
-      xTicks: [0, 10, 100, 1000].map(n => [across(n), number(n)]),
+      xTicks: ticks.map(n => [across(n), number(n)]),
       xTitle: 'Steps',
-      legend: [next, 'Average'],
-      series: [['active', 'current_nash_conv'], ['passive', 'nash_conv']].map(([style, gap]) => ({
+      legend: lines.map(([, name]) => name),
+      series: lines.map(([style, , gap]) => ({
         style, points: reports.map(r => [across(r.iteration), power(r[gap])]),
       })),
-      marks: [across(iteration), [power(current_nash_conv), power(nash_conv)]],
+      marks: [across(iteration), lines.map(([, , gap]) => power(last()[gap]))],
       low: -3.5, high: 1, yTicks: [1, 0, -1, -2, -3], format: v => String(10 ** v),
     });
     drawTable();
   }
 
-  for (const steps of [1, 10, 100]) {
+  for (const steps of sizes) {
     const button = el('button', { type: 'button', textContent: many(steps, 'step') });
     button.dataset.steps = steps;
     button.addEventListener('click', () => { run(steps); draw(); });
     part('steps').append(button);
   }
   const again = el('button', { type: 'button', className: 'quiet', textContent: 'Start again' });
-  again.addEventListener('click', () => { restart(); draw(); });
+  const startAgain = () => { restart(); draw(); };
+  again.addEventListener('click', startAgain);
   part('steps').append(again);
 
   // P1 holds a King and faces a bet: the worked example of lesson 7.
@@ -104,8 +107,21 @@ function setUpMethod(id, start, { beside, next = 'Next plan' } = {}) {
   part('card').addEventListener('change', drawTable);
   part('spot').addEventListener('change', drawTable);
 
-  restart();
-  draw();
+  startAgain();
+  return startAgain;
+}
+
+function setUpSampling() {
+  const id = 'external-sampling';
+  let seed = 7;
+  const startAgain = setUpMethod(id, () => new LeducExternalSampling(seed), {
+    sizes: [1, 100, 1000, 10_000], limit: 100_000, ticks: [0, 10, 1000, 100_000],
+  });
+  choices($(`${id}-seed`), [7, 8, 9].map(n => [n, String(n)]), seed, chosen => { seed = chosen; startAgain(); });
+
+  const cfr = new LeducLearner('cfr');
+  $(`${id}-cfr-states`).textContent = number(read(cfr.step(1), 'LeducLearner.step').states_visited);
+  cfr.free();
 }
 
 /** The settings are pkcore's, so the page asks for them. */
@@ -119,12 +135,13 @@ async function boot() {
   try {
     const wasm = await import('./pkg/pktoy_leduc.js');
     await wasm.default();
-    ({ LeducFictitiousPlay, LeducLearner } = wasm);
+    ({ LeducExternalSampling, LeducFictitiousPlay, LeducLearner } = wasm);
     const cfr = method => () => new LeducLearner(method);
     reveal('cfr', () => setUpMethod('cfr', cfr('cfr')));
     reveal('cfr-plus', () => setUpMethod('cfr-plus', cfr('cfr_plus'), { beside: cfr('cfr') }));
     reveal('dcfr', () => { showDiscounts(); setUpMethod('dcfr', cfr('dcfr'), { beside: cfr('cfr') }); });
     reveal('fictitious-play', () => setUpMethod('fictitious-play', () => new LeducFictitiousPlay(), { next: 'Answer' }));
+    reveal('external-sampling', setUpSampling);
   } catch (e) {
     console.error(e);
     for (const status of document.querySelectorAll('.toy-status')) {

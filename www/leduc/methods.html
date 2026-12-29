@@ -32,6 +32,7 @@
     <li><a href="#cfr-plus">CFR+</a></li>
     <li><a href="#dcfr">DCFR</a></li>
     <li><a href="#fictitious-play">Fictitious Play</a></li>
+    <li><a href="#external-sampling">External-sampling MCCFR</a></li>
   </ol>
 </nav>
 
@@ -295,6 +296,68 @@
   </details>
 
   <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Fictitious_play" target="_blank" rel="noopener">Fictitious play</a> · <a href="https://proceedings.mlr.press/v37/heinrich15.html" target="_blank" rel="noopener">Fictitious Self-Play in Extensive-Form Games</a></p>
+</section>
+
+<!-- ── External sampling ────────────────────────────────────────────────── -->
+
+<section class="lesson" id="external-sampling">
+  <h2>External-sampling MCCFR</h2>
+
+  <div class="guess" data-right="About 40">
+    <p class="guess-question" id="external-sampling-question">Take a guess first. A state is one moment of one hand. One step of plain CFR goes through all 9,451 states of the game. About how many does one step of external sampling go through?</p>
+    <div class="buttons" role="group" aria-labelledby="external-sampling-question">
+      <button type="button">About 40</button>
+      <button type="button">About 900</button>
+      <button type="button">About 4,700</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, the computer makes two walks through the game, one for each player. The cards are dealt at random, once in each walk.</p>
+      <h3 id="external-sampling-seed-title">Seed</h3>
+      <div id="external-sampling-seed" class="buttons" role="group" aria-labelledby="external-sampling-seed-title"></div>
+      <p class="note">The seed starts the random numbers. The same seed always gives the same run. A new seed starts again.</p>
+      <h3>Run it</h3>
+      <div id="external-sampling-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="external-sampling-count" class="big-number"></output></p>
+      <p class="readout"><span>States visited so far</span> <output id="external-sampling-states" class="big-number"></output></p>
+      <p class="readout"><span>States in one step of plain CFR</span> <output id="external-sampling-cfr-states" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="external-sampling-gap" class="big-number"></output></p>
+      <p id="external-sampling-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="external-sampling-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap of the average plan after each step, on a scale where each line is ten times smaller than the one above. The gap falls, but not smoothly."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="external-sampling-card"></select></label>
+        <label class="field">Spot <select id="external-sampling-spot"></select></label>
+      </div>
+      <table id="external-sampling-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">The column is the chance of each action in the average plan.</p>
+    </div>
+  </div>
+
+  <p class="reason">External sampling is one kind of <strong>Monte Carlo CFR</strong>, or MCCFR. Monte Carlo means that it uses random numbers. In a walk, one player learns. That player tries every action. The other player takes only one, at random, as their plan says. So a step is very small, and its regrets are only a rough guess. But the errors go both ways, and over many steps they even out. Luck still matters: another seed gives another gap. This is how a computer can learn a game that is too big to play in full, even once.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>At each decision of the player who learns, add this number to the regret of each action:</p>
+    <math display="block"><mtext>action</mtext><mo>−</mo><mtext>plan</mtext></math>
+    <p>Plain CFR multiplies this by the chance of the spot. Here that is not needed. A likely spot comes up in more walks, so its number is added more often. The random walks do the counting.</p>
+    <p>The next plan comes from the regrets, as in CFR. The average grows in the walks of the other player: each time a walk gets to a decision, the plan in use there is added once.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html" target="_blank" rel="noopener">Monte Carlo Sampling for Regret Minimization in Extensive Games</a></p>
 </section>
 
 </main>

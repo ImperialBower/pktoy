@@ -50,3 +50,13 @@ The answer is only one.
 > In each step, each player finds the best answer to the average plan of the other. Then both add their answer to their own average.
 
 > Fictitious Play is from 1951, long before CFR. It keeps no regrets. Each player looks at everything the other has done so far, takes the average of it, and finds the best answer. The answer never mixes: it takes one action at each decision, every time. So the answer alone is easy to beat. But the best answer changes from step to step, and the average of the answers does mix. That average gets close to perfect, slowly: after 1,000 steps, one more answer changes it by only about one part in 1,000.
+
+## External-sampling MCCFR
+
+> Take a guess first. A state is one moment of one hand. One step of plain CFR goes through all 9,451 states of the game. About how many does one step of external sampling go through?
+
+The answer is about 40.
+
+> In each step, the computer makes two walks through the game, one for each player. The cards are dealt at random, once in each walk.
+
+> External sampling is one kind of Monte Carlo CFR, or MCCFR. Monte Carlo means that it uses random numbers. In a walk, one player learns. That player tries every action. The other player takes only one, at random, as their plan says. So a step is very small, and its regrets are only a rough guess. But the errors go both ways, and over many steps they even out. Luck still matters: another seed gives another gap. This is how a computer can learn a game that is too big to play in full, even once.

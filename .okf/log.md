@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 * **Update**: Leduc has a methods page, `www/leduc/methods.html`, for the goal in `docs/GOALS.md`. `setUpMethod(id, method)` in `methods.js` fills one section. Its words are in `docs/leduc/page.md`. A new spec file in `tests/leduc/` that does not use the lab must be named in `contract.spec.ts` and in `testIgnore` in `playwright.config.ts`.
+* **Update**: The methods page has all five methods. pkcore's external sampling uses `SmallRng`, which is another generator in WebAssembly (32-bit) than on a 64-bit computer. So one seed gives other numbers in the browser than in `cargo test`. Measure sampled numbers in the browser, and pin them only in the browser tests.
 
 ## 2026-12-28
 * **Creation**: Scaffolded the pktoy-cycle bundle with `okf_init.py` — see [getting started](getting-started.md).
