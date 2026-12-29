@@ -10,7 +10,7 @@ import path from 'node:path';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /** Every section, in page order. A method adds its own when it is built. */
-const METHODS = ['cfr', 'cfr-plus'];
+const METHODS = ['cfr', 'cfr-plus', 'dcfr'];
 
 /** The parts of one section. Selectors live here only. */
 const parts = (page: Page, id: string) => ({
@@ -27,6 +27,7 @@ const parts = (page: Page, id: string) => ({
   spot: page.locator(`#${id}-spot`),
   columns: page.locator(`#${id}-table thead th`),
   actions: page.locator(`#${id}-table tbody th`),
+  setting: (name: string) => page.locator(`#${id}-settings [data-setting="${name}"] td`).first(),
   cells: (action: string) => page.locator(`#${id}-table tr[data-action="${action}"] td`),
 });
 
@@ -230,5 +231,54 @@ test.describe('CFR+', () => {
     await expect(guess.getByRole('status')).toContainText('Not quite');
     await guess.getByRole('button', { name: '1 step', exact: true }).click();
     await expect(guess.getByRole('status')).toContainText('Yes');
+  });
+});
+
+// ── DCFR ──────────────────────────────────────────────────────────────────────
+
+test.describe('DCFR', () => {
+  test('100 steps bring both plans close to perfect', async ({ page }) => {
+    await openMethods(page);
+    const dcfr = parts(page, 'dcfr');
+    await expect(dcfr.heading).toHaveText('DCFR');
+    await dcfr.steps(100).click();
+    await expect(dcfr.count).toHaveText('100');
+    await expect(dcfr.gap).toHaveText('0.0155');
+    expect(await numberIn(dcfr.nextGap)).toBeLessThan(0.5);
+    await expect(dcfr.verdict).toContainText('close to perfect');
+  });
+
+  test('it shows the three settings that pkcore runs with', async ({ page }) => {
+    await openMethods(page);
+    const dcfr = parts(page, 'dcfr');
+    await expect(dcfr.setting('alpha')).toHaveText('1.5');
+    await expect(dcfr.setting('beta')).toHaveText('0');
+    await expect(dcfr.setting('gamma')).toHaveText('2');
+  });
+
+  test('an old debt fades, but does not go to 0 as in CFR+', async ({ page }) => {
+    await openMethods(page);
+    const dcfr = parts(page, 'dcfr');
+    await expect(dcfr.columns).toHaveText(['Action', 'Regret', 'In plain CFR', 'Next plan', 'Average']);
+    await dcfr.steps(100).click();
+    await expect(dcfr.cells('Fold').nth(0)).toHaveText('−0.38');
+    await expect(dcfr.cells('Fold').nth(1)).toHaveText('−30.17');
+  });
+
+  test('the guess says yes to about −0.4', async ({ page }) => {
+    await openMethods(page);
+    const { guess } = parts(page, 'dcfr');
+    await guess.getByRole('button', { name: 'About −15' }).click();
+    await expect(guess.getByRole('status')).toContainText('Not quite');
+    await guess.getByRole('button', { name: 'About −0.4' }).click();
+    await expect(guess.getByRole('status')).toContainText('Yes');
+  });
+
+  test('1,000 steps are the limit', async ({ page }) => {
+    await openMethods(page);
+    const dcfr = parts(page, 'dcfr');
+    for (let i = 0; i < 10; i++) await dcfr.steps(100).click();
+    await expect(dcfr.gap).toHaveText('0.0003');
+    await expect(dcfr.steps(1)).toBeDisabled();
   });
 });

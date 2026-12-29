@@ -509,6 +509,18 @@ struct LearnerResult {
     rows: Vec<LearnerRow>,
 }
 
+/// How fast DCFR forgets. A larger number keeps more of the regret, and counts
+/// the later plans more in the average.
+#[derive(Debug, PartialEq, Serialize)]
+struct DiscountsResult {
+    /// For a total regret above 0.
+    alpha: f64,
+    /// For a total regret below 0.
+    beta: f64,
+    /// For the average plan.
+    gamma: f64,
+}
+
 /// CFR for Leduc, one step at a time, with its working shown.
 ///
 /// [`LeducTrainer`](crate::LeducTrainer) gives only the gap. This one also
@@ -522,12 +534,13 @@ pub struct LeducLearner {
 impl LeducLearner {
     /// A learner that knows nothing: it picks each action equally often.
     ///
-    /// `method` is `cfr`, the method that papers describe first, or `cfr_plus`,
-    /// the faster one that the trainer uses.
+    /// `method` is `cfr`, the method that papers describe first, `cfr_plus`,
+    /// the faster one that the trainer uses, or `dcfr`, which lets old steps
+    /// fade.
     ///
     /// # Errors
     ///
-    /// When `method` is not one of these two.
+    /// When `method` is not one of these three.
     #[wasm_bindgen(constructor)]
     pub fn new(method: &str) -> Result<LeducLearner, JsError> {
         Ok(Self::build(method)?)
@@ -540,6 +553,14 @@ impl LeducLearner {
     ///    rows: [{ player, card, history, actions, regret, current, average }] }`
     pub fn step(&mut self, iterations: u32) -> String {
         Json::of(self.advance(iterations))
+    }
+
+    /// The three discount settings that `dcfr` runs with: pkcore's own.
+    ///
+    /// Returns JSON: `{ alpha, beta, gamma }`
+    #[must_use]
+    pub fn discounts() -> String {
+        Json::of(Self::discount_settings())
     }
 }
 
@@ -554,11 +575,27 @@ impl LeducLearner {
                 variant: CfrVariant::CfrPlus,
                 order: UpdateOrder::Alternating,
             },
+            "dcfr" => {
+                let DiscountsResult { alpha, beta, gamma } = Self::discount_settings()?;
+                CfrConfig {
+                    variant: CfrVariant::Discounted { alpha, beta, gamma },
+                    order: UpdateOrder::Alternating,
+                }
+            }
             _ => return Err(ShimError::Method(method.to_string())),
         };
         Ok(LeducLearner {
             solver: Cfr::new(LeducGame::default(), config)?,
         })
+    }
+
+    fn discount_settings() -> Result<DiscountsResult, ShimError> {
+        match CfrVariant::default() {
+            CfrVariant::Discounted { alpha, beta, gamma } => {
+                Ok(DiscountsResult { alpha, beta, gamma })
+            }
+            _ => Err(ShimError::Method("dcfr".to_string())),
+        }
     }
 
     fn advance(&mut self, iterations: u32) -> Result<LearnerResult, ShimError> {
@@ -1070,7 +1107,7 @@ mod learner__tests {
 
     #[test]
     fn a_new_learner_picks_each_action_equally_often() {
-        for method in ["cfr", "cfr_plus"] {
+        for method in ["cfr", "cfr_plus", "dcfr"] {
             let report = Run::last(method, &[0]);
             assert_eq!(report.iteration, 0);
             assert_eq!(report.rows.len(), 18);
@@ -1108,7 +1145,7 @@ mod learner__tests {
 
     #[test]
     fn split_steps_equal_one_long_run() {
-        for method in ["cfr", "cfr_plus"] {
+        for method in ["cfr", "cfr_plus", "dcfr"] {
             assert_eq!(Run::last(method, &[3, 7]), Run::last(method, &[10]));
         }
         assert_eq!(Run::last("cfr", &[10]).iteration, 10);
@@ -1187,6 +1224,32 @@ mod learner__tests {
                 .iter()
                 .flat_map(|row| &row.regret)
                 .any(|regret| *regret < 0.0)
+        );
+    }
+
+    #[test]
+    fn dcfr_learns_faster_than_cfr_plus_and_lets_old_debts_fade() {
+        let report = Run::last("dcfr", &[100]);
+        assert!(
+            (report.nash_conv - 0.0155).abs() < 5e-5,
+            "{}",
+            report.nash_conv
+        );
+        assert!(report.nash_conv < Run::last("cfr_plus", &[100]).nash_conv);
+        // It keeps debts, unlike CFR+, but small ones, unlike plain CFR.
+        let fold = Run::row(&report, "K", "Bet").regret[0];
+        let plain = Run::row(&Run::last("cfr", &[100]), "K", "Bet").regret[0];
+        assert!(plain < -30.0 && fold < 0.0 && fold > -1.0, "{plain} {fold}");
+    }
+
+    /// The numbers in the DCFR section of the methods page.
+    #[test]
+    fn the_discounts_are_the_ones_the_paper_recommends() {
+        let discounts: serde_json::Value =
+            serde_json::from_str(&LeducLearner::discounts()).unwrap();
+        assert_eq!(
+            discounts,
+            serde_json::json!({ "alpha": 1.5, "beta": 0.0, "gamma": 2.0 })
         );
     }
 

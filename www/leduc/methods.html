@@ -30,6 +30,7 @@
   <ol>
     <li><a href="#cfr">CFR</a></li>
     <li><a href="#cfr-plus">CFR+</a></li>
+    <li><a href="#dcfr">DCFR</a></li>
   </ol>
 </nav>
 
@@ -158,6 +159,82 @@
   </details>
 
   <p class="read-more">Read more: <a href="https://arxiv.org/abs/1407.5042" target="_blank" rel="noopener">Solving Large Imperfect Information Games Using CFR+</a></p>
+</section>
+
+<!-- ── DCFR ─────────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="dcfr">
+  <h2>DCFR</h2>
+
+  <div class="guess" data-right="About −0.4">
+    <p class="guess-question" id="dcfr-question">Take a guess first. After 100 steps, plain CFR has a total regret of −30.17 for a fold with a King after a bet. What total does DCFR have?</p>
+    <div class="buttons" role="group" aria-labelledby="dcfr-question">
+      <button type="button">About −30</button>
+      <button type="button">About −15</button>
+      <button type="button">About −0.4</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">A step plays the whole game twice, once for each player, as in CFR+. Then it moves every total closer to 0.</p>
+      <h3>How fast it forgets</h3>
+      <table id="dcfr-settings">
+        <thead><tr>
+          <th scope="col">What fades</th>
+          <th scope="col">Setting</th>
+        </tr></thead>
+        <tbody>
+          <tr data-setting="alpha"><th scope="row">A total above 0 (alpha)</th><td></td></tr>
+          <tr data-setting="beta"><th scope="row">A total below 0 (beta)</th><td></td></tr>
+          <tr data-setting="gamma"><th scope="row">Old plans in the average (gamma)</th><td></td></tr>
+        </tbody>
+      </table>
+      <p class="note">For the first two, a smaller setting forgets faster. For the last one, a larger setting forgets faster.</p>
+      <h3>Run it</h3>
+      <div id="dcfr-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="dcfr-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="dcfr-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the plan it will play next</span> <output id="dcfr-now-gap" class="big-number"></output></p>
+      <p id="dcfr-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="dcfr-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls, and so does the gap of the next plan."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="dcfr-card"></select></label>
+        <label class="field">Spot <select id="dcfr-spot"></select></label>
+      </div>
+      <table id="dcfr-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Regret</th>
+          <th scope="col">In plain CFR</th>
+          <th scope="col">Next plan</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">“In plain CFR” is the regret that plain CFR has after the same number of steps. The last two columns are the chance of each action in DCFR.</p>
+    </div>
+  </div>
+
+  <p class="reason">DCFR is short for <strong>discounted CFR</strong>. The early plans were poor, so the lessons from them are poor too. CFR keeps them for ever. DCFR <strong>lets them fade</strong>: after each step, it multiplies every total by a number below 1. A total below 0 is cut in half each time, so an old debt is soon almost gone. A total above 0 loses half after step 1, but only about one part in 1,000 after step 100. In the average, later plans count more than in CFR+: the plan of step 100 counts 10,000 times as much as the plan of step 1. The players take turns, as in CFR+.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>Call the step number <math><mi>t</mi></math>. After step <math><mi>t</mi></math>, multiply each total above 0 by this:</p>
+    <math display="block"><mfrac><msup><mi>t</mi><mn>1.5</mn></msup><mrow><msup><mi>t</mi><mn>1.5</mn></msup><mo>+</mo><mn>1</mn></mrow></mfrac></math>
+    <p>That is 1/2 after step 1, 8/9 after step 4, and 1000/1001 after step 100. The 1.5 is the first setting.</p>
+    <p>Multiply each total below 0 by the same thing with the second setting, 0. Any number to the power 0 is 1, so it is always one half:</p>
+    <math display="block"><mfrac><msup><mi>t</mi><mn>0</mn></msup><mrow><msup><mi>t</mi><mn>0</mn></msup><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+    <p>In the average, the plan of step <math><mi>t</mi></math> counts <math><msup><mi>t</mi><mn>2</mn></msup></math> times. The 2 is the third setting. CFR+ has 1 there.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://arxiv.org/abs/1809.04040" target="_blank" rel="noopener">Solving Imperfect-Information Games via Discounted Regret Minimization</a></p>
 </section>
 
 </main>

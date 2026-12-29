@@ -30,3 +30,13 @@ The answer is 1 step. Plain CFR needs more than 30.
 > A step plays the whole game, as in CFR. But it does so twice, once for each player.
 
 > CFR+ is CFR with three small changes. First, it forgets debts: after each step, it sets every total regret below 0 back to 0. So an action that becomes good is played again at once. Second, later plans count more in the average: the plan of step 100 counts 100 times, and the plan of step 1 counts once. So the poor early plans fade. Third, the players take turns: P0 changes first, and then P1 learns against the new plan of P0. With these changes, even the next plan gets close to perfect.
+
+## DCFR
+
+> Take a guess first. After 100 steps, plain CFR has a total regret of −30.17 for a fold with a King after a bet. What total does DCFR have?
+
+The answer is about −0.4.
+
+> A step plays the whole game twice, once for each player, as in CFR+. Then it moves every total closer to 0.
+
+> DCFR is short for discounted CFR. The early plans were poor, so the lessons from them are poor too. CFR keeps them for ever. DCFR lets them fade: after each step, it multiplies every total by a number below 1. A total below 0 is cut in half each time, so an old debt is soon almost gone. A total above 0 loses half after step 1, but only about one part in 1,000 after step 100. In the average, later plans count more than in CFR+: the plan of step 100 counts 10,000 times as much as the plan of step 1. The players take turns, as in CFR+.

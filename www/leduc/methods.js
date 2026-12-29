@@ -106,6 +106,12 @@ function setUpMethod(id, method, beside) {
   draw();
 }
 
+/** The settings are pkcore's, so the page asks for them. */
+function showDiscounts() {
+  const discounts = read(LeducLearner.discounts(), 'LeducLearner.discounts');
+  for (const row of $('dcfr-settings').tBodies[0].rows) row.cells[1].textContent = discounts[row.dataset.setting];
+}
+
 async function boot() {
   setUpGuesses();
   try {
@@ -114,6 +120,7 @@ async function boot() {
     ({ LeducLearner } = wasm);
     reveal('cfr', () => setUpMethod('cfr', 'cfr'));
     reveal('cfr-plus', () => setUpMethod('cfr-plus', 'cfr_plus', 'cfr'));
+    reveal('dcfr', () => { showDiscounts(); setUpMethod('dcfr', 'dcfr', 'cfr'); });
   } catch (e) {
     console.error(e);
     for (const status of document.querySelectorAll('.toy-status')) {
