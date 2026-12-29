@@ -11,7 +11,7 @@ import { chance } from './chance';
 const OPPONENTS = ['habit', 'learner', 'best'];
 
 async function open(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
 }
 
@@ -97,7 +97,7 @@ test('a habit is one card in two of every three rounds, and its beater wins', as
     await expect(page.locator('#plan-text')).toHaveText(`For their next card, in 60 rounds: ${plan}.`);
     // The page's advice must be right for every prize.
     const best = await page.evaluate(async favourite => {
-      const shared = await import('/shared.js' as string);
+      const shared = await import(new URL('shared.js', location.href).href);
       return [1, 2, 3].map(prize => shared.ask('replies', prize, [0, 1, 2].map(c => (c === favourite ? 4 : 1) / 6)).cards);
     }, i);
     expect(best).toEqual([[beaters[i]], [beaters[i]], [beaters[i]]]);
@@ -188,7 +188,7 @@ test('the game and the lessons link to each other', async ({ page }) => {
 });
 
 test('the site says what docs/page.md says', async ({ page }) => {
-  const prose = readFileSync(path.join(__dirname, '..', 'docs', 'page.md'), 'utf8');
+  const prose = readFileSync(path.join(__dirname, '..', '..', 'docs', 'cycle', 'page.md'), 'utf8');
   const lines = prose.split('\n').filter(line => line.startsWith('> ')).map(line => line.slice(2));
   // The game: its opening and each opponent. The lessons: the opening, five rules, five lessons.
   expect(lines).toHaveLength(1 + OPPONENTS.length + 1 + 5 + 5 * 2);
@@ -197,14 +197,14 @@ test('the site says what docs/page.md says', async ({ page }) => {
   const read = async () => { text += ' ' + (await page.locator('body').textContent())!.replace(/\s+/g, ' '); };
   await open(page);
   for (const who of OPPONENTS) { await pick(page, 'who', who); await read(); }
-  await page.goto('/math.html');
+  await page.goto('./math.html');
   await read();
   for (const line of lines) expect(text).toContain(line);
 });
 
 test('without WebAssembly the game says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.locator('.toy-status')).toContainText('could not load');
   await expect(page.locator('.toy-body')).toBeHidden();
   await expect(page.locator('.rules')).toBeVisible();

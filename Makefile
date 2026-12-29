@@ -1,4 +1,11 @@
-.PHONY: default help clean fmt build test lint security-scan docs ayce
+# Every game. Each is a crate in games/<game> and its pages in www/<game>.
+GAMES := cycle
+BUILDS := $(GAMES:%=build-%)
+
+# A browser test that goes missing fails here. Change a number only when you mean to.
+TEST_COUNTS := cycle:39
+
+.PHONY: default help clean fmt build $(BUILDS) test test-count lint security-scan docs ayce
 default: ayce
 
 help:  ## self-documenting: every target with a purpose comment is printed here
@@ -6,30 +13,41 @@ help:  ## self-documenting: every target with a purpose comment is printed here
 
 clean: ## remove build artifacts
 	cargo clean
-	rm -rf www/pkg playwright-report test-results
+	rm -rf www/*/pkg playwright-report test-results
 fmt: ## format all sources
 	cargo fmt
-build: ## build the release WebAssembly into www/pkg
-	wasm-pack build --release --target web --out-dir www/pkg
+build: $(BUILDS) ## build each game's release WebAssembly into www/<game>/pkg
+$(BUILDS): build-%:
+	wasm-pack build games/$* --release --target web --out-dir ../../www/$*/pkg
 test: build node_modules/.package-lock.json ## run the Rust tests, then the browser tests
-	cargo test
+	cargo test --workspace
+	$(MAKE) test-count
 	npx playwright test
 	rm -rf playwright-report
+test-count: node_modules/.package-lock.json ## check that every browser test is still there
+	@for want in $(TEST_COUNTS); do \
+		project=$${want%:*}; \
+		found=$$(npx playwright test --list --project=$$project | sed -n 's/^Total: \([0-9]*\) .*/\1/p'); \
+		if [ "$$found" != "$${want#*:}" ]; then echo "$$project: found '$$found' tests, want $${want#*:}"; exit 1; fi; \
+		echo "OK: $$project has $$found tests"; \
+	done
 lint: ## format check, clippy at pedantic, supply-chain policy, no threads in the browser build
 	cargo fmt --check
-	cargo clippy --all-targets -- -D warnings
+	cargo clippy --workspace --all-targets -- -D warnings
 	cargo deny check
-	@tree="$$(cargo tree -e normal --target wasm32-unknown-unknown)" || exit 1; \
-	if echo "$$tree" | grep -q rayon; then echo "rayon is in the browser build"; exit 1; fi
+	@for game in $(GAMES); do \
+		tree="$$(cargo tree -p pktoy-$$game -e normal --target wasm32-unknown-unknown)" || exit 1; \
+		if echo "$$tree" | grep -q rayon; then echo "rayon is in the browser build of $$game"; exit 1; fi; \
+	done
 security-scan: ## secrets scan (betterleaks) + dependency vulnerability scan
 	./bin/security-scan
 docs: ## build docs, fail on warnings
-	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+	RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 ayce: clean fmt build test lint security-scan docs ## all-you-can-eat: full pre-push sweep
 
 .PHONY: serve test-ui install-playwright
 
-serve: build ## build, then serve the page at http://localhost:8080
+serve: build ## build, then serve the site at http://localhost:8080/<game>/
 	cd www && python3 -m http.server 8080
 
 test-ui: build node_modules/.package-lock.json ## open the Playwright window

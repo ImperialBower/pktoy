@@ -11,7 +11,7 @@ const LESSONS = ['habit', 'prize', 'regret', 'match', 'learn'];
 const CARDS = ['J', 'Q', 'K'];
 
 async function open(page: Page, hash = ''): Promise<void> {
-  await page.goto('/math.html' + hash);
+  await page.goto('./math.html' + hash);
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
 }
 
@@ -93,7 +93,7 @@ test('the reading list has every link of the lessons, once', async ({ page }) =>
 
 test('without WebAssembly the text stays, and each toy says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
-  await page.goto('/math.html');
+  await page.goto('./math.html');
   await expect(page.locator('.toy-status:visible')).toHaveCount(LESSONS.length);
   for (const status of await page.locator('.toy-status').all()) {
     await expect(status).toContainText('could not load');

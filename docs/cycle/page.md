@@ -1,7 +1,7 @@
 # The three-card cycle
 
-The words of the two pages: the game (`www/index.html`), then the lessons
-(`www/math.html`). Each line that starts with `>` must be on the site as it is
+The words of the two pages: the game (`www/cycle/index.html`), then the lessons
+(`www/cycle/math.html`). Each line that starts with `>` must be on the site as it is
 here. A browser test checks that, so change both together.
 
 ## The game

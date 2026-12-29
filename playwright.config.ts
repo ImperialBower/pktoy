@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+
+// The whole repository is served, on a port of its own, so that a test can
+// also reach pages that are not part of the site.
+const PORT = 8081;
+const SITE = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './tests',
@@ -19,15 +23,15 @@ export default defineConfig({
     : [['html', { open: 'never' }]],
 
   use: {
-    baseURL: 'http://localhost:8080',
     // Capture a trace on the first retry so failures are diagnosable.
     trace: 'on-first-retry',
   },
 
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'cycle',
+      testDir: './tests/cycle',
+      use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/cycle/` },
     },
     // Uncomment to add browser coverage:
     // { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
@@ -35,12 +39,12 @@ export default defineConfig({
   ],
 
   webServer: {
-    // Serve the pre-built www/ directory.  Run `make build` before testing.
-    command: 'python3 -m http.server 8080',
-    cwd: path.join(__dirname, 'www'),
-    url: 'http://localhost:8080',
-    // In CI always start fresh; locally reuse an existing server if running.
-    reuseExistingServer: !process.env.CI,
+    // Run `make build` before testing: this serves what is already built.
+    command: `python3 tests/serve.py ${PORT}`,
+    cwd: __dirname,
+    url: `${SITE}/www/`,
+    // Never test a server that was started for something else.
+    reuseExistingServer: false,
     timeout: 10_000,
   },
 });

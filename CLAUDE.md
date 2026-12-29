@@ -14,7 +14,8 @@ Consult `.okf/` for context; write durable learnings back to it (concepts need
 Whenever one of these changes, check the others:
 
 - **Rust:** `rust-toolchain.toml`'s `channel`, `.tool-versions`' `rust` line,
-  `Cargo.toml`'s `rust-version`
+  the root `Cargo.toml`'s `rust-version` (each game takes it, the version and
+  the pkcore pin from there)
 - **Node:** `.tool-versions`' `nodejs` line, `package.json`'s `engines.node`
   (major only), the node feature in `.devcontainer/devcontainer.json`
 - **wasm-pack:** `.github/workflows/ci.yaml`, `.github/workflows/pages.yaml`,
@@ -100,7 +101,7 @@ Whenever one of these changes, check the others:
 ### Page: Rules
 
 - **The kernel knows, the shim passes, the page draws.** No rule, payoff or
-  strategy is worked out in `src/` or in JavaScript.
+  strategy is worked out in a game's shim or in JavaScript.
 - **Keep the shim the same shape as other pages'.** A page that trains asks
   for a step, the regrets at an information set, the current and average
   strategy, and exploitability.
@@ -108,14 +109,14 @@ Whenever one of these changes, check the others:
   then, keep drawing code apart from page logic, so it can be replaced.
 - **Tests name the parts of the page**, not CSS selectors scattered through
   the specs. Keep selectors in one place.
-- **Prose lives in `docs/page.md`** and is shown on the page from there.
+- **Prose lives in `docs/<game>/page.md`** and is shown on the page from there.
 - **Nothing comes from another origin.** Scripts, fonts, styles and widgets
   are served from this site.
 - **No threads in the browser build.** `make lint` fails if `rayon` gets in.
 - **No doc tests.** Cargo does not run them for a `cdylib`-only crate, so the
   doc-test rule above does not apply here. Write a unit test instead.
 
-### This repo: the game lives here
+### The cycle: the game lives here
 
 The three-card cycle exists only to teach, so it is in this repo and not in
 pkcore (pkdocs `concepts/theory-book-concept.md` § 0). For the rules above, it

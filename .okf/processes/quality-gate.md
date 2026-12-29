@@ -11,8 +11,11 @@ timestamp: '2026-12-28T01:07:33Z'
 `make ayce` runs `clean`, `fmt`, `build`, `test`, `lint`, `security-scan` and
 `docs`, in that order. Green means that every one passed.
 
-- `build` makes the release WebAssembly, the same build that deploys.
-- `test` runs the Rust tests, then the browser tests against that build.
+- `build` makes each game's release WebAssembly, the same build that deploys.
+- `test` runs the Rust tests, checks that no browser test is missing
+  (`TEST_COUNTS` in the Makefile), then runs the browser tests against that
+  build. `tests/serve.py` serves them: Python's own server lets 5 connections
+  wait, and a refused script made a page never get ready.
 - `lint` checks the format, clippy, the dependency policy, and that no thread
   pool is in the browser build.
 - `security-scan` runs betterleaks first, then cargo-audit, cargo-deny and npm

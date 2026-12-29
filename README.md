@@ -1,4 +1,4 @@
-[![Build and Test](https://github.com/ImperialBower/pktoy-cycle/actions/workflows/ci.yaml/badge.svg)](https://github.com/ImperialBower/pktoy-cycle/actions/workflows/ci.yaml)
+[![Build and Test](https://github.com/ImperialBower/pktoy/actions/workflows/ci.yaml/badge.svg)](https://github.com/ImperialBower/pktoy/actions/workflows/ci.yaml)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.0-4baaaa.svg)](CODE_OF_CONDUCT.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE-MIT)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square)](LICENSE-APACHE)
@@ -6,20 +6,24 @@
 
 ---
 
-# pktoy-cycle
+# pktoy
 
-**Play:** [the game](https://imperialbower.github.io/pktoy-cycle/), against a
-habit, a learner or the best plan.
+Toy games that teach the math behind poker solvers. A toy game is small enough
+to solve exactly and to check by hand. Each game here has a page to play it
+and a page of short interactive lessons.
 
-**Learn:** [short interactive lessons](https://imperialbower.github.io/pktoy-cycle/math.html) on
-regret matching, the idea behind modern poker solvers, with a three-card game
-of rock-paper-scissors. The five lessons go from why a player must be
-unpredictable to a computer player that learns to be. The plan is
-[EPIC-160](docs/EPIC-160_The_Three_Card_Cycle.md).
+| Game | Play | Learn | What it teaches |
+|---|---|---|---|
+| The three-card cycle | [play](https://imperialbower.github.io/pktoy/cycle/) | [lessons](https://imperialbower.github.io/pktoy/cycle/math.html) | Regret matching: from why a player must be unpredictable to a computer player that learns to be |
 
-It comes before [pktoy-kuhn](https://github.com/ImperialBower/pktoy-kuhn) and
-[pktoy-leduc](https://github.com/ImperialBower/pktoy-leduc), which teach the
-same ideas on real, small poker games.
+[Kuhn poker](https://github.com/ImperialBower/pktoy-kuhn) and
+[Leduc hold'em](https://github.com/ImperialBower/pktoy-leduc) are next. They
+move in from repositories of their own; the steps are in the
+[move plan](docs/pktoy-move-plan.md).
+
+Each game is a Rust crate in `games/<game>`, with its pages in `www/<game>` and
+its browser tests in `tests/<game>`. Each page loads only its own game's
+WebAssembly.
 
 ## How to use
 
@@ -29,9 +33,9 @@ You need [Rust](https://rustup.rs),
 [betterleaks](https://github.com/betterleaks/betterleaks).
 
 ```bash
-git clone https://github.com/ImperialBower/pktoy-cycle
-cd pktoy-cycle
-make serve    # then open http://localhost:8080
+git clone https://github.com/ImperialBower/pktoy
+cd pktoy
+make serve    # then open http://localhost:8080/cycle/
 make ayce     # every check
 ```
 

@@ -1,4 +1,4 @@
-# Contributing to pktoy-cycle
+# Contributing to pktoy
 
 Thank you for your interest in contributing! Please take a moment to read these guidelines before submitting a pull request.
 

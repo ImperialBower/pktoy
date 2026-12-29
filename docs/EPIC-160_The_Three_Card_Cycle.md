@@ -1,5 +1,9 @@
 # EPIC-160: The Three-Card Cycle (CYCLE)
 
+> **Moved 28 December 2026** from `pktoy-cycle` to `pktoy`. The text below keeps
+> the old paths: `src/` is now `games/cycle/src/`, `www/` is `www/cycle/`,
+> `tests/` is `tests/cycle/`, and `docs/page.md` is `docs/cycle/page.md`.
+
 *Numbered in pkdocs
 [`epic-numbering.md`](https://github.com/ImperialBower/pkdocs/blob/main/reference/epic-numbering.md).*
 

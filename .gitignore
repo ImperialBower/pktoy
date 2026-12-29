@@ -1,6 +1,6 @@
 /target
 /node_modules/
-/www/pkg/
+/www/*/pkg/
 /playwright-report/
 /test-results/
 .idea/

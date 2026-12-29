@@ -2,7 +2,7 @@
 okf_version: '0.1'
 ---
 
-# pktoy-cycle
+# pktoy
 
 * [Getting started](getting-started.md) - what this repository is, and where to look first.
 * [Toolchain](decisions/toolchain.md) - which tools it uses, and why.

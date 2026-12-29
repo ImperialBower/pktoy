@@ -1,4 +1,4 @@
-# AI Bill of Materials — pktoy-cycle
+# AI Bill of Materials — pktoy
 
 This file declares how AI assistance is used in this repository, so
 consumers and contributors can see it at a glance. Keep it current: when a
