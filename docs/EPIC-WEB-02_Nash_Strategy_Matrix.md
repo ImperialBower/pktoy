@@ -1,5 +1,9 @@
 # EPIC-WEB-02: Full Nash Strategy Matrix Panel
 
+> **Moved 28 December 2026** from `pktoy-kuhn` to `pktoy`. The text below keeps
+> the old paths: `src/` is now `games/kuhn/src/`, `www/` is `www/kuhn/`,
+> `tests/` is `tests/kuhn/`.
+
 **Status: Complete**
 **Depends on:** EPIC-WEB-01 (requires `KuhnStrategy` wired in the shim)
 

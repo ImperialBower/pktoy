@@ -15,10 +15,10 @@ and a page of short interactive lessons.
 | Game | Play | Learn | What it teaches |
 |---|---|---|---|
 | The three-card cycle | [play](https://imperialbower.github.io/pktoy/cycle/) | [lessons](https://imperialbower.github.io/pktoy/cycle/math.html) | Regret matching: from why a player must be unpredictable to a computer player that learns to be |
+| [Kuhn poker](docs/kuhn/README.md) | [play](https://imperialbower.github.io/pktoy/kuhn/) | [lessons](https://imperialbower.github.io/pktoy/kuhn/math.html) | What a bluff costs, indifference, best response, and CFR one step at a time |
 | [Leduc hold'em](docs/leduc/README.md) | [play](https://imperialbower.github.io/pktoy/leduc/) | [lessons](https://imperialbower.github.io/pktoy/leduc/math.html) | Size, the price of a call, what a game is worth, and CFR beside CFR+ |
 
-[Kuhn poker](https://github.com/ImperialBower/pktoy-kuhn) is next. It moves in
-from a repository of its own; the steps are in the
+The games came from repositories of their own; the steps are in the
 [move plan](docs/pktoy-move-plan.md).
 
 Each game is a Rust crate in `games/<game>`, with its pages in `www/<game>` and

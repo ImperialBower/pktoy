@@ -5,3 +5,4 @@
 * **Update**: The site now has a game (`www/index.html`) and the five lessons of EPIC-160 (`www/math.html`). The game is in `src/cycle.rs` and its JSON shim in `src/math.rs`.
 * **Update**: pktoy-cycle became the first game of `pktoy`, a workspace. Its code is in `games/cycle/src/`, its pages in `www/cycle/`. Older entries name the old paths.
 * **Update**: Leduc moved in from pktoy-leduc, as `games/leduc/`, `www/leduc/` and `tests/leduc/`.
+* **Update**: Kuhn moved in from pktoy-kuhn, as `games/kuhn/`, `www/kuhn/` and `tests/kuhn/`. The three games now share one repository.

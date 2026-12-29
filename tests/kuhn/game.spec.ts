@@ -20,7 +20,7 @@ import { DEALS, mockRandom, waitForBoot, waitForTurn } from './helpers';
 
 test.describe('page load', () => {
   test('shows Deal button and initial status after WASM boots', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#btn-deal')).toBeVisible();
     await expect(page.locator('#btn-deal')).toHaveText('Deal');
@@ -28,7 +28,7 @@ test.describe('page load', () => {
   });
 
   test('score counters start at zero', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#sc-wins')).toHaveText('0');
     await expect(page.locator('#sc-losses')).toHaveText('0');
@@ -36,7 +36,7 @@ test.describe('page load', () => {
   });
 
   test('both cards are face-down before the first deal', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#card-p0')).toHaveClass(/face-down/);
     await expect(page.locator('#card-p1')).toHaveClass(/face-down/);
@@ -48,7 +48,7 @@ test.describe('page load', () => {
 test.describe('dealing', () => {
   test('P0 card is face-up, P1 card is face-down after deal', async ({ page }) => {
     await mockRandom(page, [DEALS[0].rand]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -58,7 +58,7 @@ test.describe('dealing', () => {
   });
 
   test('Check and Bet buttons appear after deal', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -68,7 +68,7 @@ test.describe('dealing', () => {
 
   test('P0=J card has .jack class and shows "J"', async ({ page }) => {
     await mockRandom(page, [DEALS[0].rand]); // P0=J
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -78,7 +78,7 @@ test.describe('dealing', () => {
 
   test('P0=Q card has .queen class and shows "Q"', async ({ page }) => {
     await mockRandom(page, [DEALS[2].rand]); // P0=Q
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -88,7 +88,7 @@ test.describe('dealing', () => {
 
   test('P0=K card has .king class and shows "K"', async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand]); // P0=K
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -97,7 +97,7 @@ test.describe('dealing', () => {
   });
 
   test('pot starts at 2 after deal', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -105,7 +105,7 @@ test.describe('dealing', () => {
   });
 
   test('history row is empty after deal', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
 
@@ -118,7 +118,7 @@ test.describe('dealing', () => {
 test.describe('K-J: P0 bets, P1 folds (deterministic)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand, 0.5]); // P0=K, P1=J, AI rand irrelevant
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
   });
@@ -174,7 +174,7 @@ test.describe('K-J: P0 bets, P1 folds (deterministic)', () => {
 test.describe('J-K: P0 bets, P1 calls (deterministic showdown)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRandom(page, [DEALS[1].rand, 0.5]); // P0=J, P1=K, AI rand irrelevant
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
   });
@@ -212,7 +212,7 @@ test.describe('J-K: P0 bets, P1 calls (deterministic showdown)', () => {
 test.describe('K-Q: P0 checks, P1 checks back (deterministic showdown)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRandom(page, [DEALS[5].rand, 0.5]); // P0=K, P1=Q
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
   });
@@ -241,7 +241,7 @@ test.describe('K-Q: P0 checks, P1 checks back (deterministic showdown)', () => {
 test.describe('Q-J: P0 bets, P1 folds (deterministic)', () => {
   test.beforeEach(async ({ page }) => {
     await mockRandom(page, [DEALS[2].rand, 0.5]); // P0=Q, P1=J
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
   });
@@ -258,7 +258,7 @@ test.describe('Q-J: P0 bets, P1 folds (deterministic)', () => {
 test.describe('Q-K: P0 checks, P1 always bets back, P0 gets second decision', () => {
   test.beforeEach(async ({ page }) => {
     await mockRandom(page, [DEALS[3].rand, 0.5]); // P0=Q, P1=K
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.click('#btn-deal');
   });
@@ -308,7 +308,7 @@ test.describe('score accumulates across hands', () => {
     // Hand 1: P0=K, P1=J → P0 bets, P1 folds → +1
     // Hand 2: P0=J, P1=K → P0 bets, P1 calls, showdown J<K → -2
     await mockRandom(page, [DEALS[4].rand, 0.5, DEALS[1].rand, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
 
     await page.click('#btn-deal');
@@ -326,7 +326,7 @@ test.describe('score accumulates across hands', () => {
 
   test('history clears between hands', async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand, 0.5, DEALS[4].rand, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
 
     await page.click('#btn-deal');
@@ -340,7 +340,7 @@ test.describe('score accumulates across hands', () => {
 
   test('P1 card goes face-down again on the next deal', async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand, 0.5, DEALS[4].rand, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
 
     await page.click('#btn-deal');

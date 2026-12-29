@@ -57,21 +57,21 @@ function actionInRow(row: Locator, action: string): Locator {
 
 test.describe('panel visibility', () => {
   test('panel is collapsed by default', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     // <details> is closed → strategy-body content not visible
     await expect(page.locator('#strategy-body')).not.toBeVisible();
   });
 
   test('clicking the summary expands the panel', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await expect(page.locator('#strategy-body')).toBeVisible();
   });
 
   test('clicking the summary again collapses the panel', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await page.locator('#strategy-wrap summary').click();
@@ -79,7 +79,7 @@ test.describe('panel visibility', () => {
   });
 
   test('alpha note in header shows 1/3 at default slider', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#strategy-alpha-note')).toContainText('1/3');
   });
@@ -89,7 +89,7 @@ test.describe('panel visibility', () => {
 
 test.describe('table content at default alpha (0.333)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click(); // open panel
   });
@@ -155,7 +155,7 @@ test.describe('table content at default alpha (0.333)', () => {
 
 test.describe('table content at alpha = 0', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#alpha-slider').fill('0');
     await page.locator('#alpha-slider').dispatchEvent('input');
@@ -190,7 +190,7 @@ test.describe('table content at alpha = 0', () => {
 
 test.describe('live slider update', () => {
   test('P0-opening J Bet probability tracks alpha slider', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
 
@@ -209,7 +209,7 @@ test.describe('live slider update', () => {
 test.describe('active row highlighting', () => {
   test('P0=K opening row is highlighted after deal', async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand]); // P0=K
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
 
@@ -222,7 +222,7 @@ test.describe('active row highlighting', () => {
 
   test('highlight clears after P0 acts (AI is thinking)', async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand, 0.5]); // P0=K, P1=J
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
 
@@ -235,7 +235,7 @@ test.describe('active row highlighting', () => {
 
   test('highlight clears after hand ends', async ({ page }) => {
     await mockRandom(page, [DEALS[4].rand, 0.5]); // P0=K, P1=J — fold
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
 
@@ -248,7 +248,7 @@ test.describe('active row highlighting', () => {
 
   test('check-bet row highlighted for P0 second decision', async ({ page }) => {
     await mockRandom(page, [DEALS[3].rand, 0.5]); // P0=Q, P1=K always bets back
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
 

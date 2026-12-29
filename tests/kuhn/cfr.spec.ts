@@ -50,28 +50,28 @@ function cfrActionPct(
 
 test.describe('CFR panel visibility', () => {
   test('panel is collapsed by default', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#cfr-wrap')).not.toHaveAttribute('open');
     await expect(page.locator('#cfr-body .cfr-section')).toHaveCount(0);
   });
 
   test('Run and Step buttons are enabled after boot', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#cfr-run')).not.toBeDisabled();
     await expect(page.locator('#cfr-step')).not.toBeDisabled();
   });
 
   test('idle message shown before first Run', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await expect(page.locator('.cfr-idle')).toBeVisible();
   });
 
   test('panel opens and closes on click', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await expect(page.locator('#cfr-wrap')).toHaveAttribute('open', '');
@@ -84,7 +84,7 @@ test.describe('CFR panel visibility', () => {
 
 test.describe('Run button', () => {
   test('renders comparison table after click', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -93,7 +93,7 @@ test.describe('Run button', () => {
   });
 
   test('shows exploitability value', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -104,7 +104,7 @@ test.describe('Run button', () => {
   });
 
   test('shows iteration badge', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -112,7 +112,7 @@ test.describe('Run button', () => {
   });
 
   test('shows both Learned and Nash column headers', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -125,7 +125,7 @@ test.describe('Run button', () => {
 
 test.describe('exploitability thresholds', () => {
   test('1 000 iterations: exploitability < 0.05 (yellow or green)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-preset').selectOption('1000');
@@ -140,7 +140,7 @@ test.describe('exploitability thresholds', () => {
   });
 
   test('100 000 iterations: exploitability < 0.002 (green)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-preset').selectOption('100000');
@@ -157,7 +157,7 @@ test.describe('exploitability thresholds', () => {
   test('100 iterations: exploitability is not yet converged (not green)', async ({ page }) => {
     // Kuhn CFR is small enough that 100 iterations often lands in yellow (< 0.05).
     // We simply verify it has not reached the fully-converged green threshold (< 0.005).
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-preset').selectOption('100');
@@ -176,7 +176,7 @@ test.describe('exploitability thresholds', () => {
 
 test.describe('Nash column values (the equilibrium at the learned alpha)', () => {
   test('P0(J) opening — Nash Bet equals the learned Bet', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -186,7 +186,7 @@ test.describe('Nash column values (the equilibrium at the learned alpha)', () =>
   });
 
   test('column heading names the learned alpha', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -197,7 +197,7 @@ test.describe('Nash column values (the equilibrium at the learned alpha)', () =>
   });
 
   test('P0(Q) opening — Nash Bet = 0.0%', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -206,7 +206,7 @@ test.describe('Nash column values (the equilibrium at the learned alpha)', () =>
   });
 
   test('P1(K) after P0 checks — Nash Bet = 100.0%', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -215,7 +215,7 @@ test.describe('Nash column values (the equilibrium at the learned alpha)', () =>
   });
 
   test('P1(J) after P0 bets — Nash Fold = 100.0%', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#cfr-wrap summary').click();
     await page.locator('#cfr-run').click();
@@ -228,7 +228,7 @@ test.describe('Nash column values (the equilibrium at the learned alpha)', () =>
 
 test.describe('Step button animation', () => {
   test('step-through ends with 100 000-iteration result', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     // Step auto-opens the panel and animates through 100/1k/10k/100k
     await page.locator('#cfr-step').click();
@@ -250,7 +250,7 @@ test.describe('Step button animation', () => {
   });
 
   test('step-through auto-opens the panel', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     // Panel starts closed
     await expect(page.locator('#cfr-wrap')).not.toHaveAttribute('open');
@@ -272,7 +272,7 @@ test.describe('Step button animation', () => {
 
 test('no horizontal overflow with CFR panel open at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto('/');
+  await page.goto('./');
   await waitForBoot(page);
   await page.locator('#cfr-wrap summary').click();
   await page.locator('#cfr-run').click();

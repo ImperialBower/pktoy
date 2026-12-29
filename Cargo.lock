@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "pktoy-cycle"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "pkcore",
  "serde",
@@ -277,8 +277,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "pktoy-kuhn"
+version = "0.7.0"
+dependencies = [
+ "console_error_panic_hook",
+ "pkcore",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "pktoy-leduc"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "console_error_panic_hook",
  "pkcore",

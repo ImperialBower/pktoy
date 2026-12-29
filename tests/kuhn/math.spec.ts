@@ -8,7 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { waitForBoot } from './helpers';
 
 async function openMath(page: Page): Promise<void> {
-  await page.goto('/math.html');
+  await page.goto('./math.html');
   await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
 }
 
@@ -31,7 +31,7 @@ test('the page loads with no errors', async ({ page }) => {
 });
 
 test('the trainer and the math page link to each other', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await waitForBoot(page);
   await page.getByRole('link', { name: 'Learn the math' }).click();
   await expect(page).toHaveURL(/\/math\.html$/);
@@ -62,7 +62,7 @@ test('each derivation starts closed', async ({ page }) => {
 
 test('without WASM the text stays and each toy says it failed', async ({ page }) => {
   await page.route('**/*.wasm', route => route.abort());
-  await page.goto('/math.html');
+  await page.goto('./math.html');
   await expect(page.locator('.toy-status:visible')).toHaveCount(7);
   for (const status of await page.locator('.toy-status').all()) {
     await expect(status).toContainText('could not load');
@@ -100,7 +100,8 @@ test('the reading list has every resource once, and every link is safe', async (
   const listed = await hrefs('#resources a');
   expect(listed).toHaveLength(18);
   expect(new Set(listed).size).toBe(18);
-  expect(listed.filter(href => !href.startsWith('https://'))).toEqual([]);
+  // `../` is another game of this site; tests/site checks that it opens.
+  expect(listed.filter(href => !/^(https:\/\/|\.\.\/)/.test(href))).toEqual([]);
   for (const href of await hrefs('.read-more a')) expect(listed).toContain(href);
 });
 
@@ -417,7 +418,7 @@ test.describe('lesson 6, break it', () => {
 
   for (const bad of ['1,2,3', '99,0,0,0,0,0,0,0,0,0,0,0', 'a,0,0,0,0,0,0,0,0,0,0,0', ',,,,,,,,,,,']) {
     test(`a bad address is ignored: ${bad}`, async ({ page }) => {
-      await page.goto('/math.html#mix=' + bad);
+      await page.goto('./math.html#mix=' + bad);
       await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
       await expect(page.locator('#leaks-gap')).toHaveText('0.0000');
     });

@@ -28,7 +28,7 @@ The trainer lets you:
   betting spot.
 
 It is the bigger brother of
-[pktoy-kuhn](https://github.com/ImperialBower/pktoy-kuhn).
+[Kuhn poker](../kuhn/README.md).
 
 All rules, payoffs and strategies come from pkcore, and so does every number
 in the lessons. The page only draws them.
@@ -48,7 +48,7 @@ pass, and how to run them against a different one.
   Southey et al., 2005. The paper that introduced the game.
 - [A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning](https://arxiv.org/abs/1711.00832):
   Lanctot et al., 2017. Gives the value of the game.
-- [The math behind Kuhn poker](https://imperialbower.github.io/pktoy-kuhn/math.html):
+- [The math behind Kuhn poker](https://imperialbower.github.io/pktoy/kuhn/math.html):
   the same kind of lessons for the smaller game.
 - [AI Poker Tutorial](https://chisness.github.io/2020-07-05/ai-poker-tutorial):
   Max Chiswick. The rules of Kuhn and Leduc with the same stakes as here, then

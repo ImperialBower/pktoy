@@ -31,20 +31,20 @@ test.describe('375 px viewport (iPhone SE)', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
   test('no horizontal overflow on initial load', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
   test('strategy panel is collapsed by default', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#strategy-wrap')).not.toHaveAttribute('open');
     await expect(page.locator('#strategy-body')).not.toBeVisible();
   });
 
   test('strategy panel opens and closes on tap', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
 
     // Open
@@ -58,7 +58,7 @@ test.describe('375 px viewport (iPhone SE)', () => {
   });
 
   test('no horizontal overflow when strategy panel is open', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await expect(page.locator('#strategy-body')).toBeVisible();
@@ -66,21 +66,21 @@ test.describe('375 px viewport (iPhone SE)', () => {
   });
 
   test('all 12 strategy rows are present when expanded', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await expect(page.locator('.st-card-row')).toHaveCount(12);
   });
 
   test('all 4 section headers are visible when expanded', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await expect(page.locator('.st-section-header')).toHaveCount(4);
   });
 
   test('strategy rows update when alpha slider moves', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
 
@@ -103,7 +103,7 @@ test.describe('375 px viewport (iPhone SE)', () => {
   });
 
   test('game table is visible above the fold', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     // .table should be within the first screenful
     const tableBounds = await page.locator('.table').boundingBox();
@@ -119,13 +119,13 @@ test.describe('320 px viewport (narrow)', () => {
   test.use({ viewport: { width: 320, height: 568 } });
 
   test('no horizontal overflow on initial load', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
   test('no horizontal overflow when strategy panel is open', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await expect(page.locator('#strategy-body')).toBeVisible();
@@ -133,7 +133,7 @@ test.describe('320 px viewport (narrow)', () => {
   });
 
   test('all 12 strategy rows render without clipping', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#strategy-wrap summary').click();
     await expect(page.locator('.st-card-row')).toHaveCount(12);
@@ -150,7 +150,7 @@ test.describe('320 px viewport (narrow)', () => {
   });
 
   test('strategy panel collapsed by default', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#strategy-body')).not.toBeVisible();
   });

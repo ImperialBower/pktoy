@@ -1,14 +1,14 @@
-# pktoy-kuhn
+# Kuhn poker
 
 Interactive Kuhn poker trainer powered by [pkcore](https://github.com/ImperialBower/pkcore) + WebAssembly.
 
-New to game theory? Start with [the three-card cycle](https://imperialbower.github.io/pktoy-cycle/math.html), five lessons on a game with no betting.
+New to game theory? Start with [the three-card cycle](https://imperialbower.github.io/pktoy/cycle/math.html), five lessons on a game with no betting.
 
-Ready for a bigger game? Try [pktoy-leduc](https://github.com/ImperialBower/pktoy-leduc), the same idea for Leduc hold'em.
+Ready for a bigger game? Try [Leduc hold'em](../leduc/README.md).
 
-**Play:** [the trainer](https://imperialbower.github.io/pktoy-kuhn/)
+**Play:** [the trainer](https://imperialbower.github.io/pktoy/kuhn/)
 
-**Learn:** [the math behind the game](https://imperialbower.github.io/pktoy-kuhn/math.html), seven short interactive lessons:
+**Learn:** [the math behind the game](https://imperialbower.github.io/pktoy/kuhn/math.html), seven short interactive lessons:
 
 1. How big is the game?
 2. What is a hand worth?
@@ -17,6 +17,11 @@ Ready for a bigger game? Try [pktoy-leduc](https://github.com/ImperialBower/pkto
 5. Is there one right answer?
 6. Break it
 7. How does a computer learn it?
+
+## Run it
+
+The [README](../../README.md) of this repository says how to run and test the
+site. `make serve` puts the trainer at <http://localhost:8080/kuhn/>.
 
 ## Kuhn Poker Resources
 
@@ -29,11 +34,4 @@ Ready for a bigger game? Try [pktoy-leduc](https://github.com/ImperialBower/pkto
 - [Building a Poker AI Part 6: Beating Kuhn Poker with CFR Using Python](https://ai.plainenglish.io/building-a-poker-ai-part-6-beating-kuhn-poker-with-cfr-using-python-1b4172a6ab2d) — Step-by-step CFR implementation in Python
 - [Counterfactual Regret Minimization on Kuhn Poker — labml.ai](https://nn.labml.ai/cfr/kuhn/index.html) — Annotated CFR implementation with inline explanations
 
-## License
-
-Licensed under either of
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT license ([LICENSE-MIT](LICENSE-MIT))
-
-at your option. Versions before 0.3.0 were licensed under GPL-3.0-or-later.
+Kuhn versions before 0.3.0 were licensed under GPL-3.0-or-later.

@@ -42,14 +42,14 @@ async function dealInP1Mode(page: Parameters<typeof waitForBoot>[0]) {
 
 test.describe('role toggle', () => {
   test('P0 button is active by default', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await expect(page.locator('#role-p0')).toHaveClass(/active/);
     await expect(page.locator('#role-p1')).not.toHaveClass(/active/);
   });
 
   test('clicking P1 activates P1 button and deactivates P0', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#role-p1').click();
     await expect(page.locator('#role-p1')).toHaveClass(/active/);
@@ -57,14 +57,14 @@ test.describe('role toggle', () => {
   });
 
   test('subtitle updates to "You are P1, AI is P0" when P1 mode selected', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#role-p1').click();
     await expect(page.locator('#subtitle')).toContainText('You are P1, AI is P0');
   });
 
   test('player labels swap when entering P1 mode', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#role-p1').click();
     await expect(page.locator('#label-top')).toHaveText('You (P1)');
@@ -72,7 +72,7 @@ test.describe('role toggle', () => {
   });
 
   test('clicking P0 button restores default labels', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await page.locator('#role-p1').click();
     await page.locator('#role-p0').click();
@@ -86,7 +86,7 @@ test.describe('role toggle', () => {
 test.describe('card visibility in P1 mode', () => {
   test('top card (P1 = user) is face-up after deal', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -96,7 +96,7 @@ test.describe('card visibility in P1 mode', () => {
 
   test('bottom card (P0 = AI) is face-down during hand', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -106,7 +106,7 @@ test.describe('card visibility in P1 mode', () => {
   test('top card shows the correct P1 rank', async ({ page }) => {
     // mockRandom: deal index 2 → p0=Q, p1=J; second value for AI's opening action
     await mockRandom(page, [0.350, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -116,7 +116,7 @@ test.describe('card visibility in P1 mode', () => {
 
   test('AI card (P0) is revealed at showdown', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]); // p0=K, P0 bets → user sees Call/Fold
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -131,7 +131,7 @@ test.describe('card visibility in P1 mode', () => {
 test.describe('AI (P0) acts first in P1 mode', () => {
   test('action chip appears after deal (AI opened)', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]); // p0=Q → AI checks
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -140,7 +140,7 @@ test.describe('AI (P0) acts first in P1 mode', () => {
 
   test('user sees exactly two action buttons after AI opens', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -149,7 +149,7 @@ test.describe('AI (P0) acts first in P1 mode', () => {
 
   test('P0 checks: user sees Check and Bet buttons', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]); // p0=Q always checks
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -159,7 +159,7 @@ test.describe('AI (P0) acts first in P1 mode', () => {
 
   test('P0 bets: user sees Call and Fold buttons', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]); // p0=K always bets
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -173,7 +173,7 @@ test.describe('AI (P0) acts first in P1 mode', () => {
 test.describe('GTO hint panel in P1 mode', () => {
   test('hint panel visible after user acts as P1', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]); // p0=K bets; user faces Call/Fold
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -184,7 +184,7 @@ test.describe('GTO hint panel in P1 mode', () => {
 
   test('hint panel shows probability rows after user acts', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -204,7 +204,7 @@ test.describe('score tracking from P1 perspective', () => {
     // then AI (P0) faces Check,Bet with Q: rand 0.1 → check order-dependent fold/call
     // We accept either outcome and just verify win/loss flips correctly.
     await mockRandom(page, [0.350, 0.5, 0.1]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -218,7 +218,7 @@ test.describe('score tracking from P1 perspective', () => {
 
   test('chips reset to 0 when switching from P1 to P0 mode', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]); // p0=K bets; user folds → P1 loses
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -239,7 +239,7 @@ test.describe('score tracking from P1 perspective', () => {
 
 test.describe('mode switch mid-hand', () => {
   test('switching to P1 mode while hand is in progress resets cleanly', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     // Start a hand in P0 mode and make one move
     await page.locator('#btn-deal').click();
@@ -257,7 +257,7 @@ test.describe('mode switch mid-hand', () => {
 
   test('switching back to P0 mode mid-P1-hand resets cleanly', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]);
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -276,7 +276,7 @@ test.describe('all five Kuhn poker paths reachable in P1 mode', () => {
   // Path 1: P0 checks, P1 checks → Check-Check
   test('path: Check-Check (P0 checks, P1 checks)', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5]); // p0=Q always checks
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -289,7 +289,7 @@ test.describe('all five Kuhn poker paths reachable in P1 mode', () => {
   // Path 4: P0 bets, P1 calls → Bet-Call
   test('path: Bet-Call (P0 bets, P1 calls)', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]); // p0=K always bets
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -302,7 +302,7 @@ test.describe('all five Kuhn poker paths reachable in P1 mode', () => {
   // Path 5: P0 bets, P1 folds → Bet-Fold
   test('path: Bet-Fold (P0 bets, P1 folds)', async ({ page }) => {
     await mockRandom(page, [0.683, 0.5]); // p0=K always bets
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -315,7 +315,7 @@ test.describe('all five Kuhn poker paths reachable in P1 mode', () => {
   // Path 2 or 3: P0 checks, P1 bets → P0 responds (Call or Fold)
   test('path: Check-Bet-* (P0 checks, P1 bets, P0 responds)', async ({ page }) => {
     await mockRandom(page, [0.350, 0.5, 0.5]); // p0=Q checks; P1 bets; P0 responds
-    await page.goto('/');
+    await page.goto('./');
     await waitForBoot(page);
     await enableP1Mode(page);
     await dealInP1Mode(page);
@@ -334,7 +334,7 @@ test.describe('all five Kuhn poker paths reachable in P1 mode', () => {
 
 test('AI strategy panel shows P0 probabilities after AI opens', async ({ page }) => {
   await mockRandom(page, [0.350, 0.5]);
-  await page.goto('/');
+  await page.goto('./');
   await waitForBoot(page);
   await enableP1Mode(page);
   await dealInP1Mode(page);
@@ -347,7 +347,7 @@ test('AI strategy panel shows P0 probabilities after AI opens', async ({ page })
 
 test('complete hand in P1 mode: deal, play, deal again', async ({ page }) => {
   await mockRandom(page, [0.683, 0.5, 0.683, 0.5]); // two hands: p0=K bets
-  await page.goto('/');
+  await page.goto('./');
   await waitForBoot(page);
   await enableP1Mode(page);
 
@@ -370,7 +370,7 @@ test('complete hand in P1 mode: deal, play, deal again', async ({ page }) => {
 test('no horizontal overflow in P1 mode at 375px', async ({ page }) => {
   await mockRandom(page, [0.683, 0.5]);
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto('/');
+  await page.goto('./');
   await waitForBoot(page);
   await enableP1Mode(page);
   await dealInP1Mode(page);

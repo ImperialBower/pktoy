@@ -78,7 +78,7 @@ fn sample_action(probs: &[(KuhnAction, f64)], rand: f64) -> KuhnAction {
         }
     }
     // Fallback for floating-point edge cases (e.g. rand ≈ 1.0).
-    probs.last().map(|(a, _)| *a).unwrap_or(KuhnAction::Check)
+    probs.last().map_or(KuhnAction::Check, |(a, _)| *a)
 }
 
 // ── JSON types ────────────────────────────────────────────────────────────────
@@ -189,6 +189,7 @@ impl LearnedAlpha {
 ///
 /// Returns JSON: `{ p0_card, p1_card, legal_actions }`
 #[wasm_bindgen]
+#[must_use]
 pub fn deal(rand: f64) -> String {
     const DEALS: [(KuhnCard, KuhnCard); 6] = [
         (KuhnCard::Jack, KuhnCard::Queen),
@@ -198,10 +199,15 @@ pub fn deal(rand: f64) -> String {
         (KuhnCard::King, KuhnCard::Jack),
         (KuhnCard::King, KuhnCard::Queen),
     ];
+    // The floor of a number in [0, 6), held to the last deal.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let idx = ((rand * 6.0).floor() as usize).min(5);
     let (p0, p1) = DEALS[idx];
 
-    let state = KuhnState::new(p0, p1).expect("all DEALS pairs are distinct");
+    let state = match KuhnState::new(p0, p1) {
+        Ok(s) => s,
+        Err(e) => return err(&format!("Invalid deal: {e}")),
+    };
     let legal_actions = state
         .legal_actions()
         .iter()
@@ -220,22 +226,19 @@ pub fn deal(rand: f64) -> String {
 ///
 /// Returns JSON: `{ history, is_terminal, payoff?, legal_actions? }`
 #[wasm_bindgen]
+#[must_use]
 pub fn apply_action(p0_card: &str, p1_card: &str, history: &str, action: &str) -> String {
-    let p0 = match parse_card(p0_card) {
-        Some(c) => c,
-        None => return err(&format!("Invalid card '{p0_card}'")),
+    let Some(p0) = parse_card(p0_card) else {
+        return err(&format!("Invalid card '{p0_card}'"));
     };
-    let p1 = match parse_card(p1_card) {
-        Some(c) => c,
-        None => return err(&format!("Invalid card '{p1_card}'")),
+    let Some(p1) = parse_card(p1_card) else {
+        return err(&format!("Invalid card '{p1_card}'"));
     };
-    let hist = match parse_history(history) {
-        Some(h) => h,
-        None => return err(&format!("Invalid history '{history}'")),
+    let Some(hist) = parse_history(history) else {
+        return err(&format!("Invalid history '{history}'"));
     };
-    let act = match parse_action(action) {
-        Some(a) => a,
-        None => return err(&format!("Invalid action '{action}'")),
+    let Some(act) = parse_action(action) else {
+        return err(&format!("Invalid action '{action}'"));
     };
 
     // Reconstruct state at the current history position by replaying actions.
@@ -290,16 +293,15 @@ pub fn apply_action(p0_card: &str, p1_card: &str, history: &str, action: &str) -
 ///
 /// Returns JSON: `{ action, probabilities: [{action, prob}] }`
 #[wasm_bindgen]
+#[must_use]
 pub fn gto_action(p1_card: &str, history: &str, alpha: f64, rand: f64) -> String {
     let alpha = alpha.clamp(0.0, 1.0 / 3.0);
 
-    let card = match parse_card(p1_card) {
-        Some(c) => c,
-        None => return err(&format!("Invalid card '{p1_card}'")),
+    let Some(card) = parse_card(p1_card) else {
+        return err(&format!("Invalid card '{p1_card}'"));
     };
-    let hist = match parse_history(history) {
-        Some(h) => h,
-        None => return err(&format!("Invalid history '{history}'")),
+    let Some(hist) = parse_history(history) else {
+        return err(&format!("Invalid history '{history}'"));
     };
 
     let strategy = match KuhnStrategy::gto(alpha) {
@@ -338,16 +340,15 @@ pub fn gto_action(p1_card: &str, history: &str, alpha: f64, rand: f64) -> String
 ///
 /// Returns JSON: `{ probabilities: [{action, prob}] }`
 #[wasm_bindgen]
+#[must_use]
 pub fn p0_hint(p0_card: &str, history: &str, alpha: f64) -> String {
     let alpha = alpha.clamp(0.0, 1.0 / 3.0);
 
-    let card = match parse_card(p0_card) {
-        Some(c) => c,
-        None => return err(&format!("Invalid card '{p0_card}'")),
+    let Some(card) = parse_card(p0_card) else {
+        return err(&format!("Invalid card '{p0_card}'"));
     };
-    let hist = match parse_history(history) {
-        Some(h) => h,
-        None => return err(&format!("Invalid history '{history}'")),
+    let Some(hist) = parse_history(history) else {
+        return err(&format!("Invalid history '{history}'"));
     };
 
     let strategy = match KuhnStrategy::gto(alpha) {
@@ -380,6 +381,7 @@ pub fn p0_hint(p0_card: &str, history: &str, alpha: f64) -> String {
 ///
 /// Returns JSON: `{ rows: [{ player, history, card, probabilities: [{action, prob}] }] }`
 #[wasm_bindgen]
+#[must_use]
 pub fn full_strategy_table(alpha: f64) -> String {
     let alpha = alpha.clamp(0.0, 1.0 / 3.0);
     let strategy = match KuhnStrategy::gto(alpha) {
@@ -393,7 +395,9 @@ pub fn full_strategy_table(alpha: f64) -> String {
 
     let mut rows = Vec::with_capacity(12);
     for &(player, hist_str) in groups {
-        let hist = parse_history(hist_str).expect("static history string is always valid");
+        let Some(hist) = parse_history(hist_str) else {
+            return err(&format!("Invalid history '{hist_str}'"));
+        };
         for &card in &cards {
             let info_set = KuhnInfoSet::new(card, hist.clone());
             let probs = strategy.action_probs(&info_set);
@@ -424,6 +428,7 @@ pub fn full_strategy_table(alpha: f64) -> String {
 /// Returns JSON:
 /// `{ iterations, exploitability, alpha, rows: [{ player, history, card, learned, nash }] }`
 #[wasm_bindgen]
+#[must_use]
 pub fn run_cfr(iterations: u32) -> String {
     let mut cfr = KuhnCfr::new();
     if let Err(e) = cfr.train(iterations) {
@@ -443,7 +448,9 @@ pub fn run_cfr(iterations: u32) -> String {
 
     let mut rows = Vec::with_capacity(12);
     for &(player, hist_str) in groups {
-        let hist = parse_history(hist_str).expect("static history string is always valid");
+        let Some(hist) = parse_history(hist_str) else {
+            return err(&format!("Invalid history '{hist_str}'"));
+        };
         for &card in &cards {
             let info_set = KuhnInfoSet::new(card, hist.clone());
             let learned_probs = learned.action_probs(&info_set);
@@ -483,6 +490,7 @@ pub fn run_cfr(iterations: u32) -> String {
 ///
 /// Returns JSON: `{ iterations, exploitability }`
 #[wasm_bindgen]
+#[must_use]
 pub fn exploitability_at(iterations: u32) -> String {
     let mut cfr = KuhnCfr::new();
     if let Err(e) = cfr.train(iterations) {

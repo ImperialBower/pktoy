@@ -1,5 +1,9 @@
 # EPIC-WEB-01: Wire `gto_action` through `KuhnStrategy`
 
+> **Moved 28 December 2026** from `pktoy-kuhn` to `pktoy`. The text below keeps
+> the old paths: `src/` is now `games/kuhn/src/`, `www/` is `www/kuhn/`,
+> `tests/` is `tests/kuhn/`.
+
 **Status: Complete**
 **Depends on:** `pkcore >= 0.0.39` (`KuhnStrategy`, `KuhnInfoSet`, `KuhnState::info_set`)
 

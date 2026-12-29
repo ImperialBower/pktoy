@@ -1,5 +1,9 @@
 # EPIC-WEB-05: Learn the Math Behind the Game (MATH)
 
+> **Moved 28 December 2026** from `pktoy-kuhn` to `pktoy`. The text below keeps
+> the old paths: `src/` is now `games/kuhn/src/`, `www/` is `www/kuhn/`,
+> `tests/` is `tests/kuhn/`.
+
 **Status: Complete, except exit criterion 5** (2026-12-27, version 0.4.0). Line numbers cite `4039ac6`, before Phase 0.
 **Depends on:** EPIC-WEB-01, EPIC-WEB-02, EPIC-WEB-03; `pkcore` (`games::extensive`, `tabular` feature).
 Uses `pkcore` 0.27.0, the first version with `ProfileValue`.

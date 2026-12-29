@@ -44,6 +44,7 @@ export default defineConfig<LabOptions>({
       testDir: './tests/cycle',
       use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/cycle/` },
     },
+    { name: 'kuhn', testDir: './tests/kuhn', use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/kuhn/` } },
     { name: 'leduc-page', ...LEDUC_LAB, use: { ...devices['Desktop Chrome'], baseURL: LEDUC, target: 'page' } },
     { name: 'leduc-embedded', ...LEDUC_LAB, use: { ...devices['Desktop Chrome'], baseURL: LEDUC, target: 'embedded' } },
     { name: 'leduc-math', testDir: './tests/leduc', testMatch: '**/math.spec.ts', use: { ...devices['Desktop Chrome'], baseURL: LEDUC } },
