@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How a Computer Solves Leduc</title>
+  <meta name="description" content="How a computer learns to play Leduc hold’em, one method at a time, with a toy that runs the real method.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/lesson.css">
+  <link rel="stylesheet" href="math.css">
+</head>
+<body>
+
+<header>
+  <p><a href="math.html">← Back to the lessons</a></p>
+  <h1>How a Computer Solves Leduc</h1>
+  <p>A computer can learn this game from the rules alone. It plays against itself, and changes its plan after each step. Run the method, and watch its mistakes get smaller.</p>
+  <p>New to this? Read <a href="math.html#learn">lesson 7</a> first. It says what a regret is.</p>
+</header>
+
+<main>
+
+<section class="rules" aria-labelledby="gap-title">
+  <h2 id="gap-title">How to read the gap</h2>
+  <p>The gap says how far a plan is from perfect. It is what P0 could win with the best answer to the plan, plus what P1 could win, in chips a hand. A perfect plan has a gap of 0.</p>
+</section>
+
+<!-- ── CFR ──────────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="cfr">
+  <h2>CFR</h2>
+
+  <div class="guess" data-right="About 5 times">
+    <p class="guess-question" id="cfr-question">Take a guess first. One computer runs 10 steps, and another runs 100. How much smaller is the gap after 100 steps?</p>
+    <div class="buttons" role="group" aria-labelledby="cfr-question">
+      <button type="button">About 2 times</button>
+      <button type="button">About 5 times</button>
+      <button type="button">About 100 times</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, the computer plays all 30 deals, every public card and every betting line. Then it changes the plan of both players at once.</p>
+      <h3>Run it</h3>
+      <div id="cfr-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="cfr-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="cfr-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the plan it will play next</span> <output id="cfr-now-gap" class="big-number"></output></p>
+      <p id="cfr-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="cfr-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls. The gap of the next plan stays high."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="cfr-card"></select></label>
+        <label class="field">Spot <select id="cfr-spot"></select></label>
+      </div>
+      <table id="cfr-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Regret</th>
+          <th scope="col">Next plan</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">The last two columns are the chance of each action.</p>
+    </div>
+  </div>
+
+  <p class="reason">CFR is short for <strong>counterfactual regret minimization</strong>. It gives each decision its own list of regrets, one for each action. After each step it adds to the lists: how much more would this action have earned here? The next plan takes the actions with the most regret most often. That plan keeps swinging, because each player keeps answering the other. The average of all the plans evens out the swings, so the average is the plan to keep. CFR never forgets: a mistake from step 1 counts as much as a mistake from step 100. That is one reason why it needs many steps.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>One step does three things at every decision:</p>
+    <ol>
+      <li><strong>Add the regret.</strong> For each action, add this number to its total:
+        <math display="block"><mtext>chance</mtext><mo>×</mo><mo>(</mo><mtext>action</mtext><mo>−</mo><mtext>plan</mtext><mo>)</mo></math>
+        “Action” is what the action earns, and “plan” is what the whole plan earns there. “Chance” is how likely the deal and the other player make this spot.</li>
+      <li><strong>Make the next plan.</strong> Count a total below 0 as 0. Then share the play by regret. If no total is above 0, pick each action equally often.</li>
+      <li><strong>Add to the average.</strong> The plan counts more at a decision that the player’s own choices reach more often.</li>
+    </ol>
+    <p><a href="math.html#learn">Lesson 7</a> does this by hand for one King.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a> · <a href="https://modelai.gettysburg.edu/2013/cfr/cfr.pdf" target="_blank" rel="noopener">An Introduction to Counterfactual Regret Minimization</a></p>
+</section>
+
+</main>
+
+<footer>
+  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser.</p>
+  <p><a href="https://github.com/ImperialBower/pktoy" target="_blank" rel="noopener">ImperialBower/pktoy</a></p>
+</footer>
+
+<script type="module" src="methods.js"></script>
+</body>
+</html>

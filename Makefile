@@ -3,7 +3,7 @@ GAMES := cycle kuhn leduc
 BUILDS := $(GAMES:%=build-%)
 
 # A browser test that goes missing fails here. Change a number only when you mean to.
-TEST_COUNTS := site:31 cycle:39 kuhn:188 leduc-page:48 leduc-embedded:48 leduc-math:66 leduc-contract:2
+TEST_COUNTS := site:33 cycle:39 kuhn:188 leduc-page:48 leduc-embedded:48 leduc-math:66 leduc-methods:10 leduc-contract:2
 
 .PHONY: default help clean fmt build $(BUILDS) test test-count lint security-scan docs ayce
 default: ayce

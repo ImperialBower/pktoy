@@ -7,9 +7,9 @@ const PORT = 8081;
 const SITE = `http://localhost:${PORT}`;
 
 // Leduc's trainer specs run twice: on its own page, and in a frame inside
-// another page. Its other two specs do not use the lab (tests/leduc/LAB.md).
+// another page. Its other three specs do not use the lab (tests/leduc/LAB.md).
 const LEDUC = `${SITE}/www/leduc/`;
-const LEDUC_LAB = { testDir: './tests/leduc', testIgnore: ['**/math.spec.ts', '**/contract.spec.ts'] };
+const LEDUC_LAB = { testDir: './tests/leduc', testIgnore: ['**/math.spec.ts', '**/methods.spec.ts', '**/contract.spec.ts'] };
 
 export default defineConfig<LabOptions>({
   testDir: './tests',
@@ -59,6 +59,7 @@ export default defineConfig<LabOptions>({
     { name: 'leduc-page', ...LEDUC_LAB, use: { ...devices['Desktop Chrome'], baseURL: LEDUC, target: 'page' } },
     { name: 'leduc-embedded', ...LEDUC_LAB, use: { ...devices['Desktop Chrome'], baseURL: LEDUC, target: 'embedded' } },
     { name: 'leduc-math', testDir: './tests/leduc', testMatch: '**/math.spec.ts', use: { ...devices['Desktop Chrome'], baseURL: LEDUC } },
+    { name: 'leduc-methods', testDir: './tests/leduc', testMatch: '**/methods.spec.ts', use: { ...devices['Desktop Chrome'], baseURL: LEDUC } },
     { name: 'leduc-contract', testDir: './tests/leduc', testMatch: '**/contract.spec.ts' },
     // Uncomment to add browser coverage:
     // { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },

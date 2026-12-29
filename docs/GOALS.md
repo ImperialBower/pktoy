@@ -17,7 +17,7 @@ average plan, both seats added, as in lesson 7.
 
 | ID | Deliverable | Show | Status |
 |---|---|---|---|
-| D-1 | The page opens from the Leduc lessons, with a **CFR** section | Run (new): on `/leduc/math.html`, follow the link to the page. In "CFR", run 100 steps.<br>See: gap `0.3461`, and a table of regret, next plan and average for one decision | todo |
+| D-1 | The page opens from the Leduc lessons, with a **CFR** section | Run (new): on `/leduc/math.html`, follow the link to the page. In "CFR", run 100 steps.<br>See: gap `0.3461`, and a table of regret, next plan and average for one decision | shown 2026-12-29 uncommitted |
 | D-2 | A **CFR+** section that shows what the three changes do | Run (new): in "CFR+", run 100 steps.<br>See: gap `0.0268`, and no regret below 0 in the table | todo |
 | D-3 | A **DCFR** section that shows old steps fade | Run (new): in "DCFR", run 100 steps.<br>See: gap `0.0155`, and the three discount settings 1.5, 0 and 2 | todo |
 | D-4 | A **Fictitious Play** section: each player answers the other's average | Run (new): in "Fictitious Play", run 100 steps.<br>See: gap `0.5850`, and the latest best answer beside the average plan. No regret column | todo |
