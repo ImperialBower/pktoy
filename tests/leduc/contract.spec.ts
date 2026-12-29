@@ -6,7 +6,7 @@ import { PARTS } from './parts';
 const read = (...file: string[]) => readFileSync(path.join(__dirname, ...file), 'utf8');
 
 test('LAB.md and parts.ts name the same parts', () => {
-  const listed = read('..', 'LAB.md').split('## The parts')[1].split('\n## ')[0];
+  const listed = read('LAB.md').split('## The parts')[1].split('\n## ')[0];
   const named = [...listed.matchAll(/^\| `([\w-]+)` \|/gm)].map(match => match[1]);
   expect(named.sort()).toEqual(Object.keys(PARTS).sort());
 });

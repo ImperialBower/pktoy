@@ -266,6 +266,7 @@ impl LeducMath {
     ///
     /// Returns JSON:
     /// `{ deals, endings, spots, decisions, rounds: [{ endings, spots, decisions }; 2] }`
+    #[must_use]
     pub fn game() -> String {
         Json::of(Self::counted())
     }
@@ -274,18 +275,27 @@ impl LeducMath {
     /// and what each player wins if nobody bets in either round.
     ///
     /// Returns JSON: `{ runouts: [{ public, prob, payoff: [p0, p1] }] }`
+    #[must_use]
     pub fn runouts(private: &str) -> String {
         Json::of(Self::run_out(private))
     }
 
     /// The plan where nobody ever bets. Every hand goes to the showdown with
     /// only the antes in the pot.
+    ///
+    /// # Errors
+    ///
+    /// When `pkcore` refuses the plan. It does not, for the rules of this game.
     pub fn check_down() -> Result<LeducOpponent, JsError> {
         Ok(Self::checked_down()?)
     }
 
     /// A copy of `plan` that plays `chances` with `card` after `history` on
     /// `public`. The chances are in the order of the legal actions.
+    ///
+    /// # Errors
+    ///
+    /// When no such spot exists, or the chances do not fit its actions.
     pub fn with_row(
         plan: &LeducOpponent,
         card: &str,
@@ -299,6 +309,10 @@ impl LeducMath {
     /// A copy of `plan` where the player in `seat` has the habit `leak`:
     /// `never_folds`, `never_raises`, `jack_never_bluffs`, `king_always_bets`,
     /// `folds_without_a_pair` or `flips_a_coin`. The other seat plays as before.
+    ///
+    /// # Errors
+    ///
+    /// When `leak` is not one of these habits, or `seat` is not 0 or 1.
     pub fn leak(plan: &LeducOpponent, leak: &str, seat: usize) -> Result<LeducOpponent, JsError> {
         Ok(Self::leaked(plan, leak, seat)?)
     }
@@ -306,6 +320,7 @@ impl LeducMath {
     /// What `plan` is worth to P0, and what each player could win against it.
     ///
     /// Returns JSON: `{ value, best_response: [p0, p1], nash_conv, exploitability }`
+    #[must_use]
     pub fn score(plan: &LeducOpponent) -> String {
         Json::of(Self::scored(plan))
     }
@@ -318,6 +333,7 @@ impl LeducMath {
     /// and each value is `null`.
     ///
     /// Returns JSON: `{ player, actions: [{ action, chance, value }], reachable }`
+    #[must_use]
     pub fn spot(plan: &LeducOpponent, card: &str, public: &str, history: &str) -> String {
         Json::of(Self::valued(plan, card, public, history))
     }
@@ -508,6 +524,10 @@ impl LeducLearner {
     ///
     /// `method` is `cfr`, the method that papers describe first, or `cfr_plus`,
     /// the faster one that the trainer uses.
+    ///
+    /// # Errors
+    ///
+    /// When `method` is not one of these two.
     #[wasm_bindgen(constructor)]
     pub fn new(method: &str) -> Result<LeducLearner, JsError> {
         Ok(Self::build(method)?)
@@ -654,7 +674,11 @@ mod math__tests {
             .map(|runout| runout.public.as_str())
             .collect();
         assert_eq!(publics, "JQQK");
-        assert!(runouts.iter().all(|runout| runout.prob == 0.25));
+        assert!(
+            runouts
+                .iter()
+                .all(|runout| (runout.prob - 0.25).abs() < 1e-12)
+        );
         let payoffs: Vec<_> = runouts.iter().map(|runout| runout.payoff).collect();
         assert_eq!(
             payoffs,
@@ -1030,6 +1054,11 @@ mod learner__tests {
             Self::reports(method, steps).pop().unwrap()
         }
 
+        /// The chance of each action when all of `actions` are equally likely.
+        fn even<T>(actions: &[T]) -> f64 {
+            1.0 / f64::from(u32::try_from(actions.len()).unwrap())
+        }
+
         fn row<'a>(report: &'a LearnerResult, card: &str, history: &str) -> &'a LearnerRow {
             report
                 .rows
@@ -1046,7 +1075,7 @@ mod learner__tests {
             assert_eq!(report.iteration, 0);
             assert_eq!(report.rows.len(), 18);
             for row in &report.rows {
-                let even = vec![1.0 / row.actions.len() as f64; row.actions.len()];
+                let even = vec![Run::even(&row.actions); row.actions.len()];
                 assert_eq!((&row.current, &row.average), (&even, &even));
                 assert!(row.regret.iter().all(|regret| *regret == 0.0));
             }
@@ -1114,7 +1143,7 @@ mod learner__tests {
                 let expected = if total > 0.0 {
                     regret / total
                 } else {
-                    1.0 / row.actions.len() as f64
+                    Run::even(&row.actions)
                 };
                 assert!((current - expected).abs() < 1e-9, "{row:?}");
             }
@@ -1164,9 +1193,12 @@ mod learner__tests {
     #[test]
     fn cfr_plus_is_the_method_of_the_trainer() {
         let mut trainer = crate::LeducTrainer::new().ok().unwrap();
-        let trained: serde_json::Value = serde_json::from_str(&trainer.step(25)).unwrap();
+        let progress: serde_json::Value = serde_json::from_str(&trainer.step(25)).unwrap();
         let report = Run::last("cfr_plus", &[25]);
-        assert_eq!(trained["gap"]["nash_conv"].as_f64(), Some(report.nash_conv));
+        assert_eq!(
+            progress["gap"]["nash_conv"].as_f64(),
+            Some(report.nash_conv)
+        );
     }
 
     #[test]

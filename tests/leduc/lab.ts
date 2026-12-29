@@ -39,7 +39,7 @@ const documentOverflow = (html: Locator): Promise<number> =>
 
 /** The trainer on its own page. */
 export const pageDriver: Driver = {
-  open: async page => { await page.goto(process.env.LAB_URL ?? '/www/'); },
+  open: async page => { await page.goto(process.env.LAB_URL ?? './'); },
   root: page => page,
   selector: part => PARTS[part],
   random: replaceMathRandom,
@@ -49,7 +49,7 @@ export const pageDriver: Driver = {
 /** The same trainer in a frame, inside a page that is not its own. */
 export const embeddedDriver: Driver = {
   ...pageDriver,
-  open: async page => { await page.goto('/tests/host/embedded.html'); },
+  open: async page => { await page.goto('/tests/leduc/host/embedded.html'); },
   root: page => page.frameLocator('#lab'),
   overflow: page => documentOverflow(page.frameLocator('#lab').locator('html')),
 };

@@ -162,7 +162,7 @@ test('the header links to both repos', async ({ lab }) => {
   await lab.open();
   const subtitle = lab.part('subtitle');
   for (const [name, repo] of [
-    [/^Leduc Trainer v\d+\.\d+\.\d+$/, 'pktoy-leduc'],
+    [/^Leduc Trainer v\d+\.\d+\.\d+$/, 'pktoy'],
     [/^pkcore$/, 'pkcore'],
   ] as const) {
     const link = subtitle.getByRole('link', { name });

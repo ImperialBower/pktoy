@@ -1,11 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
+import type { LabOptions } from './tests/leduc/lab';
 
 // The whole repository is served, on a port of its own, so that a test can
 // also reach pages that are not part of the site.
 const PORT = 8081;
 const SITE = `http://localhost:${PORT}`;
 
-export default defineConfig({
+// Leduc's trainer specs run twice: on its own page, and in a frame inside
+// another page. Its other two specs do not use the lab (tests/leduc/LAB.md).
+const LEDUC = `${SITE}/www/leduc/`;
+const LEDUC_LAB = { testDir: './tests/leduc', testIgnore: ['**/math.spec.ts', '**/contract.spec.ts'] };
+
+export default defineConfig<LabOptions>({
   testDir: './tests',
   fullyParallel: true,
 
@@ -38,6 +44,10 @@ export default defineConfig({
       testDir: './tests/cycle',
       use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/cycle/` },
     },
+    { name: 'leduc-page', ...LEDUC_LAB, use: { ...devices['Desktop Chrome'], baseURL: LEDUC, target: 'page' } },
+    { name: 'leduc-embedded', ...LEDUC_LAB, use: { ...devices['Desktop Chrome'], baseURL: LEDUC, target: 'embedded' } },
+    { name: 'leduc-math', testDir: './tests/leduc', testMatch: '**/math.spec.ts', use: { ...devices['Desktop Chrome'], baseURL: LEDUC } },
+    { name: 'leduc-contract', testDir: './tests/leduc', testMatch: '**/contract.spec.ts' },
     // Uncomment to add browser coverage:
     // { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
     // { name: 'webkit',   use: { ...devices['Desktop Safari'] }  },

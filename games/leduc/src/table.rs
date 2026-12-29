@@ -79,31 +79,37 @@ pub struct LeducTable;
 #[wasm_bindgen]
 impl LeducTable {
     /// Deals the private cards. `rand` in [0, 1) picks one of the 30 deals.
+    #[must_use]
     pub fn deal(rand: f64) -> String {
         Json::of(Self::chance(&HandText::parse("", "", ""), rand))
     }
 
     /// Turns the public card up. `rand` in [0, 1) picks one of the 4 cards left.
+    #[must_use]
     pub fn reveal(private: &str, history: &str, rand: f64) -> String {
         Json::of(Self::chance(&HandText::parse(private, "", history), rand))
     }
 
     /// Plays `action` for the player whose turn it is.
+    #[must_use]
     pub fn apply(private: &str, public: &str, history: &str, action: &str) -> String {
         Json::of(Self::play(private, public, history, action))
     }
 
     /// Shows a hand as it stands. Nothing is dealt and nobody acts.
+    #[must_use]
     pub fn look(private: &str, public: &str, history: &str) -> String {
         Json::of(Self::seen(private, public, history))
     }
 
     /// Every way round one can end with both players still in.
+    #[must_use]
     pub fn round_one_lines() -> String {
         Json::of(Self::lines())
     }
 
     /// The chip sizes in play.
+    #[must_use]
     pub fn rules() -> String {
         let rules = LeducGame::default().rules();
         Json::of(Ok(RulesView {

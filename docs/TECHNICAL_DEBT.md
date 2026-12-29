@@ -1,5 +1,12 @@
 # Technical Debt
 
+> **Moved 28 December 2026** from `pktoy-leduc` to `pktoy`. The text below keeps
+> the old paths: `src/` is now `games/leduc/src/`, `www/` is `www/leduc/`,
+> `tests/` is `tests/leduc/`.
+> Four findings about the deploy were settled by the move and are gone from
+> this list. The release script stayed behind: it was never in git, and the
+> Pages workflow makes the releases here.
+
 > Maintained by the `/backlog` skill. Items tagged 🤖 were proposed by automated
 > review — review and edit them; they are suggestions, not facts.
 
@@ -17,11 +24,7 @@ was run to reproduce them.
 
 ### Shipping
 
-- [ ] 🤖 **Deploy does not wait for the tests** — both workflows start on a push to `main`, so a commit that fails its tests still goes live. Suggested: make `test.yml` callable and have the deploy `build` job need it. (`.github/workflows/deploy.yml:3`)
-- [ ] 🤖 **`make ayce` tests a different build from CI** — it runs the browser tests on the debug WASM; CI uses the release WASM. `README.md` says they are the same checks. Suggested: use `build-release` for `ayce`. (`Makefile:44`, `.github/workflows/test.yml:66`)
 - [ ] 🤖 **No `--locked` on Cargo commands** — if `Cargo.toml` and `Cargo.lock` disagree, CI and deploy pick new versions without a warning. Suggested: pass `--locked` in CI. (`Makefile:11`, `.github/workflows/deploy.yml:43`)
-- [ ] 🤖 **Deploy and test run on different images** — `ubuntu-latest` and `ubuntu-24.04`. Suggested: pin both to `ubuntu-24.04`. (`.github/workflows/deploy.yml:19`)
-- [ ] 🤖 **Deploy repeats the build command** — it can drift from the Makefile. Suggested: call `make build-release`. (`.github/workflows/deploy.yml:43`)
 
 ### Release script (local only: `.claude/` is ignored by git)
 

@@ -1,11 +1,11 @@
-# pktoy-leduc
+# Leduc hold'em
 
 A Leduc hold'em trainer in the browser, powered by
 [pkcore](https://github.com/ImperialBower/pkcore) + WebAssembly.
 
-**Play:** [the trainer](https://imperialbower.github.io/pktoy-leduc/)
+**Play:** [the trainer](https://imperialbower.github.io/pktoy/leduc/)
 
-**Learn:** [the math behind the game](https://imperialbower.github.io/pktoy-leduc/math.html),
+**Learn:** [the math behind the game](https://imperialbower.github.io/pktoy/leduc/math.html),
 seven short interactive lessons:
 
 1. How big is the game?
@@ -31,33 +31,16 @@ It is the bigger brother of
 [pktoy-kuhn](https://github.com/ImperialBower/pktoy-kuhn).
 
 All rules, payoffs and strategies come from pkcore, and so does every number
-in the lessons. This repo only draws them.
+in the lessons. The page only draws them.
 
 ## Run it
 
-You need [Rust](https://rustup.rs), [wasm-pack](https://rustwasm.github.io/wasm-pack/)
-and Python 3.
-
-```bash
-make serve    # then open http://localhost:8080
-```
-
-The lessons are at <http://localhost:8080/math.html>.
-
-`make help` lists the other commands. To run the browser tests, you also need
-Node.js:
-
-```bash
-make install-playwright    # once
-make test
-```
+The [README](../../README.md) of this repository says how to run and test the
+site. `make serve` puts the trainer at <http://localhost:8080/leduc/>.
 
 The trainer's tests run twice: on its own page, and in a frame inside another
-page. [LAB.md](LAB.md) says what a page must offer for them to pass, and how to
-run them against a different one.
-
-Before you push, `make ayce` runs every check that CI runs: format and clippy,
-the Rust tests, the dependency check, and the browser tests.
+page. [LAB.md](../../tests/leduc/LAB.md) says what a page must offer for them to
+pass, and how to run them against a different one.
 
 ## Leduc resources
 
@@ -89,14 +72,5 @@ Code that plays the same game, to check numbers against:
 - [pycfr](https://github.com/tansey/pycfr): CFR in Python for Kuhn and Leduc,
   with the sampling methods that bigger games need.
 
-The [lessons](https://imperialbower.github.io/pktoy-leduc/math.html#resources)
+The [lessons](https://imperialbower.github.io/pktoy/leduc/math.html#resources)
 end with a longer reading list.
-
-## License
-
-Licensed under either of
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT license ([LICENSE-MIT](LICENSE-MIT))
-
-at your option.

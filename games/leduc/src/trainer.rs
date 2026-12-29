@@ -27,6 +27,11 @@ pub struct LeducTrainer {
 
 #[wasm_bindgen]
 impl LeducTrainer {
+    /// A trainer that has learned nothing yet.
+    ///
+    /// # Errors
+    ///
+    /// When `pkcore` refuses the solver settings. It does not, for these.
     #[wasm_bindgen(constructor)]
     pub fn new() -> Result<LeducTrainer, JsError> {
         Ok(Self::build()?)
@@ -38,6 +43,7 @@ impl LeducTrainer {
     }
 
     /// Every row, for [`LeducOpponent::from_json`](crate::LeducOpponent::from_json).
+    #[must_use]
     pub fn snapshot(&self) -> String {
         Json::of(Ok(ProfileRow::all(&self.solver.average_profile())))
     }
@@ -72,11 +78,11 @@ mod trainer__tests {
     #[test]
     fn trained_opponent_survives_json() {
         let mut trainer = LeducTrainer::build().unwrap();
-        let trained = trainer.advance(10).unwrap();
+        let progress = trainer.advance(10).unwrap();
         let opponent = LeducOpponent::from_json(&trainer.snapshot()).ok().unwrap();
         assert_eq!(
             opponent.nash_gap(),
-            serde_json::to_string(&trained.gap).unwrap()
+            serde_json::to_string(&progress.gap).unwrap()
         );
     }
 

@@ -110,6 +110,7 @@ Whenever one of these changes, check the others:
 - **Tests name the parts of the page**, not CSS selectors scattered through
   the specs. Keep selectors in one place.
 - **Prose lives in `docs/<game>/page.md`** and is shown on the page from there.
+  Leduc came in with its prose in its HTML, and still has it there.
 - **Nothing comes from another origin.** Scripts, fonts, styles and widgets
   are served from this site.
 - **No threads in the browser build.** `make lint` fails if `rayon` gets in.

@@ -98,22 +98,35 @@ pub struct LeducOpponent {
 #[wasm_bindgen]
 impl LeducOpponent {
     /// Plays each legal action equally often.
+    ///
+    /// # Errors
+    ///
+    /// When `pkcore` refuses the strategy. It does not, for the rules of this game.
     pub fn random() -> Result<LeducOpponent, JsError> {
         Ok(Self::build_random()?)
     }
 
     /// Wins the most against [`LeducOpponent::random`]. It is easy to beat.
+    ///
+    /// # Errors
+    ///
+    /// When `pkcore` refuses the strategy. It does not, for the rules of this game.
     pub fn beats_random() -> Result<LeducOpponent, JsError> {
         Ok(Self::build_beats_random()?)
     }
 
     /// Loads the rows of [`LeducTrainer::snapshot`](crate::LeducTrainer::snapshot).
+    ///
+    /// # Errors
+    ///
+    /// When `rows` is not JSON of that shape, or does not cover the game.
     pub fn from_json(rows: &str) -> Result<LeducOpponent, JsError> {
         Ok(Self::build_from_json(rows)?)
     }
 
     /// One block of the strategy: each betting spot of a round, with each card.
     /// Round one has `public` and `round_one` empty.
+    #[must_use]
     pub fn grid(&self, public: &str, round_one: &str) -> String {
         Json::of(self.block(public, round_one))
     }
@@ -124,11 +137,13 @@ impl LeducOpponent {
     }
 
     /// Picks an action, and says how likely each one was. `rand` is in [0, 1).
+    #[must_use]
     pub fn act(&self, private: &str, public: &str, history: &str, rand: f64) -> String {
         Json::of(self.choose(private, public, history, rand))
     }
 
     /// The probabilities only.
+    #[must_use]
     pub fn probabilities(&self, private: &str, public: &str, history: &str) -> String {
         Json::of(
             self.row(private, public, history)

@@ -70,7 +70,7 @@ test('a link to a lesson lands on it once the toys are in', async ({ page }) => 
 
 test('links that leave the site are safe', async ({ page }) => {
   await open(page);
-  const links = page.locator('a:not([href^="#"], [href^="./"])');
+  const links = page.locator('a:not([href^="#"], [href^="./"], [href^="../"])');
   expect(await links.count()).toBeGreaterThan(0);
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('href', /^https:/);

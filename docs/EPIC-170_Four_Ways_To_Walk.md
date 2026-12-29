@@ -1,5 +1,12 @@
 # EPIC-170: Four Ways to Walk the Tree (WALKS)
 
+> **Moved 28 December 2026** from `pktoy-leduc` to `pktoy`. The text below keeps
+> the old paths: `src/` is now `games/leduc/src/`, `www/` is `www/leduc/`,
+> `tests/` is `tests/leduc/`.
+> The Playwright project it adds is
+> `leduc-walks`, and the helpers it shares go to `www/shared/` (Task 8 of
+> [`pktoy-move-plan.md`](pktoy-move-plan.md)).
+
 *Numbered in pkdocs
 [`epic-numbering.md`](https://github.com/ImperialBower/pkdocs/blob/main/reference/epic-numbering.md).*
 

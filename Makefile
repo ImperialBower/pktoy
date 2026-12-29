@@ -1,9 +1,9 @@
 # Every game. Each is a crate in games/<game> and its pages in www/<game>.
-GAMES := cycle
+GAMES := cycle leduc
 BUILDS := $(GAMES:%=build-%)
 
 # A browser test that goes missing fails here. Change a number only when you mean to.
-TEST_COUNTS := site:7 cycle:39
+TEST_COUNTS := site:11 cycle:39 leduc-page:48 leduc-embedded:48 leduc-math:66 leduc-contract:2
 
 .PHONY: default help clean fmt build $(BUILDS) test test-count lint security-scan docs ayce
 default: ayce

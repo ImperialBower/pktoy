@@ -1,11 +1,11 @@
 # The lab contract
 
 A **lab** is a page, or a part of one, that is this game's whole trainer. The
-specs in `tests/` say what a lab does. This file says what a lab must offer so
+specs in `tests/leduc/` say what a lab does. This file says what a lab must offer so
 that those specs can run against it.
 
-Today there are two labs, and one Playwright project for each: `page` is the
-trainer on its own page, and `embedded` is the same trainer in a frame inside
+Today there are two labs, and one Playwright project for each: `leduc-page` is the
+trainer on its own page, and `leduc-embedded` is the same trainer in a frame inside
 another page. The math page is not a lab, and its spec does not use this
 contract.
 
@@ -102,21 +102,21 @@ load, `train-status` says `Error` and `train` goes back to `Train`.
 
 ## Running the specs against another lab
 
-Two variables point the `page` project at a different lab:
+Two variables point the `leduc-page` project at a different lab:
 
 | Variable | What it is | Default |
 |---|---|---|
-| `LAB_URL` | The lab's address | `/www/` |
+| `LAB_URL` | The lab's address | `./`, the page in this repository |
 | `LAB_DRIVER` | A module whose default export is a `Driver` | the page driver |
 
 A lab with the same parts needs only the address:
 
 ```sh
-LAB_URL=https://imperialbower.github.io/pktoy-leduc/ npx playwright test --project=page
+LAB_URL=https://imperialbower.github.io/pktoy/leduc/ npx playwright test --project=leduc-page
 ```
 
 A lab built another way needs a driver too:
 
 ```sh
-LAB_URL=http://localhost:3000/leduc.html LAB_DRIVER=../book/leduc-driver.ts npx playwright test --project=page
+LAB_URL=http://localhost:3000/leduc.html LAB_DRIVER=../book/leduc-driver.ts npx playwright test --project=leduc-page
 ```
