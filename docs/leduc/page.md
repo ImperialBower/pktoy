@@ -7,7 +7,7 @@ HTML.
 
 ## How a computer solves Leduc
 
-> A computer can learn this game from the rules alone. It plays against itself, and changes its plan after each step. Run the method, and watch its mistakes get smaller.
+> A computer can learn this game from the rules alone. It plays against itself, and changes its plan after each step. Run each method, and watch its mistakes get smaller.
 
 > The gap says how far a plan is from perfect. It is what P0 could win with the best answer to the plan, plus what P1 could win, in chips a hand. A perfect plan has a gap of 0.
 
@@ -20,3 +20,13 @@ The answer is about 5 times: 1.8540 after 10 steps, and 0.3461 after 100.
 > In each step, the computer plays all 30 deals, every public card and every betting line. Then it changes the plan of both players at once.
 
 > CFR is short for counterfactual regret minimization. It gives each decision its own list of regrets, one for each action. After each step it adds to the lists: how much more would this action have earned here? The next plan takes the actions with the most regret most often. That plan keeps swinging, because each player keeps answering the other. The average of all the plans evens out the swings, so the average is the plan to keep. CFR never forgets: a mistake from step 1 counts as much as a mistake from step 100. That is one reason why it needs many steps.
+
+## CFR+
+
+> Take a guess first. An action has looked bad for a long time, and in plain CFR its total regret is −30. Now it becomes good, and gains 1 in each step. How many steps does CFR+ need before it plays the action again?
+
+The answer is 1 step. Plain CFR needs more than 30.
+
+> A step plays the whole game, as in CFR. But it does so twice, once for each player.
+
+> CFR+ is CFR with three small changes. First, it forgets debts: after each step, it sets every total regret below 0 back to 0. So an action that becomes good is played again at once. Second, later plans count more in the average: the plan of step 100 counts 100 times, and the plan of step 1 counts once. So the poor early plans fade. Third, the players take turns: P0 changes first, and then P1 learns against the new plan of P0. With these changes, even the next plan gets close to perfect.

@@ -14,10 +14,13 @@ const across = step => Math.log(step + 1) / Math.log(LIMIT + 1);
 // So do gaps: each line of the chart is ten times smaller than the one above.
 const power = gap => Math.log10(Math.max(gap, 1e-9));
 
-/** Fills the section `id`, whose parts are named `<id>-…`, with a run of `method`. */
-function setUpMethod(id, method) {
+/**
+ * Fills the section `id`, whose parts are named `<id>-…`, with a run of `method`.
+ * With `beside`, the table also shows the regret of that method after the same steps.
+ */
+function setUpMethod(id, method, beside) {
   const part = name => $(`${id}-${name}`);
-  let learner, reports;
+  let learner, reports, other, otherLast;
 
   const last = () => reports.at(-1);
   const report = steps => read(learner.step(steps), 'LeducLearner.step');
@@ -26,6 +29,10 @@ function setUpMethod(id, method) {
     learner?.free();
     learner = new LeducLearner(method);
     reports = [report(0)];
+    if (!beside) return;
+    other?.free();
+    other = new LeducLearner(beside);
+    otherLast = read(other.step(0), 'LeducLearner.step');
   }
 
   function run(steps) {
@@ -36,15 +43,18 @@ function setUpMethod(id, method) {
       reports.push(report(next - at));
       at = next;
     }
+    if (beside) otherLast = read(other.step(steps), 'LeducLearner.step');
   }
 
+  const rowOf = shown => shown.rows.find(row => row.card === part('card').value && row.history === part('spot').value);
+
   function drawTable() {
-    const { actions, regret, current, average } = last().rows
-      .find(row => row.card === part('card').value && row.history === part('spot').value);
+    const { actions, regret, current, average } = rowOf(last());
+    const regrets = beside ? [regret, rowOf(otherLast).regret] : [regret];
     part('table').tBodies[0].replaceChildren(...actions.map((action, i) => {
       const row = el('tr', {},
         el('th', { scope: 'row', textContent: action }),
-        ...[chips(regret[i]), current[i].toFixed(2), average[i].toFixed(2)].map(textContent => el('td', { textContent })));
+        ...[...regrets.map(of => chips(of[i])), current[i].toFixed(2), average[i].toFixed(2)].map(textContent => el('td', { textContent })));
       row.dataset.action = action;
       return row;
     }));
@@ -103,6 +113,7 @@ async function boot() {
     await wasm.default();
     ({ LeducLearner } = wasm);
     reveal('cfr', () => setUpMethod('cfr', 'cfr'));
+    reveal('cfr-plus', () => setUpMethod('cfr-plus', 'cfr_plus', 'cfr'));
   } catch (e) {
     console.error(e);
     for (const status of document.querySelectorAll('.toy-status')) {

@@ -17,7 +17,7 @@ seven short interactive lessons:
 7. How does a computer learn it?
 
 [How a computer solves Leduc](https://imperialbower.github.io/pktoy/leduc/methods.html)
-goes on from lesson 7, one method at a time. CFR is there now.
+goes on from lesson 7, one method at a time. CFR and CFR+ are there now.
 
 The trainer lets you:
 
