@@ -11,8 +11,8 @@ contract.
 
 ## The parts
 
-A spec names a part. A driver (`tests/lab.ts`) knows where the part is;
-`tests/parts.ts` holds the selectors for the trainer's own page. A test fails
+A spec names a part. A driver (`tests/leduc/lab.ts`) knows where the part is;
+`tests/leduc/parts.ts` holds the selectors for the trainer's own page. A test fails
 if this list and `parts.ts` name different parts.
 
 | Part | What it is |
@@ -80,7 +80,7 @@ A lab takes each random number from `Math.random`, in this order:
 3. the public card, when round one ends.
 
 The last two mix, in the order the hand needs them. A driver's `random` fixes
-the sequence. `rand` in `tests/helpers.ts` works out the number for a result.
+the sequence. `rand` in `tests/leduc/helpers.ts` works out the number for a result.
 
 ## Pauses
 

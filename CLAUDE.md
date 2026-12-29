@@ -116,6 +116,9 @@ Whenever one of these changes, check the others:
   `www/shared/lesson.css` for the Kuhn and Leduc lessons. A game's own file
   holds only what differs. Before a change to a shared file, run
   `make build look-baseline`; after it, `make look-check`.
+- **Page code is shared too.** `www/shared/lesson.js` holds each helper that
+  two games use in the same form. Import it; do not copy it. A test checks this.
+  It must not name a game's WebAssembly.
 - **Nothing comes from another origin.** Scripts, fonts, styles and widgets
   are served from this site.
 - **No threads in the browser build.** `make lint` fails if `rayon` gets in.

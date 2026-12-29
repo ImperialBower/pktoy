@@ -2,9 +2,12 @@
 // A "plan" is a LeducOpponent: a strategy for both seats, held by the WebAssembly.
 // LeducMath (src/math.rs) scores plans and makes new ones from them.
 
-const CARDS = ['J', 'Q', 'K'];
+import {
+  $, CARD_CLASS, CARDS, chips, choices, count, el, fraction, lineChart, list,
+  placeOnChart, read, reveal, SAME, setUpGuesses,
+} from '../shared/lesson.js';
+
 const CARD_NAME = { J: 'Jack', Q: 'Queen', K: 'King' };
-const CARD_CLASS = { J: 'jack', Q: 'queen', K: 'king' };
 // The six moments of one betting round when a player must choose.
 const SPOTS = [
   ['',                'P0 opens'],
@@ -20,21 +23,10 @@ const PUBLISHED_VALUE = -0.085606;
 const STAGES = [10, 100, 1000];
 // After each of these steps, lesson 5 gets the two numbers that close in on the value.
 const CHECKPOINTS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000];
-// Two values closer than this are the same number with rounding noise.
-const SAME = 1e-9;
 // Two values of a trained plan closer than this are the same for the reader.
 const NEAR = 0.005;
 
-const $ = id => document.getElementById(id);
-
 let LeducMath, LeducLearner, LeducOpponent, LeducTable, LeducTrainer;
-
-/** Reads an answer from pkcore. A refused call is a bug here, so be loud. */
-function read(json, from) {
-  const reply = JSON.parse(json);
-  if (reply.error) throw new Error(`${from}: ${reply.error}`);
-  return reply;
-}
 
 const ask = (method, ...args) => read(LeducMath[method](...args), `LeducMath.${method}`);
 const look = (cards, shown, history) => read(LeducTable.look(cards, shown, history), 'LeducTable.look');
@@ -42,42 +34,10 @@ const spotOf = (plan, card, shown, history) => ask('spot', plan, card, shown, hi
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-function svg(tag, attrs = {}, text) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-/** 8 of 20 → "2/5". */
-function fraction(steps, of) {
-  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-  const d = gcd(steps, of);
-  return steps % of === 0 ? String(steps / of) : `${steps / d}/${of / d}`;
-}
-
-/** Chips with a sign: "+0.50", "−1.00", "0.00". */
-function chips(value, digits = 2) {
-  const size = Math.abs(value).toFixed(digits);
-  if (Number(size) === 0) return size;
-  return (value < 0 ? '−' : '+') + size;
-}
-
 const number = n => n.toLocaleString('en-US');
-const count = (n, noun) => `${number(n)} ${noun}${n === 1 ? '' : 's'}`;
+const many = (n, noun) => count(n, noun, number);
 const percent = chance => `${Math.round(chance * 100)}%`;
 const spoken = betting => betting.replaceAll(',', ', ');
-
-/** "Check", "Check and Bet", "Fold, Call and Raise". */
-function list(names) {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-}
 
 function fill(select, options, start) {
   select.replaceChildren(...options.map(([value, text]) => new Option(text, value)));
@@ -105,69 +65,6 @@ function slider(label, start, onMove, { max, show }) {
     el('div', { className: 'slider-head' }, el('span', { textContent: label }), output),
     input);
   return { node, input };
-}
-
-/** A row of buttons with one pressed. `onPick` gets the value of the new one. */
-function choices(box, options, start, onPick) {
-  const buttons = new Map(options.map(([value, textContent]) => [value, el('button', { type: 'button', textContent })]));
-  const press = chosen => {
-    for (const [value, button] of buttons) button.setAttribute('aria-pressed', String(value === chosen));
-  };
-  for (const [value, button] of buttons) {
-    button.dataset.value = value;
-    button.addEventListener('click', () => { press(value); onPick(value); });
-  }
-  press(start);
-  box.replaceChildren(...buttons.values());
-}
-
-const PLOT = { left: 38, right: 280, top: 14, bottom: 184 };
-
-/**
- * Draws a line chart. Places along x go from 0 to 1.
- * `marks` is [x, [y of each series]]: where the reader is now.
- * `legend` names the series when their lines end too close together to label.
- */
-function lineChart(chart, {
-  xTicks, xTitle, yTicks, low, high, digits, format = v => chips(v, digits),
-  series, reference, referenceText = format(reference), marks, legend = [],
-}) {
-  const x = at => PLOT.left + at * (PLOT.right - PLOT.left);
-  const y = value => PLOT.top + (high - Math.min(high, Math.max(low, value))) / (high - low) * (PLOT.bottom - PLOT.top);
-  const parts = [];
-  for (const v of yTicks) {
-    parts.push(
-      svg('line', { class: 'grid', x1: PLOT.left, x2: PLOT.right, y1: y(v), y2: y(v) }),
-      svg('text', { class: 'soft end', x: PLOT.left - 6, y: y(v) + 4.5 }, format(v)));
-  }
-  for (const [at, text] of xTicks) parts.push(svg('text', { class: 'soft', x: x(at), y: PLOT.bottom + 20 }, text));
-  parts.push(svg('text', { class: 'soft', x: x(0.5), y: PLOT.bottom + 40 }, xTitle));
-  if (reference !== undefined) {
-    parts.push(
-      svg('line', { class: 'reference', x1: PLOT.left, x2: PLOT.right, y1: y(reference), y2: y(reference) }),
-      svg('text', { class: 'soft start', x: PLOT.right + 7, y: y(reference) + 4.5 }, referenceText));
-  }
-  for (const { style, name, points } of series) {
-    parts.push(svg('polyline', { class: 'series ' + style, points: points.map(([at, v]) => `${x(at)},${y(v)}`).join(' ') }));
-    if (name) parts.push(svg('text', { class: 'start', x: PLOT.right + 7, y: y(points.at(-1)[1]) + 4.5 }, name));
-  }
-  legend.forEach((name, i) => {
-    parts.push(
-      svg('circle', { class: 'dot ' + series[i].style, cx: PLOT.right + 12, cy: PLOT.top + 40 + 20 * i, r: 5 }),
-      svg('text', { class: 'start', x: PLOT.right + 22, y: PLOT.top + 44.5 + 20 * i }, name));
-  });
-  const [at, values] = marks;
-  parts.push(
-    svg('line', { class: 'marker', x1: x(at), x2: x(at), y1: PLOT.top, y2: PLOT.bottom }),
-    ...values.map((v, i) => svg('circle', { class: 'dot ' + series[i].style, cx: x(at), cy: y(v), r: 5 })));
-  chart.replaceChildren(...parts);
-}
-
-/** Where along x the pointer is, from 0 to 1. */
-function placeOnChart(chart, event) {
-  const box = chart.getBoundingClientRect();
-  const at = (event.clientX - box.left) / box.width * chart.viewBox.baseVal.width;
-  return Math.min(1, Math.max(0, (at - PLOT.left) / (PLOT.right - PLOT.left)));
 }
 
 /** A click or a drag on the chart moves the slider `input()` gives. `step` turns a place into a step. */
@@ -198,22 +95,6 @@ function drawBars(box, rows, limit) {
   box.append(el('div', { className: 'bar-scale' }, scale));
 }
 
-function setUpGuesses() {
-  for (const guess of document.querySelectorAll('.guess')) {
-    const buttons = [...guess.querySelectorAll('button')];
-    const reply = guess.querySelector('.guess-reply');
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-        reply.textContent = button.textContent === guess.dataset.right
-          ? 'Yes. Use the toy to see why.'
-          : 'Not quite. Use the toy to find out.';
-      });
-    }
-  }
-}
-
 // ── Lesson 1: the size of the game ────────────────────────────────────────────
 
 function setUpSize() {
@@ -240,7 +121,7 @@ function setUpSize() {
     $('size-path').textContent = `Round one: ${said(first)}.`
       + (shown ? ` Public card: ${shown}. Round two: ${said(second)}.` : '');
     $('size-pot').textContent =
-      `The pot holds ${count(hand.chips[0] + hand.chips[1], 'chip')}: ${hand.chips[0]} from P0 and ${hand.chips[1]} from P1.`;
+      `The pot holds ${many(hand.chips[0] + hand.chips[1], 'chip')}: ${hand.chips[0]} from P0 and ${hand.chips[1]} from P1.`;
 
     const step = (textContent, go) => {
       const button = el('button', { type: 'button', textContent });
@@ -252,7 +133,7 @@ function setUpSize() {
       const [p0] = hand.payoff;
       $('size-status').textContent = p0 === 0
         ? 'The hand is over. The cards are equal, so the pot is split and nobody wins a chip.'
-        : `The hand is over. P${p0 > 0 ? 0 : 1} wins ${count(Math.abs(p0), 'chip')}.`;
+        : `The hand is over. P${p0 > 0 ? 0 : 1} wins ${many(Math.abs(p0), 'chip')}.`;
     } else if (hand.turn === 'chance') {
       $('size-status').textContent = 'Round one is over. Turn up the public card.';
       const ranks = [...new Set(ask('runouts', cards).runouts.map(runout => runout.public))];
@@ -376,7 +257,7 @@ function setUpOdds() {
     line = $('odds-line').value;
     const { pot, bet, call } = sizes(line);
     $('odds-pot').textContent =
-      `The pot holds ${count(pot, 'chip')} before the bet. The bet is ${bet}. A call costs ${call}.`;
+      `The pot holds ${many(pot, 'chip')} before the bet. The bet is ${bet}. A call costs ${call}.`;
     // In these steps, a call is as good as a fold at step 8 for every pot.
     of = 2 * (pot + bet + call);
     // Both lines are straight, so two points draw them.
@@ -473,7 +354,7 @@ function setUpMix({ plans }) {
       : 'With this plan, the other player never lets the hand get here. So no action has a value.';
   }
 
-  choices($('mix-trained'), STAGES.map(stage => [stage, count(stage, 'step')]), steps, stage => { steps = stage; draw(); });
+  choices($('mix-trained'), STAGES.map(stage => [stage, many(stage, 'step')]), steps, stage => { steps = stage; draw(); });
   fill($('mix-card'), CARDS.map(card => [card, CARD_NAME[card]]), 'K');
   fill($('mix-spot'), SPOTS, '');
   $('mix-card').addEventListener('change', draw);
@@ -511,7 +392,7 @@ function setUpWorth({ reports }) {
   }
 
   const start = reports.findIndex(report => report.iteration === STAGES[0]);
-  const control = slider('Steps of training', start, draw, { max: last, show: i => count(reports[i].iteration, 'step') });
+  const control = slider('Steps of training', start, draw, { max: last, show: i => many(reports[i].iteration, 'step') });
   $('worth-slider').append(control.node);
   // The checkpoints are not evenly spaced, so go to the one nearest the pointer.
   followPointer($('worth-chart'), () => control.input, at =>
@@ -670,7 +551,7 @@ function setUpLearn() {
       : 'The average plan still has mistakes. Run more steps.';
     $('learn-verdict').textContent = iteration === 0
       ? 'The computer knows nothing yet. It picks each action equally often.'
-      : state + (same ? ` After the same ${count(iteration, 'step')}, ${nameOf[other]} has a gap of ${same.nash_conv.toFixed(4)}.` : '');
+      : state + (same ? ` After the same ${many(iteration, 'step')}, ${nameOf[other]} has a gap of ${same.nash_conv.toFixed(4)}.` : '');
 
     for (const button of $('learn-steps').querySelectorAll('[data-steps]')) {
       button.disabled = iteration + Number(button.dataset.steps) > LIMIT;
@@ -687,7 +568,7 @@ function setUpLearn() {
   });
 
   for (const steps of [1, 10, 100]) {
-    const button = el('button', { type: 'button', textContent: count(steps, 'step') });
+    const button = el('button', { type: 'button', textContent: many(steps, 'step') });
     button.dataset.steps = steps;
     button.addEventListener('click', () => { run(steps); draw(); });
     $('learn-steps').append(button);
@@ -728,13 +609,6 @@ function say(lessons, text) {
   for (const lesson of lessons) lesson.querySelector('.toy-status').textContent = text;
 }
 
-/** Builds the toy of one lesson and shows it. */
-function reveal(id, setUp) {
-  setUp();
-  $(id).querySelector('.toy-status').hidden = true;
-  $(id).querySelector('.toy-body').hidden = false;
-}
-
 async function boot() {
   setUpGuesses();
   try {
@@ -746,7 +620,7 @@ async function boot() {
     reveal('odds', setUpOdds);
     reveal('learn', setUpLearn);
 
-    const total = count(CHECKPOINTS.at(-1), 'step');
+    const total = many(CHECKPOINTS.at(-1), 'step');
     say(waiting(), `Training a plan for this toy: 0 of ${total}…`);
     const trained = await train(done => say(waiting(), `Training a plan for this toy: ${number(done)} of ${total}…`));
     reveal('mix', () => setUpMix(trained));

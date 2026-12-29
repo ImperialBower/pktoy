@@ -5,13 +5,13 @@
 > typed these answers in by hand.
 
 Every file under `vectors/` was machine-extracted from the source repo at the commit
-pinned in `../MANIFEST.md`, by running `node docs/deconstruct/dump-vectors.mjs` in the
+pinned in `../MANIFEST.md`, by running `node docs/kuhn/deconstruct/dump-vectors.mjs` in the
 source repo. Values are never hand-written. Regenerating at the same commit reproduced
 every file byte for byte.
 
 | Dumper | Writes | Command |
 |---|---|---|
-| [`dump-vectors.mjs`](../../dump-vectors.mjs) | every file below, for this pack and the [neutral pack](../../neutral/MANIFEST.md) | `make build && node docs/deconstruct/dump-vectors.mjs` |
+| [`dump-vectors.mjs`](../../dump-vectors.mjs) | every file below, for this pack and the [neutral pack](../../neutral/MANIFEST.md) | `make build && node docs/kuhn/deconstruct/dump-vectors.mjs` |
 
 It needs the installed Node packages and a Chromium (`make install-playwright`). Set
 `CHROMIUM_PATH` to use another Chromium.

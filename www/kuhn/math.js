@@ -1,7 +1,11 @@
 // The math page. pkcore works out every value; this file only draws.
 // KuhnMath (src/math.rs) takes a "mix": 12 chances, four moments × J, Q, K.
 
-const CARDS = ['J', 'Q', 'K'];
+import {
+  $, CARDS, chips, choices, count, el, fraction, lineChart, placeOnChart, read, SAME,
+  setUpGuesses, svg,
+} from '../shared/lesson.js';
+
 const MOMENTS = [
   { history: '',          who: 'P0', when: 'P0 opens',                      action: 'Bet' },
   { history: 'Check',     who: 'P1', when: 'P1 after a check',              action: 'Bet' },
@@ -10,52 +14,13 @@ const MOMENTS = [
 ];
 // Sliders move in sixtieths, so 1/4, 1/3 and 1/2 are exact.
 const STEPS = 60;
-// Two values closer than this are the same number with rounding noise.
-const SAME = 1e-9;
 
-const $ = id => document.getElementById(id);
 const place = (history, card) =>
   MOMENTS.findIndex(m => m.history === history) * CARDS.length + CARDS.indexOf(card);
 
 let KuhnMath, KuhnLearner;
 
-/** Call KuhnMath and read its JSON. A refused mix is a bug here, so be loud. */
-function ask(method, ...args) {
-  const reply = JSON.parse(KuhnMath[method](...args));
-  if (reply.error) throw new Error(`KuhnMath.${method}: ${reply.error}`);
-  return reply;
-}
-
-// ── Small helpers ─────────────────────────────────────────────────────────────
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-function svg(tag, attrs = {}, text) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-/** 15 of 60 → "1/4". */
-function fraction(steps, of = STEPS) {
-  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-  const d = gcd(steps, of);
-  return steps % of === 0 ? String(steps / of) : `${steps / d}/${of / d}`;
-}
-
-/** Chips with a sign: "+0.50", "−1.00", "0.00". */
-function chips(value, digits = 2) {
-  const size = Math.abs(value).toFixed(digits);
-  if (Number(size) === 0) return size;
-  return (value < 0 ? '−' : '+') + size;
-}
-
-const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+const ask = (method, ...args) => read(KuhnMath[method](...args), `KuhnMath.${method}`);
 
 // ── Shared parts ──────────────────────────────────────────────────────────────
 
@@ -78,55 +43,6 @@ function slider(label, steps, onMove, { max = STEPS, of = STEPS, text = label } 
     el('div', { className: 'slider-head' }, el('span', { textContent: text }), output),
     input);
   return { node, input, set(n) { input.value = n; show(); } };
-}
-
-const PLOT = { left: 38, right: 280, top: 14, bottom: 184 };
-
-/**
- * Draws a line chart. Places along x go from 0 to 1.
- * `marks` is [x, [y of each series]]: where the reader is now.
- * `legend` names the series when their lines end too close together to label.
- */
-function lineChart(chart, {
-  xTicks, xTitle, yTicks, low, high, digits, format = v => chips(v, digits),
-  series, reference, referenceText = format(reference), marks, legend = [],
-}) {
-  const x = at => PLOT.left + at * (PLOT.right - PLOT.left);
-  const y = value => PLOT.top + (high - value) / (high - low) * (PLOT.bottom - PLOT.top);
-  const parts = [];
-  for (const v of yTicks) {
-    parts.push(
-      svg('line', { class: 'grid', x1: PLOT.left, x2: PLOT.right, y1: y(v), y2: y(v) }),
-      svg('text', { class: 'soft end', x: PLOT.left - 6, y: y(v) + 4.5 }, format(v)));
-  }
-  for (const [at, text] of xTicks) parts.push(svg('text', { class: 'soft', x: x(at), y: PLOT.bottom + 20 }, text));
-  parts.push(svg('text', { class: 'soft', x: x(0.5), y: PLOT.bottom + 40 }, xTitle));
-  if (reference !== undefined) {
-    parts.push(
-      svg('line', { class: 'reference', x1: PLOT.left, x2: PLOT.right, y1: y(reference), y2: y(reference) }),
-      svg('text', { class: 'soft start', x: PLOT.right + 7, y: y(reference) + 4.5 }, referenceText));
-  }
-  for (const { style, name, points } of series) {
-    parts.push(svg('polyline', { class: 'series ' + style, points: points.map(([at, v]) => `${x(at)},${y(v)}`).join(' ') }));
-    if (name) parts.push(svg('text', { class: 'start', x: PLOT.right + 7, y: y(points.at(-1)[1]) + 4.5 }, name));
-  }
-  legend.forEach((name, i) => {
-    parts.push(
-      svg('circle', { class: 'dot ' + series[i].style, cx: PLOT.right + 12, cy: PLOT.top + 40 + 20 * i, r: 5 }),
-      svg('text', { class: 'start', x: PLOT.right + 22, y: PLOT.top + 44.5 + 20 * i }, name));
-  });
-  const [at, values] = marks;
-  parts.push(
-    svg('line', { class: 'marker', x1: x(at), x2: x(at), y1: PLOT.top, y2: PLOT.bottom }),
-    ...values.map((v, i) => svg('circle', { class: 'dot ' + series[i].style, cx: x(at), cy: y(v), r: 5 })));
-  chart.replaceChildren(...parts);
-}
-
-/** Where along x the pointer is, from 0 to 1. */
-function placeOnChart(chart, event) {
-  const box = chart.getBoundingClientRect();
-  const at = (event.clientX - box.left) / box.width * chart.viewBox.baseVal.width;
-  return Math.min(1, Math.max(0, (at - PLOT.left) / (PLOT.right - PLOT.left)));
 }
 
 /** A click or a drag on the chart moves its slider. */
@@ -164,22 +80,6 @@ function verdict(spot) {
   const better = gap > 0 ? second : first;
   const size = Math.abs(gap);
   return `${better.action} is better, by ${size < 0.01 ? 'less than 0.01' : size.toFixed(2)} chips per hand.`;
-}
-
-function setUpGuesses() {
-  for (const guess of document.querySelectorAll('.guess')) {
-    const buttons = [...guess.querySelectorAll('button')];
-    const reply = guess.querySelector('.guess-reply');
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-        reply.textContent = button.textContent === guess.dataset.right
-          ? 'Yes. Use the toy to see why.'
-          : 'Not quite. Use the toy to find out.';
-      });
-    }
-  }
 }
 
 // ── Lesson 1: the tree ────────────────────────────────────────────────────────
@@ -407,7 +307,7 @@ function setUpBluff() {
     $('bluff-verdict').textContent = verdict(spot);
     lineChart($('bluff-chart'), {
       yTicks: [-2, -1, 0, 1, 2], low: -2, high: 2, digits: 0,
-      xTicks: [0, 15, 30, 45, 60].map(t => [t / STEPS, fraction(t)]),
+      xTicks: [0, 15, 30, 45, 60].map(t => [t / STEPS, fraction(t, STEPS)]),
       xTitle: 'Share of bets that are bluffs',
       series,
       marks: [n / STEPS, spot.actions.map(a => a.value)],
@@ -440,7 +340,7 @@ function setUpWhy() {
   function drawOne(id, name, at) {
     lineChart($(id), {
       yTicks: [0, 0.1, 0.2, 0.3], low: -0.1, high: 0.35, digits: 1,
-      xTicks: [0, 20, 40, 60].map(n => [n / STEPS, fraction(n)]),
+      xTicks: [0, 20, 40, 60].map(n => [n / STEPS, fraction(n, STEPS)]),
       xTitle: name,
       reference: lowest, referenceText: chips(lowest, 4),
       series: [{ style: 'active', points: all.map(n => [n / STEPS, at(n)]) }],
@@ -566,7 +466,7 @@ function advice(player, plan, reply) {
     // A card that P0 should bet at once never gets to the second choice.
     const skipped = m.history === 'Check,Bet' && reply[place('', card)] === 1 && matters('', card);
     if (skipped || !matters(m.history, card) || plan[i] === reply[i] * STEPS) return [];
-    return [`${m.when} with ${card}: ${reply[i] === 1 ? 'always' : 'never'} ${m.action.toLowerCase()}. Now: ${fraction(plan[i])}.`];
+    return [`${m.when} with ${card}: ${reply[i] === 1 ? 'always' : 'never'} ${m.action.toLowerCase()}. Now: ${fraction(plan[i], STEPS)}.`];
   }));
 }
 
@@ -710,7 +610,7 @@ function setUpLearn() {
     chart('learn-gap-chart', r => r.current_nash_conv, r => r.nash_conv);
     // Only P1 has one perfect number to aim for.
     chart('learn-mix-chart', r => r.rows[chosen].current, r => r.rows[chosen].average, who === 'P1'
-      ? { reference: perfect[chosen], referenceText: `Perfect: ${fraction(Math.round(perfect[chosen] * STEPS))}` }
+      ? { reference: perfect[chosen], referenceText: `Perfect: ${fraction(Math.round(perfect[chosen] * STEPS), STEPS)}` }
       : {});
     $('learn-readout').textContent =
       `Step ${shown.iteration.toLocaleString('en-US')}: the gap is ${shown.current_nash_conv.toFixed(4)} for the next plan and ${shown.nash_conv.toFixed(4)} for the average. ` +

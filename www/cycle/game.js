@@ -2,14 +2,13 @@
 // makes each plan (src/math.rs); this file keeps the totals and draws.
 
 import {
-  $, CARDS, ask, chips, choices, count, draw, drawRows, el, list, load, outcome, rounds, turnUp,
-} from './shared.js';
+  $, CARDS, chips, choices, count, el, list, SAME,
+} from '../shared/lesson.js';
+import { ask, draw, drawRows, load, outcome, rounds, turnUp } from './shared.js';
 
 // How many rounds it takes before the page says how you play.
 const ENOUGH = 10;
 const SHOWN = 12;
-// Two values closer than this are the same number with rounding noise.
-const SAME = 1e-9;
 
 /** Each opponent: its name, what the page says, and its plan for the next card. */
 const OPPONENTS = {

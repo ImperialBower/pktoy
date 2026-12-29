@@ -1,23 +1,15 @@
 // The lessons. Rust works out every value (src/math.rs); this file only draws.
 
 import {
-  $, CARDS, ROUNDS, ask, chips, choices, count, draw, drawRows, el, list, load, outcome, read, rounds, turnUp,
-} from './shared.js';
+  $, CARDS, chips, choices, count, el, list, read, reveal, SAME, setUpGuesses, svg,
+} from '../shared/lesson.js';
+import { ROUNDS, ask, draw, drawRows, load, outcome, rounds, turnUp } from './shared.js';
 
 const EQUAL = [20, 20, 20];
-// Two values closer than this are the same number with rounding noise.
-const SAME = 1e-9;
 
 let CycleLearner;
 
 // ── Shared parts ──────────────────────────────────────────────────────────────
-
-function svg(tag, attrs = {}, text) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
 
 /**
  * Three sliders that always add up to `ROUNDS`. When one moves, the other two
@@ -100,22 +92,6 @@ function drawReplies(lesson, prize, plan) {
     ? 'None of their cards wins from this plan. Each one earns 0.'
     : `Their best ${cards.length > 1 ? 'cards are' : 'card is'} ${list(cards)}. `
       + `They win ${best.toFixed(2)} chips from you in an average round.`;
-}
-
-function setUpGuesses() {
-  for (const guess of document.querySelectorAll('.guess')) {
-    const buttons = [...guess.querySelectorAll('button')];
-    const reply = guess.querySelector('.guess-reply');
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => {
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
-        reply.textContent = button.textContent === guess.dataset.right
-          ? 'Yes. Use the toy to see why.'
-          : 'Not quite. Use the toy to find out.';
-      });
-    }
-  }
 }
 
 // ── Lesson 1: a habit has a price ─────────────────────────────────────────────
@@ -325,13 +301,6 @@ function setUpLearn() {
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
-
-/** Builds the toy of one lesson and shows it. */
-function reveal(id, setUp) {
-  setUp();
-  $(id).querySelector('.toy-status').hidden = true;
-  $(id).querySelector('.toy-body').hidden = false;
-}
 
 async function boot() {
   setUpGuesses();

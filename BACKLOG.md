@@ -8,7 +8,8 @@
 
 - [ ] **EPIC-170: Four Ways to Walk the Tree** — Planned, 0 of 23 steps done. A third page, with six lessons on how much of the game a solver must play. ([EPIC-170](docs/EPIC-170_Four_Ways_To_Walk.md))
   - **Blocked:** step 0a needs a pkcore release with EPIC-141, which is Planned. The solver lessons need it.
-  - **Can start now:** step 0b, move the shared page helpers from `www/leduc/math.js` to `www/shared/` (the same work as Task 8 of the [move plan](docs/pktoy-move-plan.md)); and step 0c, add the `leduc-walks` Playwright project.
+  - **Done:** step 0b. The shared page helpers are in `www/shared/lesson.js`.
+  - **Can start now:** step 0c, add the `leduc-walks` Playwright project.
   - **Deferred:** the race on a longer deck. It needs pkcore EPIC-140, which is Planned.
 
 ## Bugs, refactors, GitHub issues

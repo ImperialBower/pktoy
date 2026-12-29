@@ -1,5 +1,8 @@
 /** The site as a whole: the front page, and what must be true of every page. */
 
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { expect, test } from '@playwright/test';
 import { GAMES, MOVED, PAGES } from './pages';
 
@@ -9,6 +12,20 @@ test('the front page lists the games in lesson order', async ({ page }) => {
   const links = page.locator('#games li a');
   await expect(links).toHaveText(GAMES.map(game => game.name));
   expect(await links.evaluateAll(all => all.map(a => a.getAttribute('href')))).toEqual(GAMES.map(game => game.href));
+});
+
+test('no game keeps its own copy of a shared helper', () => {
+  const www = join(__dirname, '../../www');
+  const read = (path: string) => readFileSync(join(www, path), 'utf8');
+  const shared = [...read('shared/lesson.js').matchAll(/^export (?:const|function) ([\w$]+)/gm)].map(match => match[1]);
+  expect(shared.length).toBeGreaterThan(10);
+  for (const game of ['cycle', 'kuhn', 'leduc']) {
+    const files = readdirSync(join(www, game)).filter(name => name.endsWith('.js'));
+    for (const file of files) {
+      const own = [...read(`${game}/${file}`).matchAll(/^(?:export )?(?:const|let|function) ([\w$]+)/gm)].map(match => match[1]);
+      expect(own.filter(name => shared.includes(name)), `${game}/${file}`).toEqual([]);
+    }
+  }
 });
 
 for (const at of PAGES) {
@@ -35,6 +52,7 @@ for (const at of PAGES) {
     const hrefs = await page.locator('a[href]').evaluateAll(all => all.map(a => (a as HTMLAnchorElement).href));
     const old = new RegExp(`(imperialbower\\.github\\.io|github\\.com/ImperialBower)/pktoy-(${MOVED.join('|')})\\b`);
     expect(hrefs.filter(href => old.test(href))).toEqual([]);
+    if (at) await expect(page.locator('footer a[href="https://github.com/ImperialBower/pktoy"]')).toHaveCount(1);
     for (const href of new Set(hrefs.filter(href => href.startsWith(new URL(baseURL!).origin)))) {
       expect((await request.get(href)).status(), href).toBe(200);
     }

@@ -1,7 +1,7 @@
 # Golden vectors — format contract
 
 Every file under `vectors/` was machine-extracted from the source repo at the commit
-pinned in `../MANIFEST.md`, by running `node docs/deconstruct/dump-vectors.mjs` in the
+pinned in `../MANIFEST.md`, by running `node docs/leduc/deconstruct/dump-vectors.mjs` in the
 source repo. Values are never hand-written. Regenerating at the same commit reproduced
 every file byte for byte.
 

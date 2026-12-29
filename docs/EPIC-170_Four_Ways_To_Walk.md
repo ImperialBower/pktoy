@@ -328,8 +328,8 @@ freezes. It sends one line of the chart at a time.
 
 - [ ] **0a.** pkcore has released EPIC-141. Move the pin (`Cargo.toml:16`).
   `make ayce` is green before anything else changes.
-- [ ] **0b.** Move the helpers both pages need from `www/math.js` to
-  `www/shared.js`. `make test` still finds `math:66`, all green
+- [x] **0b.** Move the helpers both pages need to `www/shared/lesson.js`.
+  Done in `pktoy` 0.7.2. `make test` still finds `math:66`, all green
   (`Makefile:34`).
 - [ ] **0c.** Add the Playwright project `walks` beside `math`
   (`playwright.config.ts:7-9`, `:39`), keep its spec out of the lab projects,

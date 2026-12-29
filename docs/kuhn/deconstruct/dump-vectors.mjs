@@ -1,17 +1,17 @@
 // Writes the golden vectors of both DECON packs (neutral/ and specific/).
 //
-//   make build && node docs/deconstruct/dump-vectors.mjs
+//   make build && node docs/kuhn/deconstruct/dump-vectors.mjs
 //
 // It uses only what a consumer can reach: the exports of the built module, and
 // the two pages in a real browser with a fixed clock and fixed random draws.
 //
-//   --site DIR        the built site (default: www)
+//   --site DIR        the game's folder in the built site (default: www/kuhn)
 //   --out DIR         where the packs are (default: this directory)
 //   CHROMIUM_PATH     a Chromium to use instead of Playwright's own
 
 import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 
@@ -20,7 +20,7 @@ const option = (name, otherwise) => {
   const at = process.argv.indexOf(name);
   return resolve(at < 0 ? otherwise : process.argv[at + 1]);
 };
-const SITE = option('--site', join(HERE, '../../www'));
+const SITE = option('--site', join(HERE, '../../../www/kuhn'));
 const OUT = option('--out', HERE);
 const PACKS = ['neutral', 'specific'];
 
@@ -192,7 +192,8 @@ async function serve() {
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://x').pathname;
     try {
-      const body = await readFile(join(SITE, path === '/' ? 'index.html' : path));
+      // The whole site, because a page also asks for ../shared/.
+      const body = await readFile(join(SITE, '..', path.endsWith('/') ? path + 'index.html' : path));
       response.writeHead(200, { 'content-type': MIME[extname(path)] ?? 'text/html' }).end(body);
     } catch {
       response.writeHead(404).end();
@@ -696,7 +697,7 @@ async function lateLessonVectors(browser, base) {
 async function pageVectors() {
   const server = await serve();
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-  const base = `http://127.0.0.1:${server.address().port}/`;
+  const base = `http://127.0.0.1:${server.address().port}/${basename(SITE)}/`;
   try {
     await Promise.all([
       handVectors(browser, base), sessionVectors(browser, base), failureVectors(browser, base), panelVectors(browser, base),

@@ -7,3 +7,4 @@
 * **Update**: Leduc moved in from pktoy-leduc, as `games/leduc/`, `www/leduc/` and `tests/leduc/`.
 * **Update**: Kuhn moved in from pktoy-kuhn, as `games/kuhn/`, `www/kuhn/` and `tests/kuhn/`. The three games now share one repository.
 * **Update**: The pages share their style in `www/shared/`. `make look-check` compares each page with a picture taken before the change; it runs on one computer only, not in CI.
+* **Update**: The lessons share their helpers and charts in `www/shared/lesson.js`. A site test fails if a game keeps its own copy.
