@@ -3,7 +3,7 @@ GAMES := cycle
 BUILDS := $(GAMES:%=build-%)
 
 # A browser test that goes missing fails here. Change a number only when you mean to.
-TEST_COUNTS := cycle:39
+TEST_COUNTS := site:7 cycle:39
 
 .PHONY: default help clean fmt build $(BUILDS) test test-count lint security-scan docs ayce
 default: ayce

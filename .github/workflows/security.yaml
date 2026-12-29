@@ -7,7 +7,7 @@ jobs:
   security-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # betterleaks scans the full git history
       - name: Install betterleaks
@@ -18,9 +18,10 @@ jobs:
             --pattern '*_linux_x64.tar.gz' --output - \
             | sudo tar -xz -C /usr/local/bin betterleaks
       - run: rustup toolchain install
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .tool-versions
-      - uses: taiki-e/install-action@cargo-deny
-      - uses: taiki-e/install-action@cargo-audit
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
+        with:
+          tool: cargo-deny,cargo-audit
       - run: ./bin/security-scan

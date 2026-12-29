@@ -29,6 +29,11 @@ export default defineConfig({
 
   projects: [
     {
+      name: 'site',
+      testDir: './tests/site',
+      use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/` },
+    },
+    {
       name: 'cycle',
       testDir: './tests/cycle',
       use: { ...devices['Desktop Chrome'], baseURL: `${SITE}/www/cycle/` },
