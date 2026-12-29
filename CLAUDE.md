@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+## Goal
+
+The project goal and its deliverables are in @docs/GOALS.md. Name the
+deliverable (`D-n`) a task serves before you start it.
+
 ## Definition of done
 
 `make ayce` passes. Run it before claiming any work complete.
