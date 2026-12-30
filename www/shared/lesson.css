@@ -67,7 +67,8 @@ fieldset .slider { margin: 0.4rem 0; }
 
 /* ── Drawings ──────────────────────────────────────────────────────────── */
 
-svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0.5rem auto; }
+/* Text is wider in some fonts, so a drawing must not cut it off at its edge. */
+svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0.5rem auto; overflow: visible; }
 svg text { fill: var(--text); font-size: 13px; text-anchor: middle; }
 svg .soft { fill: var(--muted); }
 

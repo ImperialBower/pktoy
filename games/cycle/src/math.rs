@@ -80,31 +80,6 @@ struct Report {
     next_gap: f64,
 }
 
-/// The answer as JSON, or `{ "error": … }`.
-fn json<T: Serialize>(answer: Result<T, ShimError>) -> String {
-    let text = match answer {
-        Ok(value) => serde_json::to_string(&value),
-        Err(error) => serde_json::to_string(&Failure {
-            error: error.to_string(),
-        }),
-    };
-    text.unwrap_or_else(|_| r#"{"error":"the answer could not be written"}"#.to_string())
-}
-
-fn three(numbers: &[f64]) -> Result<[f64; 3], ShimError> {
-    match <[f64; 3]>::try_from(numbers) {
-        Ok(three) if three.iter().all(|number| number.is_finite()) => Ok(three),
-        _ => Err(ShimError::Three),
-    }
-}
-
-fn card(text: &str) -> Result<Card, ShimError> {
-    Card::ALL
-        .into_iter()
-        .find(|card| card.to_string() == text)
-        .ok_or_else(|| ShimError::Card(text.to_string()))
-}
-
 /// Answers the lessons' questions about one round of the cycle.
 ///
 /// Every list of three is in the order J, Q, K.
@@ -118,7 +93,7 @@ impl CycleMath {
     /// JSON: `{ mix }`
     #[must_use]
     pub fn answer(prize: f64) -> String {
-        json(Self::find_answer(prize))
+        Self::json(Self::find_answer(prize))
     }
 
     /// What each card earns against a player who plays `mix`, the most that any
@@ -127,7 +102,7 @@ impl CycleMath {
     /// JSON: `{ replies, best, cards }`
     #[must_use]
     pub fn replies(prize: f64, mix: &[f64]) -> String {
-        json(Self::find_replies(prize, mix))
+        Self::json(Self::find_replies(prize, mix))
     }
 
     /// One round: what my card earned, and how much more each card would have.
@@ -135,7 +110,7 @@ impl CycleMath {
     /// JSON: `{ earned, regret }`
     #[must_use]
     pub fn round(prize: f64, mine: &str, theirs: &str) -> String {
-        json(Self::find_round(prize, mine, theirs))
+        Self::json(Self::find_round(prize, mine, theirs))
     }
 
     /// The plan that regret matching makes: each card in proportion to its
@@ -144,11 +119,38 @@ impl CycleMath {
     /// JSON: `{ mix }`
     #[must_use]
     pub fn plan(regret: &[f64]) -> String {
-        json(Self::match_regret(regret))
+        Self::json(Self::match_regret(regret))
     }
 }
 
 impl CycleMath {
+    /// The answer as JSON, or `{ "error": … }`.
+    fn json<T: Serialize>(answer: Result<T, ShimError>) -> String {
+        let text = match answer {
+            Ok(value) => serde_json::to_string(&value),
+            Err(error) => serde_json::to_string(&Failure {
+                error: error.to_string(),
+            }),
+        };
+        text.unwrap_or_else(|_| r#"{"error":"the answer could not be written"}"#.to_string())
+    }
+
+    /// Three finite numbers, in the order J, Q, K.
+    fn three(numbers: &[f64]) -> Result<[f64; 3], ShimError> {
+        match <[f64; 3]>::try_from(numbers) {
+            Ok(three) if three.iter().all(|number| number.is_finite()) => Ok(three),
+            _ => Err(ShimError::Three),
+        }
+    }
+
+    /// The card that `text` names.
+    fn card(text: &str) -> Result<Card, ShimError> {
+        Card::ALL
+            .into_iter()
+            .find(|card| card.to_string() == text)
+            .ok_or_else(|| ShimError::Card(text.to_string()))
+    }
+
     fn find_answer(prize: f64) -> Result<Plan, ShimError> {
         let mix = CycleGame::new(prize)?.answer();
         Ok(Plan { mix })
@@ -157,10 +159,10 @@ impl CycleMath {
     fn find_replies(prize: f64, mix: &[f64]) -> Result<Against, ShimError> {
         let game = CycleGame::new(prize)?;
         let mut profile = TabularProfile::uniform(&game)?;
-        profile.set(Seat::First, three(mix)?.to_vec())?;
+        profile.set(Seat::First, Self::three(mix)?.to_vec())?;
         let values =
             ProfileValue::actions(&game, &profile, &Seat::Second)?.ok_or(PKError::Incomplete)?;
-        let replies = three(&values)?;
+        let replies = Self::three(&values)?;
         let best = BestResponse::value(&game, &profile, 1)?;
         let cards = Card::ALL
             .into_iter()
@@ -177,8 +179,8 @@ impl CycleMath {
 
     fn find_round(prize: f64, mine: &str, theirs: &str) -> Result<Round, ShimError> {
         let game = CycleGame::new(prize)?;
-        let theirs = card(theirs)?;
-        let earned = game.earns(card(mine)?, theirs);
+        let theirs = Self::card(theirs)?;
+        let earned = game.earns(Self::card(mine)?, theirs);
         let regret = Card::ALL.map(|other| game.earns(other, theirs) - earned);
         Ok(Round { earned, regret })
     }
@@ -187,7 +189,7 @@ impl CycleMath {
     /// added up itself. It cannot be given any, so the rule is written again
     /// here. `plan_agrees_with_the_learner` holds the two together.
     fn match_regret(regret: &[f64]) -> Result<Plan, ShimError> {
-        let wanted = three(regret)?.map(|number| number.max(0.0));
+        let wanted = Self::three(regret)?.map(|number| number.max(0.0));
         let total: f64 = wanted.iter().sum();
         let mix = if total > 0.0 {
             wanted.map(|number| number / total)
@@ -226,7 +228,7 @@ impl CycleLearner {
     ///
     /// JSON: `{ iteration, regret, next, average, gap, next_gap }`
     pub fn step(&mut self, iterations: u32) -> String {
-        json(self.advance(iterations))
+        CycleMath::json(self.advance(iterations))
     }
 }
 
@@ -257,9 +259,9 @@ impl CycleLearner {
             .ok_or(PKError::Incomplete)?;
         Ok(Report {
             iteration: self.solver.iteration(),
-            regret: three(node.regret())?,
-            next: three(&node.current_strategy())?,
-            average: three(&node.average_strategy())?,
+            regret: CycleMath::three(node.regret())?,
+            next: CycleMath::three(&node.current_strategy())?,
+            average: CycleMath::three(&node.average_strategy())?,
             gap: BestResponse::nash_gap(&game, &average)?.nash_conv,
             next_gap: BestResponse::nash_gap(&game, &next)?.nash_conv,
         })

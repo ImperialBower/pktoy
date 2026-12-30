@@ -12,7 +12,7 @@ test('LAB.md and parts.ts name the same parts', () => {
 });
 
 test('the lab specs know nothing about the page', () => {
-  const others = ['math.spec.ts', 'contract.spec.ts'];
+  const others = ['math.spec.ts', 'methods.spec.ts', 'contract.spec.ts'];
   const specs = readdirSync(__dirname).filter(file => file.endsWith('.spec.ts') && !others.includes(file));
   expect(specs.length).toBeGreaterThan(0);
   for (const file of [...specs, 'helpers.ts']) {

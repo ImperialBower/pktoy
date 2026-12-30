@@ -35,7 +35,7 @@
 2. **A page that loads a wasm file of a different game**, after a bad path edit: must fail. Test in Task 2, step 1 (`ownWasmOnly`).
 3. **bower runs Leduc's lab specs against a lab at a different address** with `LAB_URL`: they still run. Test in Task 3, steps 9 and 10.
 4. **Old release tags** (`v0.1.0` to `v0.4.1`) arrive with an import, and the release job then finds `v0.5.0` or an older tag in the way. Check in Task 1, step 3, and in Tasks 3 and 4 after the import.
-5. **A reader who comes back to Leduc** with saved training and the `pkleduc-web:rules-seen` key: the rules panel stays closed and the training is offered. Test in Task 3, step 8.
+5. **A reader who comes back to Leduc** with saved training and the `pktoy-leduc:rules-seen` key: the rules panel stays closed and the training is offered. Test in Task 3, step 8.
 
 ---
 
@@ -400,7 +400,7 @@ In `tests/leduc/`: `goto('/www/math.html…` becomes `goto('./math.html…`; `go
 - `tests/site/pages.ts`: `PAGES` adds `'leduc/'`, `'leduc/math.html'`; `MOVED` adds `'leduc'`; the Leduc entry of `GAMES` gets `href: 'leduc/'`.
 - Run `npx playwright test --project=site`. Expected: FAIL on old addresses and on the front page's link.
 - Fix: in `www/leduc/*.html`, the GitHub links go to `https://github.com/ImperialBower/pktoy`, and the link to the cycle's lessons is `../cycle/math.html`. In `www/cycle/math.html`, the link to Leduc's lessons is `../leduc/math.html`. In `www/index.html`, Leduc's `href` is `leduc/`. Links to the Kuhn site stay. `README.md` lists Leduc.
-- Returning reader: run `grep -rn "rules-seen" tests/leduc`. If no spec sets `pkleduc-web:rules-seen` before the page loads and then expects the `rules` part to be closed, add that test to `tests/leduc/controls.spec.ts`, and raise the two counts by one.
+- Returning reader: run `grep -rn "rules-seen" tests/leduc`. If no spec sets `pktoy-leduc:rules-seen` before the page loads and then expects the `rules` part to be closed, add that test to `tests/leduc/controls.spec.ts`, and raise the two counts by one.
 
 - [ ] **Step 9: Run the gate, and the lab by its address**
 

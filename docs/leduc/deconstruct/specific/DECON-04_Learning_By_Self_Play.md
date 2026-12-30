@@ -132,8 +132,8 @@ tries an action again. Plus forgets the debt at once. It also trusts late plans 
 
 Both learners are the same solver in the engine with different settings.
 
-**1. The settings are the whole difference** ([`src/math.rs`](../../../src/math.rs#L512-L528)). The trainer uses the second pair
-([`src/trainer.rs`](../../../src/trainer.rs#L46-L55)):
+**1. The settings are the whole difference** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L512-L528)). The trainer uses the second pair
+([`src/trainer.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/trainer.rs#L46-L55)):
 
 ```rust
 let config = match method {
@@ -221,7 +221,7 @@ for (sum, prob) in node.strategy_sum.iter_mut().zip(strategy) {
 }
 ```
 
-**6. The report rebuilds the next plan to score it** ([`src/math.rs`](../../../src/math.rs#L530-L564)). It sends only round one to
+**6. The report rebuilds the next plan to score it** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L530-L564)). It sends only round one to
 the page, but scores all 288 rows:
 
 ```rust
@@ -352,9 +352,9 @@ Any implementation must reproduce every file under `vectors/learning/`, within [
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Trainer: [`src/trainer.rs`](../../../src/trainer.rs#L22-L64). Lesson learner: [`src/math.rs`](../../../src/math.rs#L454-L565).
+- Trainer: [`src/trainer.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/trainer.rs#L22-L64). Lesson learner: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L454-L565).
 - Engine: the method in words [`pkcore src/analysis/tabular/cfr.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/analysis/tabular/cfr.rs#L1-L17), one pass
   [`pkcore src/analysis/tabular/cfr.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/analysis/tabular/cfr.rs#L156-L196) and [`pkcore src/analysis/tabular/cfr.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/analysis/tabular/cfr.rs#L272-L312), steps
   [`pkcore src/analysis/tabular/cfr.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/analysis/tabular/cfr.rs#L221-L233), next and average plan
   [`pkcore src/analysis/tabular/info_table.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/analysis/tabular/info_table.rs#L86-L118).
-- Tests: [`src/trainer.rs`](../../../src/trainer.rs#L66-L96), [`src/math.rs`](../../../src/math.rs#L958-L1069).
+- Tests: [`src/trainer.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/trainer.rs#L66-L96), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L958-L1069).

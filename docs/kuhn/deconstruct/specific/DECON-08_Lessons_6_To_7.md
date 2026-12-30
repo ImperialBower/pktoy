@@ -151,9 +151,9 @@ chooses its own.
 
 ## How pktoy-kuhn does it
 
-Both lessons are in [`www/math.js`](../../../www/math.js).
+Both lessons are in [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js).
 
-**1. The address is checked before use** ([`www/math.js`](../../../www/math.js#L543-L552)). The pattern allows exactly 12
+**1. The address is checked before use** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L543-L552)). The pattern allows exactly 12
 whole numbers, and the next line checks the size:
 
 ```js
@@ -169,7 +169,7 @@ const Address = {
 };
 ```
 
-**2. Advice asks the scorer about each choice** ([`www/math.js`](../../../www/math.js#L558-L571)). `played` is the plan
+**2. Advice asks the scorer about each choice** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L558-L571)). `played` is the plan
 with the best reply put in. This is rule 5:
 
 ```js
@@ -189,7 +189,7 @@ function advice(player, plan, reply) {
 }
 ```
 
-**3. Every change redraws, then saves after a pause** ([`www/math.js`](../../../www/math.js#L624-L629)):
+**3. Every change redraws, then saves after a pause** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L624-L629)):
 
 ```js
 function changed() {
@@ -200,7 +200,7 @@ function changed() {
 }
 ```
 
-**4. A long run is recorded along the way** ([`www/math.js`](../../../www/math.js#L683-L691)). The learner runs in
+**4. A long run is recorded along the way** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L683-L691)). The learner runs in
 small batches so that the charts have points. [DECON-04](DECON-04_Learning_By_Self_Play.md) says that batches do not change the
 result:
 
@@ -216,7 +216,7 @@ function run(steps) {
 }
 ```
 
-**5. The verdict looks at the average plan** ([`www/math.js`](../../../www/math.js#L725-L729)). `CLOSE` is 0.02:
+**5. The verdict looks at the average plan** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L725-L729)). `CLOSE` is 0.02:
 
 ```js
 $('learn-verdict').textContent = iteration === 0
@@ -305,10 +305,10 @@ Any implementation must reproduce every file under `vectors/lessons-6-to-7/`, wi
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Lesson 6: address [`www/math.js`](../../../www/math.js#L542-L552), advice [`www/math.js`](../../../www/math.js#L554-L571), presets and
-  drawing [`www/math.js`](../../../www/math.js#L573-L656).
-- Lesson 7: [`www/math.js`](../../../www/math.js#L658-L776).
-- Text: [`www/math.html`](../../../www/math.html#L295-L400).
-- Tests: [`tests/math.spec.ts`](../../../tests/math.spec.ts#L365-L512).
-- Design history: [`docs/EPIC-WEB-05_Learn_The_Math.md`](../../../docs/EPIC-WEB-05_Learn_The_Math.md). Its criterion 5, a test with a human
+- Lesson 6: address [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L542-L552), advice [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L554-L571), presets and
+  drawing [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L573-L656).
+- Lesson 7: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js#L658-L776).
+- Text: [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html#L295-L400).
+- Tests: [`tests/math.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/math.spec.ts#L365-L512).
+- Design history: [`docs/EPIC-WEB-05_Learn_The_Math.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-05_Learn_The_Math.md). Its criterion 5, a test with a human
   reader, is still open.

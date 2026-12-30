@@ -16,6 +16,10 @@ seven short interactive lessons:
 6. Break it
 7. How does a computer learn it?
 
+[How a computer solves Leduc](https://imperialbower.github.io/pktoy/leduc/methods.html)
+goes on from lesson 7, one method at a time. It has CFR, CFR+,
+DCFR, Fictitious Play and external-sampling MCCFR.
+
 The trainer lets you:
 
 - **Play** either seat against a pkcore strategy, and see how likely each of

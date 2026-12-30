@@ -131,10 +131,10 @@ finds the leak anyway.
 
 ## How pktoy-kuhn does it
 
-[`src/math.rs`](../../../src/math.rs) turns 12 numbers into a strategy and hands it to the `pkcore`
+[`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs) turns 12 numbers into a strategy and hands it to the `pkcore`
 engine, which does the sums.
 
-**1. The plan is checked, then stored as pairs** ([`src/math.rs`](../../../src/math.rs#L37-L51)). This is
+**1. The plan is checked, then stored as pairs** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L37-L51)). This is
 rule 2. The test also fails for a value that is not a number:
 
 ```rust
@@ -155,7 +155,7 @@ fn profile(mix: &[f64]) -> Result<TabularProfile<KuhnInfoSet>, String> {
 }
 ```
 
-**2. One request gathers the whole score** ([`src/math.rs`](../../../src/math.rs#L218-L231)):
+**2. One request gathers the whole score** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L218-L231)):
 
 ```rust
 fn scored(profile: &TabularProfile<KuhnInfoSet>) -> Result<ScoreResult, PKError> {
@@ -232,7 +232,7 @@ Things to notice:
 - The gap can come out as ±1e-16 instead of 0.
 - The trainer's panel calls the whole gap "Exploitability". This request gives that
   name to half of it ([SD-05](#sd-05)). Lesson 6 explains the difference to readers
-  ([`www/math.html`](../../../www/math.html#L332-L334)).
+  ([`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html#L332-L334)).
 
 ## Perspectives
 
@@ -311,11 +311,11 @@ Any implementation must reproduce every file under `vectors/scoring/`, within
 At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c9e4a685e1c7752a724daf1d011), with the `pkcore` engine at 0.27.0
 ([`2e7c0ae`](https://github.com/ImperialBower/pkcore/commit/2e7c0ae013e72e12a23883848c01b6350aea5081)):
 
-- Plan order and checks: [`src/math.rs`](../../../src/math.rs#L19-L59). Score: [`src/math.rs`](../../../src/math.rs#L193-L195),
-  [`src/math.rs`](../../../src/math.rs#L218-L231). One decision: [`src/math.rs`](../../../src/math.rs#L205-L207),
-  [`src/math.rs`](../../../src/math.rs#L233-L257).
+- Plan order and checks: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L19-L59). Score: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L193-L195),
+  [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L218-L231). One decision: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L205-L207),
+  [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L233-L257).
 - Engine: best reply [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/extensive.rs#L538-L580), gap
   [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/extensive.rs#L424-L475), values
   [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/extensive.rs#L846-L955).
-- Tests: [`src/math.rs`](../../../src/math.rs#L433-L547).
-- Two meanings of one name: [`www/math.html`](../../../www/math.html#L332-L334).
+- Tests: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L433-L547).
+- Two meanings of one name: [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html#L332-L334).

@@ -14,13 +14,13 @@ use pkcore::games::kuhn::{KuhnCard, KuhnGame, KuhnInfoSet, KuhnNode, KuhnStrateg
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
-use crate::{err, history_to_string, parse_card, parse_history};
+use crate::{ErrorResult, KuhnText};
 
 // ── The twelve numbers ────────────────────────────────────────────────────────
 
 /// A strategy for both players as 12 numbers: the chance of the second action
 /// (Bet or Call) at each info set. The order is the row order of
-/// `full_strategy_table`.
+/// `KuhnTrainer::full_strategy_table`.
 struct Mix;
 
 impl Mix {
@@ -32,7 +32,7 @@ impl Mix {
     fn info_sets() -> impl Iterator<Item = KuhnInfoSet> {
         Self::HISTORIES
             .iter()
-            .filter_map(|history| parse_history(history))
+            .filter_map(|history| KuhnText::history(history))
             .flat_map(|history| Self::CARDS.map(|card| KuhnInfoSet::new(card, history.clone())))
     }
 
@@ -137,7 +137,7 @@ impl TreeWalk {
                     self.endings.push(Ending {
                         p0_card: state.card(0).to_string(),
                         p1_card: state.card(1).to_string(),
-                        history: history_to_string(state.history()),
+                        history: KuhnText::of_history(state.history()),
                         payoff: state.payoff()?,
                     });
                 }
@@ -222,8 +222,10 @@ impl KuhnMath {
 impl KuhnMath {
     fn json<T: Serialize>(result: Result<T, String>) -> String {
         match result {
-            Ok(value) => serde_json::to_string(&value).unwrap_or_else(|e| err(&e.to_string())),
-            Err(message) => err(&message),
+            Ok(value) => {
+                serde_json::to_string(&value).unwrap_or_else(|e| ErrorResult::json(&e.to_string()))
+            }
+            Err(message) => ErrorResult::json(&message),
         }
     }
 
@@ -249,8 +251,8 @@ impl KuhnMath {
     fn valued(mix: &[f64], card: &str, history: &str) -> Result<SpotResult, String> {
         let profile = Mix::profile(mix)?;
         let info_set = KuhnInfoSet::new(
-            parse_card(card).ok_or_else(|| format!("Invalid card '{card}'"))?,
-            parse_history(history).ok_or_else(|| format!("Invalid history '{history}'"))?,
+            KuhnText::card(card).ok_or_else(|| format!("Invalid card '{card}'"))?,
+            KuhnText::history(history).ok_or_else(|| format!("Invalid history '{history}'"))?,
         );
         // Any equilibrium lists the actions, in the same order as the values.
         let strategy = KuhnStrategy::default();
@@ -302,7 +304,7 @@ struct LearnerResult {
 /// CFR for Kuhn poker, one step at a time, with its working shown.
 ///
 /// This is vanilla CFR, the one that papers and tutorials describe first.
-/// Unlike `run_cfr`, it keeps its place between calls.
+/// Unlike `KuhnTrainer::run_cfr`, it keeps its place between calls.
 #[wasm_bindgen]
 pub struct KuhnLearner {
     solver: Cfr<KuhnGame>,
@@ -355,7 +357,7 @@ impl KuhnLearner {
             let [now, average] = [node.current_strategy(), node.average_strategy()];
             rows.push(LearnerRow {
                 player: info_set.history.len() % 2,
-                history: history_to_string(&info_set.history),
+                history: KuhnText::of_history(&info_set.history),
                 card: info_set.card.to_string(),
                 regret: node.regret().to_vec(),
                 current: *now.get(1).ok_or(PKError::InvalidLength)?,

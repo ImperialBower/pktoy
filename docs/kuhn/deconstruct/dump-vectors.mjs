@@ -71,13 +71,13 @@ async function engineVectors() {
   // DECON-01
   const draws = [0, 0.083, 0.166, 1 / 6, 0.183, 0.35, 0.5, 0.517, 0.683, 0.85, 0.9999999];
   await save('01', 'game-rules', 'deals', {
-    in_order: DEALS.map((_, i) => ask(k.deal, drawFor(i))),
-    by_draw: draws.map(draw => ({ draw, ...ask(k.deal, draw) })),
+    in_order: DEALS.map((_, i) => ask(k.KuhnTrainer.deal, drawFor(i))),
+    by_draw: draws.map(draw => ({ draw, ...ask(k.KuhnTrainer.deal, draw) })),
   });
   const game = math('game');
   await save('01', 'game-rules', 'tree', { ...game, endings: game.endings.map(split) });
   await save('01', 'game-rules', 'moves', DEALS.flatMap(([p0, p1]) => HISTORIES.flatMap(h => ACTIONS.map(action => {
-    const reply = answer(ask(k.apply_action, p0, p1, h, action));
+    const reply = answer(ask(k.KuhnTrainer.apply_action, p0, p1, h, action));
     return { p0_card: p0, p1_card: p1, before: list(h), action, result: reply.refused ? { refused: true } : split(reply) };
   }))));
   await save('01', 'game-rules', 'refusals', [
@@ -92,13 +92,13 @@ async function engineVectors() {
     ['any action after check-check', ['J', 'K', 'Check,Check', 'Check']],
     ['any action after a fold', ['J', 'K', 'Bet,Fold', 'Bet']],
   ].map(([why, [p0_card, p1_card, h, action]]) =>
-    ({ why, p0_card, p1_card, before: list(h), action, ...answer(ask(k.apply_action, p0_card, p1_card, h, action)) })));
+    ({ why, p0_card, p1_card, before: list(h), action, ...answer(ask(k.KuhnTrainer.apply_action, p0_card, p1_card, h, action)) })));
 
   // DECON-02
   const alphas = [0, 0.1, 1 / 6, 0.2, 0.333, THIRD];
   const rows = reply => reply.rows.map(split);
-  await save('02', 'equilibrium', 'table', alphas.map(alpha => ({ alpha, rows: rows(ask(k.full_strategy_table, alpha)) })));
-  await save('02', 'equilibrium', 'clamped-alpha', [-0.5, 0.34, 0.9].map(alpha => ({ alpha, rows: rows(ask(k.full_strategy_table, alpha)) })));
+  await save('02', 'equilibrium', 'table', alphas.map(alpha => ({ alpha, rows: rows(ask(k.KuhnTrainer.full_strategy_table, alpha)) })));
+  await save('02', 'equilibrium', 'clamped-alpha', [-0.5, 0.34, 0.9].map(alpha => ({ alpha, rows: rows(ask(k.KuhnTrainer.full_strategy_table, alpha)) })));
   await save('02', 'equilibrium', 'plans', {
     accepted: alphas.map(alpha => ({ alpha, plan: math('equilibrium', alpha).mix })),
     refused: [-0.1, 0.334, 0.34, 1].map(alpha => ({ alpha, ...answer(math('equilibrium', alpha)) })),
@@ -106,7 +106,7 @@ async function engineVectors() {
   const sampled = [];
   for (const alpha of [0, 0.2, THIRD]) for (const h of HISTORIES) for (const card of CARDS) {
     for (const draw of [0, 0.25, 0.5, 0.7, 0.9, 0.9999]) {
-      sampled.push({ alpha, card, history: list(h), draw, action: ask(k.gto_action, card, h, alpha, draw).action });
+      sampled.push({ alpha, card, history: list(h), draw, action: ask(k.KuhnTrainer.gto_action, card, h, alpha, draw).action });
     }
   }
   await save('02', 'equilibrium', 'sampling', sampled);
@@ -116,7 +116,7 @@ async function engineVectors() {
     ['a hand that is over', 'Q', 'Bet,Call'],
     ['a history that cannot happen', 'Q', 'Call'],
   ].map(([why, card, h]) => {
-    const [odds, choice] = [ask(k.p0_hint, card, h, 0.2), ask(k.gto_action, card, h, 0.2, 0.5)];
+    const [odds, choice] = [ask(k.KuhnTrainer.p0_hint, card, h, 0.2), ask(k.KuhnTrainer.gto_action, card, h, 0.2, 0.5)];
     return { why, card, history: list(h), odds: answer(odds), choice: answer(choice) };
   }));
 
@@ -164,8 +164,8 @@ async function engineVectors() {
   // DECON-04
   const active = probabilities => probabilities[1].prob;
   await save('04', 'learning', 'trainer-learner', [0, 1, 2, 3, 10, 100, 1000, 10_000, 100_000].map(rounds => {
-    const { exploitability, alpha, rows } = ask(k.run_cfr, rounds);
-    if (ask(k.exploitability_at, rounds).exploitability !== exploitability) throw new Error('the two gaps differ');
+    const { exploitability, alpha, rows } = ask(k.KuhnTrainer.run_cfr, rounds);
+    if (ask(k.KuhnTrainer.exploitability_at, rounds).exploitability !== exploitability) throw new Error('the two gaps differ');
     return { rounds, gap: exploitability, alpha, average: rows.map(r => active(r.learned)), equilibrium: rows.map(r => active(r.nash)) };
   }));
   const learn = steps => {
@@ -294,7 +294,7 @@ async function handVectors(browser, base) {
         // The AI's opening decides which replies are legal, so look before playing.
         const opening = await page.evaluate(async ([card, draw]) => {
           const m = await import('./pkg/pktoy_kuhn.js');
-          return JSON.parse(m.gto_action(card, '', 0.333, draw)).action;
+          return JSON.parse(m.KuhnTrainer.gto_action(card, '', 0.333, draw)).action;
         }, [p0_card, first]);
         if ((opening === 'Bet') !== ['Fold', 'Call'].includes(reply[0])) continue;
       }

@@ -159,9 +159,9 @@ chart readable, and the table still has every action.
 
 ## How pktoy-leduc does it
 
-All of this is in [`www/math.js`](../../../www/math.js).
+All of this is in [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js).
 
-**1. One training run feeds three lessons** ([`www/math.js`](../../../www/math.js#L407-L428)). It runs on the page itself, not in the background. Now and then it stops to
+**1. One training run feeds three lessons** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L407-L428)). It runs on the page itself, not in the background. Now and then it stops to
 let the page draw:
 
 ```js
@@ -178,7 +178,7 @@ for (const point of CHECKPOINTS) {
 }
 ```
 
-**2. Lesson 4's verdict** ([`www/math.js`](../../../www/math.js#L432-L451)). `NEAR` is 0.005, for "used" and for "the same" alike:
+**2. Lesson 4's verdict** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L432-L451)). `NEAR` is 0.005, for "used" and for "the same" alike:
 
 ```js
 const used = actions.filter(({ chance }) => chance >= NEAR);
@@ -201,7 +201,7 @@ return used[0].value - next.value < NEAR
   : `${uses} It is worth ${(used[0].value - next.value).toFixed(2)} chips more than ${list(others.map(({ action }) => action)).replace(' and ', ' or ')}.`;
 ```
 
-**3. Lesson 5's sentence** ([`www/math.js`](../../../www/math.js#L498-L500)). The value comes from a paper and not from the training ([SD-13](#sd-13)):
+**3. Lesson 5's sentence** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L498-L500)). The value comes from a paper and not from the training ([SD-13](#sd-13)):
 
 ```js
 $('worth-verdict').textContent = gap.nash_conv < 0.001
@@ -209,7 +209,7 @@ $('worth-verdict').textContent = gap.nash_conv < 0.001
   : `The value of the game is somewhere between the two numbers. So is the published value, ${chips(PUBLISHED_VALUE, 4)}.`;
 ```
 
-**4. Lesson 6 spoils the plan and scores it again** ([`www/math.js`](../../../www/math.js#L539-L548)):
+**4. Lesson 6 spoils the plan and scores it again** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L539-L548)):
 
 ```js
 let score = before;
@@ -223,7 +223,7 @@ const now = [value, -value];
 const missing = now.map((earned, i) => Math.abs(best_response[i] - earned));
 ```
 
-**5. What it costs today** ([`www/math.js`](../../../www/math.js#L563-L572)). `before` is the score with no habit:
+**5. What it costs today** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L563-L572)). `before` is the score with no habit:
 
 ```js
 const other = 1 - seat;
@@ -235,7 +235,7 @@ const today = lost < 0.00005
     : `This habit costs P${seat} ${lost.toFixed(2)} chips a hand today.`;
 ```
 
-**6. Lesson 7's points** ([`www/math.js`](../../../www/math.js#L607-L615)). This is rule 21's "10% later":
+**6. Lesson 7's points** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L607-L615)). This is rule 21's "10% later":
 
 ```js
 const end = last().iteration + steps;
@@ -247,7 +247,7 @@ for (let at = last().iteration; at < end;) {
 }
 ```
 
-**7. The comparison needs the same step** ([`www/math.js`](../../../www/math.js#L666-L673)). If the other method never stopped at this step, there is no comparison:
+**7. The comparison needs the same step** ([`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L666-L673)). If the other method never stopped at this step, there is no comparison:
 
 ```js
 const other = methods.map(([name]) => name).find(name => name !== method);
@@ -340,9 +340,9 @@ Any implementation must reproduce every file under `vectors/lessons-4-to-7/`, wi
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Constants: [`www/math.js`](../../../www/math.js#L8-L26). Training: [`www/math.js`](../../../www/math.js#L400-L428).
-- Lesson 4: [`www/math.js`](../../../www/math.js#L430-L482). Lesson 5: [`www/math.js`](../../../www/math.js#L484-L521). Lesson 6: [`www/math.js`](../../../www/math.js#L523-L578). Lesson 7:
-  [`www/math.js`](../../../www/math.js#L580-L720).
-- Order of loading: [`www/math.js`](../../../www/math.js#L738-L763).
-- Text: [`www/math.html`](../../../www/math.html#L207-L406).
-- Tests: [`tests/math.spec.ts`](../../../tests/math.spec.ts), [`src/math.rs`](../../../src/math.rs#L780-L908), [`src/math.rs`](../../../src/math.rs#L958-L1069).
+- Constants: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L8-L26). Training: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L400-L428).
+- Lesson 4: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L430-L482). Lesson 5: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L484-L521). Lesson 6: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L523-L578). Lesson 7:
+  [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L580-L720).
+- Order of loading: [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.js#L738-L763).
+- Text: [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/math.html#L207-L406).
+- Tests: [`tests/math.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/math.spec.ts), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L780-L908), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L958-L1069).

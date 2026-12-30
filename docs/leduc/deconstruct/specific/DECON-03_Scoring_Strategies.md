@@ -134,7 +134,7 @@ gap. Lesson 6 is built on that difference ([DECON-08](DECON-08_Lessons_4_To_7.md
 
 ## How pktoy-leduc does it
 
-The engine does all the sums. [`src/math.rs`](../../../src/math.rs) builds the plans that the lessons ask about.
+The engine does all the sums. [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs) builds the plans that the lessons ask about.
 
 **1. The gap is a sum, and exploitability is half of it**
 ([`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L466-L474)). Both names live side by side:
@@ -150,7 +150,7 @@ pub fn new(best_response: [f64; 2]) -> Self {
 }
 ```
 
-**2. A score puts the three questions together** ([`src/math.rs`](../../../src/math.rs#L412-L425)):
+**2. A score puts the three questions together** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L412-L425)):
 
 ```rust
 fn scored(plan: &LeducOpponent) -> Result<ScoreResult, ShimError> {
@@ -169,7 +169,7 @@ fn scored(plan: &LeducOpponent) -> Result<ScoreResult, ShimError> {
 }
 ```
 
-**3. The trainer's range comes from the same two numbers** ([`src/opponent.rs`](../../../src/opponent.rs#L65-L74)). This is
+**3. The trainer's range comes from the same two numbers** ([`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L65-L74)). This is
 rule 5, with P1's number turned around:
 
 ```rust
@@ -199,7 +199,7 @@ if spot.weight > 0.0 {
 }
 ```
 
-**5. A leak is a small edit to one row** ([`src/math.rs`](../../../src/math.rs#L128-L144)). `moved` does nothing when one of the
+**5. A leak is a small edit to one row** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L128-L144)). `moved` does nothing when one of the
 two actions is not legal, so a leak can be applied to every row without asking first:
 
 ```rust
@@ -221,7 +221,7 @@ fn spoil(self, info_set: &LeducInfoSet, row: Row) -> Vec<f64> {
 }
 ```
 
-**6. A new row is checked twice** ([`src/math.rs`](../../../src/math.rs#L382-L396)). This function checks the length, and the
+**6. A new row is checked twice** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L382-L396)). This function checks the length, and the
 engine's `set` checks that the chances add up:
 
 ```rust
@@ -237,8 +237,8 @@ Ok(LeducOpponent::from_profile(profile))
 Things to notice:
 
 - Nothing is clamped. A bad row is an error, so the page can never score a plan that is not the one on
-  the screen ([`src/math.rs`](../../../src/math.rs#L250-L257)).
-- "Nobody bets" is Random with every row pushed onto Check, or onto Call ([`src/math.rs`](../../../src/math.rs#L376-L380)).
+  the screen ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L250-L257)).
+- "Nobody bets" is Random with every row pushed onto Check, or onto Call ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L376-L380)).
 
 ## Perspectives
 
@@ -321,10 +321,10 @@ Any implementation must reproduce every file under `vectors/scoring/`, within [S
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Leaks: [`src/math.rs`](../../../src/math.rs#L90-L145), [`src/math.rs`](../../../src/math.rs#L398-L410).
-- Changed rows and "nobody bets": [`src/math.rs`](../../../src/math.rs#L356-L396).
-- Score and worth: [`src/math.rs`](../../../src/math.rs#L412-L451). Trainer's numbers: [`src/opponent.rs`](../../../src/opponent.rs#L56-L74).
+- Leaks: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L90-L145), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L398-L410).
+- Changed rows and "nobody bets": [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L356-L396).
+- Score and worth: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L412-L451). Trainer's numbers: [`src/opponent.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/opponent.rs#L56-L74).
 - Engine: gap [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L446-L475), best reply
   [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L734-L751), value and worth
   [`pkcore src/games/extensive.rs`](https://github.com/ImperialBower/pkcore/blob/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b/src/games/extensive.rs#L793-L860).
-- Tests: [`src/math.rs`](../../../src/math.rs#L699-L908).
+- Tests: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/src/math.rs#L699-L908).

@@ -63,9 +63,9 @@ rebuilder. Nothing here binds a rebuild ([SD-01](MANIFEST.md#spec-decisions-inde
 
 ## Where to look
 
-- Wrapper: [`src/lib.rs`](../../../src/lib.rs), [`src/math.rs`](../../../src/math.rs). Pages: [`www/index.html`](../../../www/index.html), [`www/math.html`](../../../www/math.html),
-  [`www/math.js`](../../../www/math.js).
-- Toolchain: [`Cargo.toml`](../../../Cargo.toml), [`Makefile`](../../../Makefile).
-- CI: [`.github/workflows/playwright.yml`](../../../.github/workflows/playwright.yml), [`.github/workflows/deploy.yml`](../../../.github/workflows/deploy.yml).
-- Browser setup: [`playwright.config.ts`](../../../playwright.config.ts#L27-L35).
-- Size and speed notes: [`docs/EPIC-WEB-05_Learn_The_Math.md`](../../../docs/EPIC-WEB-05_Learn_The_Math.md#L368-L375).
+- Wrapper: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs), [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs). Pages: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html), [`www/math.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.html),
+  [`www/math.js`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/math.js).
+- Toolchain: [`Cargo.toml`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/Cargo.toml), [`Makefile`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/Makefile).
+- CI: [`.github/workflows/playwright.yml`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/.github/workflows/playwright.yml), [`.github/workflows/deploy.yml`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/.github/workflows/deploy.yml).
+- Browser setup: [`playwright.config.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/playwright.config.ts#L27-L35).
+- Size and speed notes: [`docs/EPIC-WEB-05_Learn_The_Math.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-05_Learn_The_Math.md#L368-L375).

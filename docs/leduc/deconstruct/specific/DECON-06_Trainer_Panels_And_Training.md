@@ -147,7 +147,7 @@ each update. A user in the middle of a hand should not notice that a plan is bei
 
 ## How pktoy-leduc does it
 
-**1. The hint reads the position before the move** ([`www/index.html`](../../../www/index.html#L1015-L1020)). `renderHint` runs before
+**1. The hint reads the position before the move** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1015-L1020)). `renderHint` runs before
 `play`, so `hand` is still the old position. That one line of order is rule 6:
 
 ```js
@@ -159,14 +159,14 @@ function myAction(action) {
 }
 ```
 
-**2. The best plan so far is the last one that exists** ([`www/index.html`](../../../www/index.html#L628-L629)). Reset deletes the
+**2. The best plan so far is the last one that exists** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L628-L629)). Reset deletes the
 trained plans, and then this finds nothing:
 
 ```js
 const mostTrained = () => Object.keys(OPPONENTS).findLast(name => OPPONENTS[name].trained && built[name]);
 ```
 
-**3. The grid takes the hand's opponent, not the menu's** ([`www/index.html`](../../../www/index.html#L786-L798)):
+**3. The grid takes the hand's opponent, not the menu's** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L786-L798)):
 
 ```js
 const name = inHand() ? handOpponentName : $('opponent').value;
@@ -183,7 +183,7 @@ const handIsHere = myTurn && hand.public === publicCard && (!publicCard || first
 const bettingNow = publicCard ? second : first;
 ```
 
-**4. The controls follow the hand** ([`www/index.html`](../../../www/index.html#L688-L692)). Every redraw of the table does this, which
+**4. The controls follow the hand** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L688-L692)). Every redraw of the table does this, which
 is why a look elsewhere lasts only until the next change:
 
 ```js
@@ -194,7 +194,7 @@ if (hand) {
 renderGrid();
 ```
 
-**5. The trainer lives in a worker** ([`www/worker.js`](../../../www/worker.js#L18-L38)). `points` is 10, 100, 400. The two step sizes
+**5. The trainer lives in a worker** ([`www/worker.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/worker.js#L18-L38)). `points` is 10, 100, 400. The two step sizes
 are in one line:
 
 ```js
@@ -216,7 +216,7 @@ function tick() {
     timer = setTimeout(tick, PACE_MS);
 ```
 
-**6. The page takes what the worker sends** ([`www/index.html`](../../../www/index.html#L921-L943)). A saved plan comes as text and is
+**6. The page takes what the worker sends** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L921-L943)). A saved plan comes as text and is
 checked when it is loaded ([DECON-02](DECON-02_Strategies_And_Opponents.md), rule 8):
 
 ```js
@@ -233,7 +233,7 @@ mine.onmessage = ({ data }) => {
       renderTraining('Done. Choose a trained opponent, or play on and see a hint after each of your actions.');
 ```
 
-**7. Reset throws the worker away** ([`www/index.html`](../../../www/index.html#L952-L967)):
+**7. Reset throws the worker away** ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L952-L967)):
 
 ```js
 worker?.terminate();
@@ -246,11 +246,11 @@ if (!built[$('opponent').value]) $('opponent').value = 'random';
 
 Things to notice:
 
-- The worker waits 40 ms after each update ([`www/worker.js`](../../../www/worker.js#L8-L9)). The steps themselves are much faster
+- The worker waits 40 ms after each update ([`www/worker.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/worker.js#L8-L9)). The steps themselves are much faster
   ([SD-12](#sd-12)).
 - Messages from a worker that was thrown away are ignored: `worker !== mine`.
 - After a failure the saved plans stay, but Reset is off ([SD-11](#sd-11)).
-- The grid is worked out only while its panel is open ([`www/index.html`](../../../www/index.html#L791)).
+- The grid is worked out only while its panel is open ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L791)).
 
 ## Perspectives
 
@@ -342,9 +342,9 @@ Any implementation must reproduce every file under `vectors/panels/`, within [SD
 At [`a95a1ae`](https://github.com/ImperialBower/pktoy-leduc/commit/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df), with the `pkcore` engine at 0.27.1
 ([`0e294b7`](https://github.com/ImperialBower/pkcore/commit/0e294b78ea93e62fbfa1aaac6828cc04b2053f3b)):
 
-- Opponents and notes: [`www/index.html`](../../../www/index.html#L564-L588), [`www/index.html`](../../../www/index.html#L1073-L1079).
-- Odds and hint: [`www/index.html`](../../../www/index.html#L718-L756). Grid: [`www/index.html`](../../../www/index.html#L758-L823).
-- Chart: [`www/index.html`](../../../www/index.html#L825-L879). Training: [`www/index.html`](../../../www/index.html#L881-L967), [`www/worker.js`](../../../www/worker.js).
-- Texts about exploitability: [`www/index.html`](../../../www/index.html#L511-L533).
+- Opponents and notes: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L564-L588), [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L1073-L1079).
+- Odds and hint: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L718-L756). Grid: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L758-L823).
+- Chart: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L825-L879). Training: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L881-L967), [`www/worker.js`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/worker.js).
+- Texts about exploitability: [`www/index.html`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/www/index.html#L511-L533).
 - Design: `EPIC-127a_Leduc_Web.md` in the pkcore repo, Phases 2 to 4.
-- Tests: [`tests/grid.spec.ts`](../../../tests/grid.spec.ts), [`tests/training.spec.ts`](../../../tests/training.spec.ts), [`tests/controls.spec.ts`](../../../tests/controls.spec.ts).
+- Tests: [`tests/grid.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/grid.spec.ts), [`tests/training.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/training.spec.ts), [`tests/controls.spec.ts`](https://github.com/ImperialBower/pktoy/blob/a95a1aebfe5dabf5e28525cd2adf5ab8debee4df/tests/controls.spec.ts).

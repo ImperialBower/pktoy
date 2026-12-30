@@ -131,7 +131,7 @@ for (card, bet_prob) in [
 }
 ```
 
-**2. A draw picks an action** ([`src/lib.rs`](../../../src/lib.rs#L70-L80)). Rule 7 is a running total
+**2. A draw picks an action** ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L70-L80)). Rule 7 is a running total
 over the odds. The last line only matters for a draw of 1 or a rounding gap:
 
 ```rust
@@ -148,7 +148,7 @@ fn sample_action(probs: &[(KuhnAction, f64)], rand: f64) -> KuhnAction {
 }
 ```
 
-**3. The trainer's requests clamp alpha** ([`src/lib.rs`](../../../src/lib.rs#L291-L327)). The same first
+**3. The trainer's requests clamp alpha** ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L291-L327)). The same first
 line opens all three functions of rule 6:
 
 ```rust
@@ -156,7 +156,7 @@ pub fn gto_action(p1_card: &str, history: &str, alpha: f64, rand: f64) -> String
     let alpha = alpha.clamp(0.0, 1.0 / 3.0);
 ```
 
-**4. The table fixes the row order** ([`src/lib.rs`](../../../src/lib.rs#L377-L413)). The four moments are
+**4. The table fixes the row order** ([`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L377-L413)). The four moments are
 listed by hand, and the same list drives the learning panel ([DECON-06](DECON-06_Trainer_Study_Panels.md)):
 
 ```rust
@@ -170,7 +170,7 @@ let groups: &[(u8, &str)] = &[
 let cards = [KuhnCard::Jack, KuhnCard::Queen, KuhnCard::King];
 ```
 
-**5. The math page's request does not clamp** ([`src/math.rs`](../../../src/math.rs#L177-L183)). It passes
+**5. The math page's request does not clamp** ([`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L177-L183)). It passes
 alpha straight to the engine, which refuses anything outside the range:
 
 ```rust
@@ -186,11 +186,11 @@ pub fn equilibrium(alpha: f64) -> String {
 Things to notice:
 
 - The function that serves the hint is named for P0, but the page calls it for
-  either seat ([`www/index.html`](../../../www/index.html#L1244-L1248)).
+  either seat ([`www/index.html`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/www/index.html#L1244-L1248)).
 - The refusal says "not a P1 decision point" even when the question was about P0.
-- An older evaluation, [`docs/demo-evaluation.md`](../../../docs/demo-evaluation.md#L34-L40), says alpha 1/3 is
+- An older evaluation, [`docs/demo-evaluation.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/demo-evaluation.md#L34-L40), says alpha 1/3 is
   *the* equilibrium and that a low alpha can be exploited. Both are wrong.
-  [`docs/EPIC-WEB-05_Learn_The_Math.md`](../../../docs/EPIC-WEB-05_Learn_The_Math.md#L31-L46) records the correction.
+  [`docs/EPIC-WEB-05_Learn_The_Math.md`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/docs/EPIC-WEB-05_Learn_The_Math.md#L31-L46) records the correction.
 
 ## Perspectives
 
@@ -267,7 +267,7 @@ At [`9f0e928`](https://github.com/ImperialBower/pktoy-kuhn/commit/9f0e928eb1d73c
 
 - The family: [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L703-L768). Unknown decisions:
   [`pkcore src/games/kuhn.rs`](https://github.com/ImperialBower/pkcore/blob/2e7c0ae013e72e12a23883848c01b6350aea5081/src/games/kuhn.rs#L693-L695).
-- Choice from a draw: [`src/lib.rs`](../../../src/lib.rs#L70-L80). AI choice: [`src/lib.rs`](../../../src/lib.rs#L291-L327).
-- Odds without a choice: [`src/lib.rs`](../../../src/lib.rs#L336-L370). Table: [`src/lib.rs`](../../../src/lib.rs#L377-L413).
-- 12-number plan: [`src/math.rs`](../../../src/math.rs#L177-L183).
-- Tests: [`src/math.rs`](../../../src/math.rs#L421-L447), [`tests/strategy-table.spec.ts`](../../../tests/strategy-table.spec.ts#L58-L263).
+- Choice from a draw: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L70-L80). AI choice: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L291-L327).
+- Odds without a choice: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L336-L370). Table: [`src/lib.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/lib.rs#L377-L413).
+- 12-number plan: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L177-L183).
+- Tests: [`src/math.rs`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/src/math.rs#L421-L447), [`tests/strategy-table.spec.ts`](https://github.com/ImperialBower/pktoy/blob/9f0e928eb1d73c9e4a685e1c7752a724daf1d011/tests/strategy-table.spec.ts#L58-L263).

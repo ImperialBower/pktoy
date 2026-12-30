@@ -24,6 +24,10 @@ timestamp: '2026-12-28T01:07:33Z'
   redacted report goes to `docs/betterleaks/`.
 - `docs` builds the Rust docs, with warnings as errors.
 
+`pages.yaml` runs `lint` and `test` before it deploys, so a failure in either one
+stops the site from being published. A new advisory can fail `lint` too, because
+`lint` runs `cargo deny check`.
+
 Dependabot (`.github/dependabot.yml`) opens weekly update PRs. Its alerts are a
 separate setting on GitHub, and `make security-scan` does not read them.
 `make open` opens the repository's page; it is not part of `ayce` or CI.

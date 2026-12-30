@@ -3,20 +3,11 @@
 // LeducMath (src/math.rs) scores plans and makes new ones from them.
 
 import {
-  $, CARD_CLASS, CARDS, chips, choices, count, el, fraction, lineChart, list,
+  $, CARD_CLASS, CARDS, chips, choices, el, fraction, lineChart, list,
   placeOnChart, read, reveal, SAME, setUpGuesses,
 } from '../shared/lesson.js';
+import { CARD_NAME, fill, many, number, SPOTS } from './shared.js';
 
-const CARD_NAME = { J: 'Jack', Q: 'Queen', K: 'King' };
-// The six moments of one betting round when a player must choose.
-const SPOTS = [
-  ['',                'P0 opens'],
-  ['Check',           'P1 after a check'],
-  ['Bet',             'P1 after a bet'],
-  ['Check,Bet',       'P0 after a check, then a bet'],
-  ['Bet,Raise',       'P0 after a bet, then a raise'],
-  ['Check,Bet,Raise', 'P1 after a check, a bet, then a raise'],
-];
 // Lanctot et al. 2017, for P0. The reading list has the link.
 const PUBLISHED_VALUE = -0.085606;
 // The page trains one plan for lessons 4 to 6, and keeps it at these stages.
@@ -34,15 +25,8 @@ const spotOf = (plan, card, shown, history) => ask('spot', plan, card, shown, hi
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
-const number = n => n.toLocaleString('en-US');
-const many = (n, noun) => count(n, noun, number);
 const percent = chance => `${Math.round(chance * 100)}%`;
 const spoken = betting => betting.replaceAll(',', ', ');
-
-function fill(select, options, start) {
-  select.replaceChildren(...options.map(([value, text]) => new Option(text, value)));
-  select.value = start;
-}
 
 // ── Shared parts ──────────────────────────────────────────────────────────────
 

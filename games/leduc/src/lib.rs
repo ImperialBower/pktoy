@@ -17,7 +17,7 @@ use wasm_bindgen::prelude::*;
 
 use error::ShimError;
 
-pub use math::{LeducLearner, LeducMath};
+pub use math::{LeducExternalSampling, LeducFictitiousPlay, LeducLearner, LeducMath};
 pub use opponent::LeducOpponent;
 pub use table::LeducTable;
 pub use trainer::LeducTrainer;

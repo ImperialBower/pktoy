@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How a Computer Solves Leduc</title>
+  <meta name="description" content="How a computer learns to play Leduc hold’em, one method at a time, with a toy that runs the real method.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/lesson.css">
+  <link rel="stylesheet" href="math.css">
+</head>
+<body>
+
+<header>
+  <p><a href="math.html">← Back to the lessons</a></p>
+  <h1>How a Computer Solves Leduc</h1>
+  <p>A computer can learn this game from the rules alone. It plays against itself, and changes its plan after each step. Run each method, and watch its mistakes get smaller.</p>
+  <p>New to this? Read <a href="math.html#learn">lesson 7</a> first. It says what a regret is.</p>
+</header>
+
+<main>
+
+<section class="rules" aria-labelledby="gap-title">
+  <h2 id="gap-title">How to read the gap</h2>
+  <p>The gap says how far a plan is from perfect. It is what P0 could win with the best answer to the plan, plus what P1 could win, in chips a hand. A perfect plan has a gap of 0.</p>
+</section>
+
+<nav aria-label="Methods">
+  <ol>
+    <li><a href="#cfr">CFR</a></li>
+    <li><a href="#cfr-plus">CFR+</a></li>
+    <li><a href="#dcfr">DCFR</a></li>
+    <li><a href="#fictitious-play">Fictitious Play</a></li>
+    <li><a href="#external-sampling">External-sampling MCCFR</a></li>
+  </ol>
+</nav>
+
+<!-- ── CFR ──────────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="cfr">
+  <h2>CFR</h2>
+
+  <div class="theory">
+    <h3>The idea</h3>
+    <p>Start with one decision. After a hand, you can ask: how much more would another action have earned? That number is the <strong>regret</strong> of the action. Add it up over many hands, and you see which action you should have taken more often. <strong>Regret matching</strong> is the rule that uses it: share your play between the actions with a total above 0, and give more to a larger total.</p>
+    <p>Poker has many decisions, and you cannot see the other card. So CFR gives each decision its own list of regrets. It weighs a decision by how likely the cards and the other player make it, as if you had tried to get there. That “as if” is the word <strong>counterfactual</strong>. CFR is short for counterfactual regret minimization.</p>
+    <p>Why does it work? In a game for two, where one player wins what the other loses, there is a proof. If the regret per step of both players goes to 0, their average plans go to a <strong>Nash equilibrium</strong>. That is a pair of plans where neither player can win more with a change. On this page, “perfect” means that.</p>
+  </div>
+
+  <div class="guess" data-right="About 5 times">
+    <p class="guess-question" id="cfr-question">Take a guess first. One computer runs 10 steps, and another runs 100. How much smaller is the gap after 100 steps?</p>
+    <div class="buttons" role="group" aria-labelledby="cfr-question">
+      <button type="button">About 2 times</button>
+      <button type="button">About 5 times</button>
+      <button type="button">About 100 times</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, the computer plays all 30 deals, every public card and every betting line. Then it changes the plan of both players at once.</p>
+      <h3>Run it</h3>
+      <div id="cfr-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="cfr-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="cfr-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the plan it will play next</span> <output id="cfr-now-gap" class="big-number"></output></p>
+      <p id="cfr-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="cfr-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls. The gap of the next plan stays high."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="cfr-card"></select></label>
+        <label class="field">Spot <select id="cfr-spot"></select></label>
+      </div>
+      <table id="cfr-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Regret</th>
+          <th scope="col">Next plan</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">The last two columns are the chance of each action.</p>
+    </div>
+  </div>
+
+  <p class="reason">The next plan keeps swinging, because each player keeps answering the other. The average evens out the swings, so the average is the plan to keep. The proof gives a limit on the gap, and with 10 times the steps that limit gets only about 3 times smaller. Here, CFR did better than its promise. But it never forgets: a mistake from step 1 counts as much as a mistake from step 100. That is one reason why it needs many steps.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>One step does three things at every decision:</p>
+    <ol>
+      <li><strong>Add the regret.</strong> For each action, add this number to its total:
+        <math display="block"><mtext>chance</mtext><mo>×</mo><mo>(</mo><mtext>action</mtext><mo>−</mo><mtext>plan</mtext><mo>)</mo></math>
+        “Action” is what the action earns, and “plan” is what the whole plan earns there. “Chance” is how likely the deal and the other player make this spot.</li>
+      <li><strong>Make the next plan.</strong> Count a total below 0 as 0. Then share the play by regret. If no total is above 0, pick each action equally often.</li>
+      <li><strong>Add to the average.</strong> The plan counts more at a decision that the player’s own choices reach more often.</li>
+    </ol>
+    <p><a href="math.html#learn">Lesson 7</a> does this by hand for one King.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a> · <a href="https://modelai.gettysburg.edu/2013/cfr/cfr.pdf" target="_blank" rel="noopener">An Introduction to Counterfactual Regret Minimization</a></p>
+</section>
+
+<!-- ── CFR+ ─────────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="cfr-plus">
+  <h2>CFR+</h2>
+
+  <div class="theory">
+    <h3>The idea</h3>
+    <p>Regret matching does not play an action with a total below 0. But plain CFR goes on counting below 0. So a bad start can put an action deep in debt. If the action becomes good later, it must first pay back all of that debt.</p>
+    <p>CFR+ is CFR with three small changes. First, it <strong>forgets debts</strong>: after each step, it sets every total below 0 back to 0. Second, <strong>later plans count more</strong> in the average, because the early plans were poor. Third, the players <strong>take turns</strong>: P0 changes first, and then P1 learns against the new plan of P0.</p>
+    <p>The proof still holds, so the average plan still goes to an equilibrium. The proof does not promise that CFR+ is faster than CFR. But in real games it is often much faster.</p>
+  </div>
+
+  <div class="guess" data-right="1 step">
+    <p class="guess-question" id="cfr-plus-question">Take a guess first. An action has looked bad for a long time, and in plain CFR its total regret is −30. Now it becomes good, and gains 1 in each step. How many steps does CFR+ need before it plays the action again?</p>
+    <div class="buttons" role="group" aria-labelledby="cfr-plus-question">
+      <button type="button">1 step</button>
+      <button type="button">About 15 steps</button>
+      <button type="button">About 30 steps</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">A step plays the whole game, as in CFR. But it does so twice, once for each player.</p>
+      <h3>Run it</h3>
+      <div id="cfr-plus-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="cfr-plus-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="cfr-plus-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the plan it will play next</span> <output id="cfr-plus-now-gap" class="big-number"></output></p>
+      <p id="cfr-plus-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="cfr-plus-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls, and so does the gap of the next plan."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="cfr-plus-card"></select></label>
+        <label class="field">Spot <select id="cfr-plus-spot"></select></label>
+      </div>
+      <table id="cfr-plus-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Regret</th>
+          <th scope="col">In plain CFR</th>
+          <th scope="col">Next plan</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">“In plain CFR” is the regret that plain CFR has after the same number of steps. The last two columns are the chance of each action in CFR+.</p>
+    </div>
+  </div>
+
+  <p class="reason">Look at “Fold” with the King. After 100 steps, plain CFR has a large debt there, and CFR+ has 0. In the average, the plan of step 100 counts 100 times, and the plan of step 1 counts once. With the three changes, even the next plan gets close to perfect. In plain CFR it does not.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>The first change is one line. After each step, for each action:</p>
+    <math display="block"><mtext>total</mtext><mo>=</mo><mtext>the larger of</mtext><mo>(</mo><mtext>total</mtext><mo>+</mo><mtext>regret</mtext><mo>,</mo><mn>0</mn><mo>)</mo></math>
+    <p>Take the action from the guess. In plain CFR, its total goes −30, −29, −28 and so on. It needs more than 30 steps to get above 0. In CFR+, its total was held at 0, so one step makes it 1.</p>
+    <p>For the average, multiply each plan by its step number before you add it:</p>
+    <math display="block"><mn>1</mn><mo>×</mo><mtext>plan 1</mtext><mo>+</mo><mn>2</mn><mo>×</mo><mtext>plan 2</mtext><mo>+</mo><mn>3</mn><mo>×</mo><mtext>plan 3</mtext><mo>+</mo><mo>…</mo></math>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://arxiv.org/abs/1407.5042" target="_blank" rel="noopener">Solving Large Imperfect Information Games Using CFR+</a></p>
+</section>
+
+<!-- ── DCFR ─────────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="dcfr">
+  <h2>DCFR</h2>
+
+  <div class="theory">
+    <h3>The idea</h3>
+    <p>The first regrets come from plans that were almost random. They teach you how to beat a player who does not play like that any more. Plain CFR keeps these old lessons for ever, and they hold it back.</p>
+    <p>To discount is to make smaller. DCFR is short for <strong>discounted CFR</strong>. After each step, it multiplies every total by a number below 1. So a regret counts less and less as it gets older. Three settings say how fast that goes: one for totals above 0, one for debts, and one for old plans in the average.</p>
+    <p>The other two methods are the ends of this idea. A method that never forgets is plain CFR. A method that forgets every debt at once does what CFR+ does. With the settings below, the proof still holds: the average plan goes to an equilibrium.</p>
+  </div>
+
+  <div class="guess" data-right="About −0.4">
+    <p class="guess-question" id="dcfr-question">Take a guess first. After 100 steps, plain CFR has a total regret of −30.17 for a fold with a King after a bet. What total does DCFR have?</p>
+    <div class="buttons" role="group" aria-labelledby="dcfr-question">
+      <button type="button">About −30</button>
+      <button type="button">About −15</button>
+      <button type="button">About −0.4</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">A step plays the whole game twice, once for each player, as in CFR+. Then it moves every total closer to 0.</p>
+      <h3>How fast it forgets</h3>
+      <table id="dcfr-settings">
+        <thead><tr>
+          <th scope="col">What fades</th>
+          <th scope="col">Setting</th>
+        </tr></thead>
+        <tbody>
+          <tr data-setting="alpha"><th scope="row">A total above 0 (alpha)</th><td></td></tr>
+          <tr data-setting="beta"><th scope="row">A total below 0 (beta)</th><td></td></tr>
+          <tr data-setting="gamma"><th scope="row">Old plans in the average (gamma)</th><td></td></tr>
+        </tbody>
+      </table>
+      <p class="note">For the first two, a smaller setting forgets faster. For the last one, a larger setting forgets faster.</p>
+      <h3>Run it</h3>
+      <div id="dcfr-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="dcfr-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="dcfr-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the plan it will play next</span> <output id="dcfr-now-gap" class="big-number"></output></p>
+      <p id="dcfr-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="dcfr-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls, and so does the gap of the next plan."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="dcfr-card"></select></label>
+        <label class="field">Spot <select id="dcfr-spot"></select></label>
+      </div>
+      <table id="dcfr-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Regret</th>
+          <th scope="col">In plain CFR</th>
+          <th scope="col">Next plan</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">“In plain CFR” is the regret that plain CFR has after the same number of steps. The last two columns are the chance of each action in DCFR.</p>
+    </div>
+  </div>
+
+  <p class="reason">A total below 0 is cut in half after each step, so an old debt is soon almost gone. A total above 0 loses half after step 1, but only about one part in 1,000 after step 100. In the average, later plans count more than in CFR+: the plan of step 100 counts 10,000 times as much as the plan of step 1. The players take turns, as in CFR+.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>Call the step number <math><mi>t</mi></math>. After step <math><mi>t</mi></math>, multiply each total above 0 by this:</p>
+    <math display="block"><mfrac><msup><mi>t</mi><mn>1.5</mn></msup><mrow><msup><mi>t</mi><mn>1.5</mn></msup><mo>+</mo><mn>1</mn></mrow></mfrac></math>
+    <p>That is 1/2 after step 1, 8/9 after step 4, and 1000/1001 after step 100. The 1.5 is the first setting.</p>
+    <p>Multiply each total below 0 by the same thing with the second setting, 0. Any number to the power 0 is 1, so it is always one half:</p>
+    <math display="block"><mfrac><msup><mi>t</mi><mn>0</mn></msup><mrow><msup><mi>t</mi><mn>0</mn></msup><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+    <p>In the average, the plan of step <math><mi>t</mi></math> counts <math><msup><mi>t</mi><mn>2</mn></msup></math> times. The 2 is the third setting. CFR+ has 1 there.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://arxiv.org/abs/1809.04040" target="_blank" rel="noopener">Solving Imperfect-Information Games via Discounted Regret Minimization</a></p>
+</section>
+
+<!-- ── Fictitious Play ──────────────────────────────────────────────────── -->
+
+<section class="lesson" id="fictitious-play">
+  <h2>Fictitious Play</h2>
+
+  <div class="theory">
+    <h3>The idea</h3>
+    <p>This is one of the oldest ideas for learning a game. George Brown described it in 1951, long before CFR. Each player thinks: the other will play as they have played so far, on average. What is my <strong>best answer</strong> to that? Then both play their answer, both averages change a little, and they ask again.</p>
+    <p>A best answer is the plan that wins the most against a plan that you know. It is also the test for an equilibrium: there, each plan is already a best answer to the other. So if the averages settle, they have settled on an equilibrium.</p>
+    <p>Do they settle? Julia Robinson proved it in the same year, for games where two players play and one wins what the other loses. The method needs <strong>no regrets</strong>. It only has to find best answers and count them.</p>
+  </div>
+
+  <div class="guess" data-right="Only one">
+    <p class="guess-question" id="fictitious-play-question">Take a guess first. P1 holds a King and faces a bet. P1 can fold, call or raise. The computer finds the best answer to how P0 has played so far. How many of the three actions does that answer use?</p>
+    <div class="buttons" role="group" aria-labelledby="fictitious-play-question">
+      <button type="button">Only one</button>
+      <button type="button">Two</button>
+      <button type="button">All three</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, each player finds the best answer to the average plan of the other. Then both add their answer to their own average.</p>
+      <h3>Run it</h3>
+      <div id="fictitious-play-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="fictitious-play-count" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="fictitious-play-gap" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the best answer</span> <output id="fictitious-play-now-gap" class="big-number"></output></p>
+      <p id="fictitious-play-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="fictitious-play-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap after each step, on a scale where each line is ten times smaller than the one above. The gap of the average plan falls slowly. The gap of the best answer stays high."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="fictitious-play-card"></select></label>
+        <label class="field">Spot <select id="fictitious-play-spot"></select></label>
+      </div>
+      <table id="fictitious-play-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Best answer</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">Both columns are the chance of each action. “Best answer” is the best answer to the average plan as it is now. The next step adds it to the average.</p>
+    </div>
+  </div>
+
+  <p class="reason">The answer never mixes: it takes one action at each decision, every time. So the answer alone is easy to beat. But the best answer changes from step to step, and the average of the answers does mix. That average gets close to perfect, slowly: after 1,000 steps, one more answer changes it by only about one part in 1,000.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>The average only counts. At each decision:</p>
+    <math display="block"><mtext>chance to call</mtext><mo>=</mo><mfrac><mtext>answers that called here</mtext><mtext>answers that got here</mtext></mfrac></math>
+    <p>An answer that never gets to a decision does not count there.</p>
+    <p>Try it with the King at “P1 after a bet”. Before step 1, P0 picks at random, and the best answer is to call. So after step 1, the average calls every time. Now P0 has given one answer too, and the best reply to it is to fold. So after step 2, the average calls 1 time in 2 and folds 1 time in 2.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Fictitious_play" target="_blank" rel="noopener">Fictitious play</a> · <a href="https://proceedings.mlr.press/v37/heinrich15.html" target="_blank" rel="noopener">Fictitious Self-Play in Extensive-Form Games</a></p>
+</section>
+
+<!-- ── External sampling ────────────────────────────────────────────────── -->
+
+<section class="lesson" id="external-sampling">
+  <h2>External-sampling MCCFR</h2>
+
+  <div class="theory">
+    <h3>The idea</h3>
+    <p>Plain CFR goes through the whole game in every step. For a toy game that is easy. Full-size poker has so many states that even one step is too much.</p>
+    <p>Think of a poll. You do not ask everybody. You ask some people at random, and the result is close. <strong>Monte Carlo</strong> methods do the same with random numbers. Monte Carlo CFR, or MCCFR, plays a small random part of the game in each step, and guesses the regrets from that part.</p>
+    <p>Which part? “External” means everything outside the player who learns: the cards and the other player. Those are picked at random. The player who learns still tries every action. Each guess is rough, but it is right on average, so the errors even out. The average plan still goes to an equilibrium, unless you are very, very unlucky.</p>
+  </div>
+
+  <div class="guess" data-right="About 40">
+    <p class="guess-question" id="external-sampling-question">Take a guess first. A state is one moment of one hand. One step of plain CFR goes through all 9,451 states of the game. About how many does one step of external sampling go through?</p>
+    <div class="buttons" role="group" aria-labelledby="external-sampling-question">
+      <button type="button">About 40</button>
+      <button type="button">About 900</button>
+      <button type="button">About 4,700</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="note">In each step, the computer makes two walks through the game, one for each player. The cards are dealt at random, once in each walk.</p>
+      <h3 id="external-sampling-seed-title">Seed</h3>
+      <div id="external-sampling-seed" class="buttons" role="group" aria-labelledby="external-sampling-seed-title"></div>
+      <p class="note">The seed starts the random numbers. The same seed always gives the same run. A new seed starts again.</p>
+      <h3>Run it</h3>
+      <div id="external-sampling-steps" class="buttons"></div>
+      <p class="readout"><span>Steps so far</span> <output id="external-sampling-count" class="big-number"></output></p>
+      <p class="readout"><span>States visited so far</span> <output id="external-sampling-states" class="big-number"></output></p>
+      <p class="readout"><span>States in one step of plain CFR</span> <output id="external-sampling-cfr-states" class="big-number"></output></p>
+      <p class="readout"><span>Gap of the average plan</span> <output id="external-sampling-gap" class="big-number"></output></p>
+      <p id="external-sampling-verdict" class="verdict" role="status"></p>
+
+      <h3>The gap, step by step</h3>
+      <svg id="external-sampling-gap-chart" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap of the average plan after each step, on a scale where each line is ten times smaller than the one above. The gap falls, but not smoothly."></svg>
+
+      <h3>One decision of round one</h3>
+      <div class="fields">
+        <label class="field">Card <select id="external-sampling-card"></select></label>
+        <label class="field">Spot <select id="external-sampling-spot"></select></label>
+      </div>
+      <table id="external-sampling-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Average</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">The column is the chance of each action in the average plan.</p>
+    </div>
+  </div>
+
+  <p class="reason">A step is very small, so you need many of them. Luck matters too: another seed gives another gap. But the computer never had to go through the whole game in one step. This is how it can learn a game that is too big to play in full, even once.</p>
+
+  <details>
+    <summary>Show the rule</summary>
+    <p>At each decision of the player who learns, add this number to the regret of each action:</p>
+    <math display="block"><mtext>action</mtext><mo>−</mo><mtext>plan</mtext></math>
+    <p>Plain CFR multiplies this by the chance of the spot. Here that is not needed. A likely spot comes up in more walks, so its number is added more often. The random walks do the counting.</p>
+    <p>The next plan comes from the regrets, as in CFR. The average grows in the walks of the other player: each time a walk gets to a decision, the plan in use there is added once.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html" target="_blank" rel="noopener">Monte Carlo Sampling for Regret Minimization in Extensive Games</a></p>
+</section>
+
+</main>
+
+<footer>
+  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser.</p>
+  <p><a href="https://github.com/ImperialBower/pktoy" target="_blank" rel="noopener">ImperialBower/pktoy</a></p>
+</footer>
+
+<script type="module" src="methods.js"></script>
+</body>
+</html>

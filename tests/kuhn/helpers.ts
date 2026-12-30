@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 
 /**
- * The six possible deals, in the order produced by the `deal()` WASM export.
+ * The six possible deals, in the order produced by the `KuhnTrainer.deal()` WASM export.
  * Index = floor(rand * 6).  Each entry's `rand` maps cleanly to that index.
  */
 export const DEALS = [

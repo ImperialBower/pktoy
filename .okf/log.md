@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-29
+* **Update**: Leduc has a methods page, `www/leduc/methods.html`, for the goal in `docs/GOALS.md`. `setUpMethod(id, method)` in `methods.js` fills one section. Its words are in `docs/leduc/page.md`. A new spec file in `tests/leduc/` that does not use the lab must be named in `contract.spec.ts` and in `testIgnore` in `playwright.config.ts`.
+* **Update**: The methods page has all five methods. pkcore's external sampling uses `SmallRng`, which is another generator in WebAssembly (32-bit) than on a 64-bit computer. So one seed gives other numbers in the browser than in `cargo test`. Measure sampled numbers in the browser, and pin them only in the browser tests.
+
 ## 2026-12-28
 * **Creation**: Scaffolded the pktoy-cycle bundle with `okf_init.py` — see [getting started](getting-started.md).
 * **Update**: The site now has a game (`www/index.html`) and the five lessons of EPIC-160 (`www/math.html`). The game is in `src/cycle.rs` and its JSON shim in `src/math.rs`.
@@ -8,3 +12,6 @@
 * **Update**: Kuhn moved in from pktoy-kuhn, as `games/kuhn/`, `www/kuhn/` and `tests/kuhn/`. The three games now share one repository.
 * **Update**: The pages share their style in `www/shared/`. `make look-check` compares each page with a picture taken before the change; it runs on one computer only, not in CI.
 * **Update**: The lessons share their helpers and charts in `www/shared/lesson.js`. A site test fails if a game keeps its own copy.
+* **Update**: Kuhn's exports are now methods of `KuhnTrainer`, so no Rust function is free except `main`. The page calls `KuhnTrainer.deal(…)`, not `deal(…)`.
+* **Update**: The code links in `docs/<game>/deconstruct/specific/` go to the commit each pack was made from, in this repository's history. Their line numbers stay right when the code changes.
+* **Update**: The Pages workflow runs `make lint` before it deploys.

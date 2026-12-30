@@ -853,7 +853,7 @@
 </footer>
 
 <script type="module">
-import init, { AppInfo, deal, apply_action, gto_action, p0_hint, full_strategy_table, run_cfr, exploitability_at } from './pkg/pktoy_kuhn.js';
+import init, { AppInfo, KuhnTrainer } from './pkg/pktoy_kuhn.js';
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
@@ -1121,7 +1121,7 @@ function hideP0Panel() {
 
 function refreshP0Panel() {
   if (!lastP0HintCard || !wasmReady) return;
-  const result = JSON.parse(p0_hint(lastP0HintCard, lastP0HintHistory, alphaValue()));
+  const result = JSON.parse(KuhnTrainer.p0_hint(lastP0HintCard, lastP0HintHistory, alphaValue()));
   if (!result.error) showP0Panel(result.probabilities);
 }
 
@@ -1138,7 +1138,7 @@ const CARD_CLS = { J: 'jack', Q: 'queen', K: 'king' };
 function renderStrategyTable() {
   if (!wasmReady) return;
   const alpha = alphaValue();
-  const data = JSON.parse(full_strategy_table(alpha));
+  const data = JSON.parse(KuhnTrainer.full_strategy_table(alpha));
   if (data.error) return;
 
   const a = alpha;
@@ -1244,10 +1244,10 @@ function onPlayerAction(action) {
   const userCard = playingAsP1 ? p1Card : p0Card;
   lastP0HintCard    = userCard;
   lastP0HintHistory = historyAtDecision;
-  const hint = JSON.parse(p0_hint(userCard, historyAtDecision, alphaValue()));
+  const hint = JSON.parse(KuhnTrainer.p0_hint(userCard, historyAtDecision, alphaValue()));
   if (!hint.error) showP0Panel(hint.probabilities);
 
-  const result = JSON.parse(apply_action(p0Card, p1Card, history, action));
+  const result = JSON.parse(KuhnTrainer.apply_action(p0Card, p1Card, history, action));
   if (result.error) { setStatus('Error: ' + result.error); return; }
 
   history = result.history;
@@ -1273,13 +1273,13 @@ function onPlayerAction(action) {
 
 function aiTurnAsP1() {
   const alpha = alphaValue();
-  const result = JSON.parse(gto_action(p1Card, history, alpha, Math.random()));
+  const result = JSON.parse(KuhnTrainer.gto_action(p1Card, history, alpha, Math.random()));
   if (result.error) { setStatus('AI error: ' + result.error); return; }
 
   showAiPanel(result.probabilities);
 
   const aiAction = result.action;
-  const applied = JSON.parse(apply_action(p0Card, p1Card, history, aiAction));
+  const applied = JSON.parse(KuhnTrainer.apply_action(p0Card, p1Card, history, aiAction));
   if (applied.error) { setStatus('Error: ' + applied.error); return; }
 
   history = applied.history;
@@ -1301,13 +1301,13 @@ function aiTurnAsP1() {
 
 function aiTurnAsP0() {
   const alpha = alphaValue();
-  const result = JSON.parse(gto_action(p0Card, history, alpha, Math.random()));
+  const result = JSON.parse(KuhnTrainer.gto_action(p0Card, history, alpha, Math.random()));
   if (result.error) { setStatus('AI error: ' + result.error); return; }
 
   showAiPanel(result.probabilities);
 
   const aiAction = result.action;
-  const applied = JSON.parse(apply_action(p0Card, p1Card, history, aiAction));
+  const applied = JSON.parse(KuhnTrainer.apply_action(p0Card, p1Card, history, aiAction));
   if (applied.error) { setStatus('Error: ' + applied.error); return; }
 
   history = applied.history;
@@ -1337,7 +1337,7 @@ function startHand() {
   renderHistory('');
   potEl.textContent = '2';
 
-  const result = JSON.parse(deal(Math.random()));
+  const result = JSON.parse(KuhnTrainer.deal(Math.random()));
   if (result.error) { setStatus('Error: ' + result.error); return; }
 
   p0Card = result.p0_card;
@@ -1562,7 +1562,7 @@ let cfrStepping = false;
 cfrRunBtn.addEventListener('click', () => {
   if (!wasmReady || cfrStepping) return;
   const n = parseInt(cfrPreset.value, 10);
-  const data = JSON.parse(run_cfr(n));
+  const data = JSON.parse(KuhnTrainer.run_cfr(n));
   if (!data.error) renderCfrResult(data);
 });
 
@@ -1575,7 +1575,7 @@ cfrStepBtn.addEventListener('click', async () => {
   document.getElementById('cfr-wrap').open = true;
 
   for (const n of [100, 1000, 10000, 100000]) {
-    const data = JSON.parse(run_cfr(n));
+    const data = JSON.parse(KuhnTrainer.run_cfr(n));
     if (!data.error) renderCfrResult(data);
     await new Promise(r => setTimeout(r, 900));
   }
