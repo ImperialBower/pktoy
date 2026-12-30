@@ -106,19 +106,26 @@ test('no sideways scroll at 320 px', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('no chart cuts off the names of its lines', async ({ page }) => {
-  await openMethods(page);
-  for (const id of METHODS) {
-    const { legend } = parts(page, id);
-    // External sampling shows only its average.
-    await expect(legend).toHaveCount(id === 'external-sampling' ? 1 : 2);
-    const over = await legend.evaluateAll(names => names.map(name => {
-      const text = (name as SVGTextElement).getBBox();
-      return text.x + text.width - (name as SVGTextElement).ownerSVGElement!.viewBox.baseVal.width;
-    }));
-    expect(Math.max(...over), id).toBeLessThanOrEqual(0);
-  }
-});
+for (const width of [1280, 320]) {
+  test(`no chart cuts off the names of its lines at ${width} px, even in a wide font`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openMethods(page);
+    // Fonts differ from one computer to the next. This makes any of them wide.
+    await page.addStyleTag({ content: 'svg text { letter-spacing: 1px; }' });
+    for (const id of METHODS) {
+      const { legend } = parts(page, id);
+      // External sampling shows only its average.
+      await expect(legend).toHaveCount(id === 'external-sampling' ? 1 : 2);
+      const over = await legend.evaluateAll(names => names.map(name => {
+        const chart = (name as SVGTextElement).ownerSVGElement!;
+        // Text may leave the chart if the chart does not cut it, but not the toy.
+        const box = getComputedStyle(chart).overflow === 'visible' ? chart.closest('.toy')! : chart;
+        return name.getBoundingClientRect().right - box.getBoundingClientRect().right;
+      }));
+      expect(Math.max(...over), id).toBeLessThanOrEqual(0);
+    }
+  });
+}
 
 test('the page says what docs/leduc/page.md says', async ({ page }) => {
   const prose = readFileSync(path.join(__dirname, '..', '..', 'docs', 'leduc', 'page.md'), 'utf8');
