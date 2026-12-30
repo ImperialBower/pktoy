@@ -19,7 +19,7 @@ test('no game keeps its own copy of a shared helper', () => {
   const read = (path: string) => readFileSync(join(www, path), 'utf8');
   const shared = [...read('shared/lesson.js').matchAll(/^export (?:const|function) ([\w$]+)/gm)].map(match => match[1]);
   expect(shared.length).toBeGreaterThan(10);
-  for (const game of ['cycle', 'kuhn', 'leduc']) {
+  for (const game of ['cycle', 'kuhn', 'leduc', 'mental']) {
     const files = readdirSync(join(www, game)).filter(name => name.endsWith('.js'));
     for (const file of files) {
       const own = [...read(`${game}/${file}`).matchAll(/^(?:export )?(?:const|let|function) ([\w$]+)/gm)].map(match => match[1]);

@@ -73,6 +73,10 @@ In `games/mental/Cargo.toml`:
 pkkuhn-mental = { git = "https://github.com/ImperialBower/pkkuhn-mental", rev = "d98f50022d5413ae5fc37fe4a2ac3f1f21ab91ce", features = ["solutions"] }
 ```
 
+As built, the line also has `version = "0.1.0"`, so that cargo-deny does not
+warn of a wildcard. `betting.lines` below was added in the build too: the
+page shows who took each action, and JavaScript must not work that out.
+
 Add `https://github.com/ImperialBower/pkkuhn-mental` to `allow-git` in
 `deny.toml`. Add `mental` to the workspace `members` and to `GAMES` in the
 `Makefile`. Package name `pktoy-mental`, built like `pktoy-kuhn`
@@ -116,7 +120,7 @@ error. The walk stops after step 5, with no result.
 | `joint` | `joint_key` |
 | `deck` `{open, after: [seat 0, seat 1]}`, each card `[c1, c2]` | `open_deck`, `shuffle` |
 | `private` `["K", "Q"]` | `deal_private` |
-| `betting` `{history, seat, legal, over}` | `KuhnBetting` (`current_seat`, `legal_actions`, `is_over`) |
+| `betting` `{history, lines, seat, legal, over}` | `KuhnBetting` (`current_seat`, `legal_actions`, `is_over`); `lines` is each action with its seat, from `Event` `Display` (`seat 0: Check`) |
 | `result` `null` or `{payoff, shown}`; `shown` is two cards or two `null` | `fold_payoff` / `showdown` + `KuhnState` |
 | `log` list of text | `Event` `Display` |
 

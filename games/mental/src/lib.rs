@@ -1,0 +1,212 @@
+//! The shim between the page and its kernel.
+//!
+//! The kernel is the study crate `pkkuhn-mental`: it makes every key, mask,
+//! token and proof. [`hand`] calls its steps in order and keeps each value.
+//! This crate only hands them to JavaScript, and `www/mental` only draws them.
+//!
+//! The numbers are a toy. They are not safe. Never use them for real stakes.
+
+pub mod hand;
+
+use pkcore::games::kuhn::KuhnAction;
+use pkkuhn_mental::MentalError;
+use wasm_bindgen::prelude::*;
+
+use hand::HandWalk;
+
+/// Runs when the page loads the module: a panic in Rust then shows in the
+/// browser console with its message.
+#[wasm_bindgen(start)]
+pub fn main() {
+    console_error_panic_hook::set_once();
+}
+
+/// Facts about this build, for the page to show.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct AppInfo;
+
+#[wasm_bindgen]
+impl AppInfo {
+    /// The version in this crate's `Cargo.toml`.
+    #[must_use]
+    pub fn version() -> String {
+        env!("CARGO_PKG_VERSION").to_string()
+    }
+}
+
+/// A table of Kuhn poker with no dealer, for the page.
+///
+/// It keeps no state. The page sends the seed and every action so far, and
+/// gets the whole hand back.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct MentalTable;
+
+#[wasm_bindgen]
+impl MentalTable {
+    /// The hand from `seed` after `actions`, as the JSON of
+    /// [`hand::HandView`].
+    ///
+    /// `actions` is the names of the actions with commas between them, such as
+    /// `Check,Bet,Call`. An empty text is the start of a hand. The names are
+    /// those in the view's `betting.legal`.
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message if a name is not an action
+    /// (`malformed input`), if an action is not legal (`illegal action`), or
+    /// if the kernel rejects a step of the hand.
+    pub fn hand(seed: u32, actions: &str) -> Result<String, JsError> {
+        Self::json(seed, actions).map_err(JsError::from)
+    }
+}
+
+impl MentalTable {
+    /// Every action, to find one by the name pkcore gives it.
+    const ACTIONS: [KuhnAction; 4] = [
+        KuhnAction::Check,
+        KuhnAction::Bet,
+        KuhnAction::Call,
+        KuhnAction::Fold,
+    ];
+
+    /// [`MentalTable::hand`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`MentalTable::actions`] and [`HandWalk::walk`]. A view that cannot
+    /// be written as JSON gives [`MentalError::Malformed`].
+    fn json(seed: u32, actions: &str) -> Result<String, MentalError> {
+        let view = HandWalk::walk(u64::from(seed), &Self::actions(actions)?)?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+
+    /// Reads action names with commas between them. An empty text is no
+    /// actions.
+    ///
+    /// Each name must be exactly as pkcore writes it. A space, an empty part or
+    /// another case is not a name.
+    ///
+    /// # Errors
+    ///
+    /// [`MentalError::Malformed`] if a part is not the name of an action.
+    fn actions(text: &str) -> Result<Vec<KuhnAction>, MentalError> {
+        if text.is_empty() {
+            return Ok(Vec::new());
+        }
+        text.split(',')
+            .map(|name| {
+                Self::ACTIONS
+                    .into_iter()
+                    .find(|action| action.to_string() == name)
+                    .ok_or(MentalError::Malformed)
+            })
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use KuhnAction::{Bet, Call, Check, Fold};
+
+    #[test]
+    fn app_info_and_mental_table_are_debug() {
+        assert_eq!(format!("{AppInfo:?}"), "AppInfo");
+        assert_eq!(format!("{MentalTable:?}"), "MentalTable");
+    }
+
+    #[test]
+    fn app_info_version_is_the_crate_version() {
+        assert_eq!(AppInfo::version(), env!("CARGO_PKG_VERSION"));
+    }
+
+    #[test]
+    fn actions_empty_text_is_no_actions() {
+        assert_eq!(MentalTable::actions(""), Ok(vec![]));
+    }
+
+    #[test]
+    fn actions_reads_each_name() {
+        assert_eq!(
+            MentalTable::actions("Check,Bet,Call,Fold"),
+            Ok(vec![Check, Bet, Call, Fold])
+        );
+        assert_eq!(MentalTable::actions("Bet"), Ok(vec![Bet]));
+    }
+
+    #[test]
+    fn actions_rejects_spaces_a_last_comma_and_case() {
+        for text in [
+            "Check, Bet",
+            " Check",
+            "Check,",
+            ",Check",
+            ",",
+            "check",
+            "BET",
+            "Raise",
+            "Check;Bet",
+        ] {
+            assert_eq!(
+                MentalTable::actions(text),
+                Err(MentalError::Malformed),
+                "{text:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn json_seed_2026_check_bet_call_has_the_example_numbers() {
+        let text = MentalTable::json(2026, "Check,Bet,Call").unwrap();
+        let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+
+        assert_eq!(json["joint"], 163);
+        assert_eq!(json["private"], serde_json::json!(["K", "Q"]));
+        assert_eq!(json["result"]["payoff"], serde_json::json!([2, -2]));
+    }
+
+    #[test]
+    fn json_is_the_view_of_walk() {
+        let view = HandWalk::walk(7, &[Bet, Call]).unwrap();
+        assert_eq!(
+            MentalTable::json(7, "Bet,Call").unwrap(),
+            serde_json::to_string(&view).unwrap()
+        );
+    }
+
+    #[test]
+    fn json_no_actions_is_the_start_of_a_hand() {
+        let json: serde_json::Value =
+            serde_json::from_str(&MentalTable::json(2026, "").unwrap()).unwrap();
+
+        assert_eq!(json["result"], serde_json::Value::Null);
+        assert_eq!(
+            json["betting"]["legal"],
+            serde_json::json!(["Check", "Bet"])
+        );
+    }
+
+    #[test]
+    fn json_the_last_seed_gives_a_hand() {
+        assert!(MentalTable::json(u32::MAX, "Check,Check").is_ok());
+        assert!(MentalTable::json(0, "Check,Check").is_ok());
+    }
+
+    #[test]
+    fn json_an_illegal_action_is_an_error() {
+        assert_eq!(
+            MentalTable::json(1, "Call"),
+            Err(MentalError::IllegalAction)
+        );
+    }
+
+    #[test]
+    fn json_a_name_that_is_no_action_is_an_error() {
+        assert_eq!(
+            MentalTable::json(1, "Check, Bet"),
+            Err(MentalError::Malformed)
+        );
+    }
+}
