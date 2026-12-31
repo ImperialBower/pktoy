@@ -2,12 +2,16 @@
 // (src/math.rs); these parts ask for it and draw it.
 
 import {
-  $, CARD_CLASS, CARDS, count, el, read,
+  $, count, el, read,
 } from '../shared/lesson.js';
 
 // A plan is counted in rounds out of 60, because 60 divides by 3, 4 and 5.
 // So each best plan here is a whole number of rounds.
 export const ROUNDS = 60;
+
+/** The cards by the names Rust gives them, in the order of every list of three. */
+export const CYCLE_CARDS = ['Rock', 'Paper', 'Scissors'];
+const EMOJI = { Rock: '🪨', Paper: '📄', Scissors: '✂️' };
 
 let CycleMath;
 
@@ -24,6 +28,17 @@ export const ask = (method, ...args) => read(CycleMath[method](...args), `CycleM
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
+/** A card's name inside a sentence: "rock". */
+export const word = card => card.toLowerCase();
+
+/** A card's picture. A screen reader says its name. */
+export function face(card) {
+  const node = el('span', { textContent: EMOJI[card] });
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', card);
+  return node;
+}
+
 /** A share as rounds out of 60: "15", or "14.4". */
 export const rounds = share => String(Number((share * ROUNDS).toFixed(1)));
 
@@ -31,11 +46,11 @@ export const rounds = share => String(Number((share * ROUNDS).toFixed(1)));
 export function draw(mix) {
   let at = Math.random();
   for (const [i, share] of mix.entries()) {
-    if (at < share) return CARDS[i];
+    if (at < share) return CYCLE_CARDS[i];
     at -= share;
   }
   // Only rounding gets here. The last card that the plan plays is right.
-  return CARDS[mix.findLastIndex(share => share > 0)];
+  return CYCLE_CARDS[mix.findLastIndex(share => share > 0)];
 }
 
 /** "You win 2 chips.", "Nobody pays." */
@@ -45,9 +60,9 @@ export function outcome(earned) {
 
 /** One table row for each card. `cells(i)` gives the texts after its name. */
 export function drawRows(body, cells, mine) {
-  body.replaceChildren(...CARDS.map((card, i) => {
+  body.replaceChildren(...CYCLE_CARDS.map((card, i) => {
     const row = el('tr', { className: card === mine ? 'mine' : '' },
-      el('th', { scope: 'row', textContent: card === mine ? `${card} (yours)` : card }),
+      el('th', { scope: 'row' }, face(card), card === mine ? ' (yours)' : ''),
       ...cells(i).map(textContent => el('td', { textContent })));
     row.dataset.card = card;
     return row;
@@ -56,6 +71,6 @@ export function drawRows(body, cells, mine) {
 
 /** Shows a card face up, or face down when there is no card. */
 export function turnUp(place, card) {
-  place.className = `card ${card ? CARD_CLASS[card] : 'down'}`;
-  place.textContent = card ?? '?';
+  place.className = card ? 'card' : 'card down';
+  place.replaceChildren(card ? face(card) : '?');
 }

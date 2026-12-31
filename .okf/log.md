@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-30
+* **Update**: The cycle's cards are Rock, Paper and Scissors, not J, Q and K. Rust gives the names; `face` and `word` in `www/cycle/shared.js` turn a name into its emoji or into a word for a sentence. The cycle has its own `CYCLE_CARDS` there, because `CARDS` in `www/shared/lesson.js` is J, Q, K for Kuhn and Leduc.
+
 ## 2026-12-29
 * **Update**: A fourth game, Kuhn with no dealer: `games/mental`, `www/mental/` (Play page only), `tests/mental/`, words in `docs/mental/page.md`. Its numbers come from `pkkuhn-mental`, a git dependency at a fixed commit with `solutions` on (off, each step is a `todo!()`). `hand.rs` calls the kernel's steps in the order of its `play_hand` and keeps each value; a test compares the two. The kernel keeps its shuffle step number (`2`) private, so `hand.rs` writes it by hand: a wrong number gives the same cards, and no test catches it. After a change to Rust, run `make build` before the browser tests: they use the `pkg` that is already built.
 * **Update**: Leduc has a methods page, `www/leduc/methods.html`, for the goal in `docs/GOALS.md`. `setUpMethod(id, method)` in `methods.js` fills one section. Its words are in `docs/leduc/page.md`. A new spec file in `tests/leduc/` that does not use the lab must be named in `contract.spec.ts` and in `testIgnore` in `playwright.config.ts`.

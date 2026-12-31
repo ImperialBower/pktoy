@@ -37,7 +37,7 @@ browser gives other numbers, measure again.
 - No real curve: no module 9, no `real` feature, no arkworks.
 - No play between two computers, no network, no stakes. One page plays both seats.
 - No fill-in code exercises on the site. Those stay in pkkuhn-mental.
-- No change to the cycle, Kuhn or Leduc pages. The home page gets one new entry.
+- No change to the Kuhn or Leduc pages. The home page gets one new entry.
 - No threads in the browser build, and nothing from another origin.
 
 ## Assumptions

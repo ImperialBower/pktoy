@@ -20,7 +20,7 @@ const SAME: f64 = 1e-9;
 /// Why a question has no answer.
 #[derive(Clone, Debug, PartialEq)]
 enum ShimError {
-    /// Not J, Q or K.
+    /// Not rock, paper or scissors.
     Card(String),
     /// Not three finite numbers.
     Three,
@@ -31,8 +31,10 @@ enum ShimError {
 impl std::fmt::Display for ShimError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ShimError::Card(text) => write!(f, "'{text}' is not J, Q or K"),
-            ShimError::Three => f.write_str("three finite numbers are needed: J, Q and K"),
+            ShimError::Card(text) => write!(f, "'{text}' is not rock, paper or scissors"),
+            ShimError::Three => {
+                f.write_str("three finite numbers are needed: rock, paper and scissors")
+            }
             ShimError::Kernel(error) => write!(f, "{error:?}"),
         }
     }
@@ -51,7 +53,7 @@ struct Failure {
     error: String,
 }
 
-/// Shares of J, Q and K.
+/// Shares of rock, paper and scissors.
 #[derive(Debug, Serialize)]
 struct Plan {
     mix: [f64; 3],
@@ -82,7 +84,7 @@ struct Report {
 
 /// Answers the lessons' questions about one round of the cycle.
 ///
-/// Every list of three is in the order J, Q, K.
+/// Every list of three is in the order rock, paper, scissors.
 #[wasm_bindgen]
 pub struct CycleMath;
 
@@ -135,7 +137,7 @@ impl CycleMath {
         text.unwrap_or_else(|_| r#"{"error":"the answer could not be written"}"#.to_string())
     }
 
-    /// Three finite numbers, in the order J, Q, K.
+    /// Three finite numbers, in the order rock, paper, scissors.
     fn three(numbers: &[f64]) -> Result<[f64; 3], ShimError> {
         match <[f64; 3]>::try_from(numbers) {
             Ok(three) if three.iter().all(|number| number.is_finite()) => Ok(three),
@@ -275,76 +277,81 @@ mod tests {
 
     const THIRD: f64 = 1.0 / 3.0;
 
-    fn read(text: &str) -> Value {
-        serde_json::from_str(text).unwrap()
-    }
+    /// Reads answers and compares them, for the tests.
+    struct Expect;
 
-    #[track_caller]
-    fn close(actual: f64, expected: f64) {
-        assert!(
-            (actual - expected).abs() < 1e-9,
-            "{actual} is not {expected}"
-        );
-    }
+    impl Expect {
+        fn read(text: &str) -> Value {
+            serde_json::from_str(text).unwrap()
+        }
 
-    #[track_caller]
-    fn all_close(actual: [f64; 3], expected: [f64; 3]) {
-        for (actual, expected) in actual.into_iter().zip(expected) {
-            close(actual, expected);
+        #[track_caller]
+        fn close(actual: f64, expected: f64) {
+            assert!(
+                (actual - expected).abs() < 1e-9,
+                "{actual} is not {expected}"
+            );
+        }
+
+        #[track_caller]
+        fn all_close(actual: [f64; 3], expected: [f64; 3]) {
+            for (actual, expected) in actual.into_iter().zip(expected) {
+                Self::close(actual, expected);
+            }
+        }
+
+        fn after(prize: f64, steps: u32) -> Report {
+            CycleLearner::build(prize).unwrap().advance(steps).unwrap()
         }
     }
 
-    fn after(prize: f64, steps: u32) -> Report {
-        CycleLearner::build(prize).unwrap().advance(steps).unwrap()
-    }
-
     #[test]
-    fn the_answer_plays_queen_most_when_jack_wins_two() {
-        all_close(CycleMath::find_answer(1.0).unwrap().mix, [THIRD; 3]);
-        all_close(CycleMath::find_answer(2.0).unwrap().mix, [0.25, 0.5, 0.25]);
+    fn the_answer_plays_paper_most_when_rock_wins_two() {
+        Expect::all_close(CycleMath::find_answer(1.0).unwrap().mix, [THIRD; 3]);
+        Expect::all_close(CycleMath::find_answer(2.0).unwrap().mix, [0.25, 0.5, 0.25]);
     }
 
     #[test]
     fn replies_name_every_card_that_is_best() {
-        let always_jack = CycleMath::find_replies(2.0, &[1.0, 0.0, 0.0]).unwrap();
-        all_close(always_jack.replies, [0.0, 1.0, -2.0]);
-        close(always_jack.best, 1.0);
-        assert_eq!(always_jack.cards, ["Q"]);
+        let always_rock = CycleMath::find_replies(2.0, &[1.0, 0.0, 0.0]).unwrap();
+        Expect::all_close(always_rock.replies, [0.0, 1.0, -2.0]);
+        Expect::close(always_rock.best, 1.0);
+        assert_eq!(always_rock.cards, ["Paper"]);
 
-        let half_jack = CycleMath::find_replies(2.0, &[0.5, 0.25, 0.25]).unwrap();
-        all_close(half_jack.replies, [0.25, 0.25, -0.75]);
-        assert_eq!(half_jack.cards, ["J", "Q"]);
+        let half_rock = CycleMath::find_replies(2.0, &[0.5, 0.25, 0.25]).unwrap();
+        Expect::all_close(half_rock.replies, [0.25, 0.25, -0.75]);
+        assert_eq!(half_rock.cards, ["Rock", "Paper"]);
 
         let answer = CycleMath::find_replies(2.0, &[0.25, 0.5, 0.25]).unwrap();
-        close(answer.best, 0.0);
-        assert_eq!(answer.cards, ["J", "Q", "K"]);
+        Expect::close(answer.best, 0.0);
+        assert_eq!(answer.cards, ["Rock", "Paper", "Scissors"]);
     }
 
     #[test]
     fn one_round_gives_its_regrets() {
-        // I play K, they play J: I lose the prize. J would tie, and Q would win 1.
-        let round = CycleMath::find_round(2.0, "K", "J").unwrap();
-        close(round.earned, -2.0);
-        all_close(round.regret, [2.0, 3.0, 0.0]);
+        // I play scissors, they play rock: I lose the prize. Rock would tie, and paper would win 1.
+        let round = CycleMath::find_round(2.0, "Scissors", "Rock").unwrap();
+        Expect::close(round.earned, -2.0);
+        Expect::all_close(round.regret, [2.0, 3.0, 0.0]);
 
         // After the best card, nothing is above 0.
-        let best = CycleMath::find_round(2.0, "J", "K").unwrap();
-        close(best.earned, 2.0);
-        all_close(best.regret, [0.0, -3.0, -2.0]);
+        let best = CycleMath::find_round(2.0, "Rock", "Scissors").unwrap();
+        Expect::close(best.earned, 2.0);
+        Expect::all_close(best.regret, [0.0, -3.0, -2.0]);
     }
 
     #[test]
     fn plan_shares_by_regret_above_zero() {
-        all_close(
+        Expect::all_close(
             CycleMath::match_regret(&[2.0, 3.0, 0.0]).unwrap().mix,
             [0.4, 0.6, 0.0],
         );
-        all_close(
+        Expect::all_close(
             CycleMath::match_regret(&[1.0, -5.0, 1.0]).unwrap().mix,
             [0.5, 0.0, 0.5],
         );
         for nothing_wanted in [[0.0; 3], [-1.0, -2.0, -3.0]] {
-            all_close(
+            Expect::all_close(
                 CycleMath::match_regret(&nothing_wanted).unwrap().mix,
                 [THIRD; 3],
             );
@@ -357,7 +364,7 @@ mod tests {
             let mut learner = CycleLearner::build(prize).unwrap();
             for _ in 0..100 {
                 let report = learner.advance(1).unwrap();
-                all_close(
+                Expect::all_close(
                     CycleMath::match_regret(&report.regret).unwrap().mix,
                     report.next,
                 );
@@ -367,42 +374,42 @@ mod tests {
 
     #[test]
     fn the_first_two_steps_match_the_page() {
-        let one = after(2.0, 1);
-        all_close(one.regret, [THIRD, 0.0, -THIRD]);
-        all_close(one.next, [1.0, 0.0, 0.0]);
-        all_close(one.average, [THIRD; 3]);
-        close(one.gap, 2.0 / 3.0);
-        close(one.next_gap, 2.0);
+        let one = Expect::after(2.0, 1);
+        Expect::all_close(one.regret, [THIRD, 0.0, -THIRD]);
+        Expect::all_close(one.next, [1.0, 0.0, 0.0]);
+        Expect::all_close(one.average, [THIRD; 3]);
+        Expect::close(one.gap, 2.0 / 3.0);
+        Expect::close(one.next_gap, 2.0);
 
-        let two = after(2.0, 2);
-        all_close(two.regret, [THIRD, 1.0, -7.0 / 3.0]);
-        all_close(two.next, [0.25, 0.75, 0.0]);
-        all_close(two.average, [2.0 / 3.0, 1.0 / 6.0, 1.0 / 6.0]);
+        let two = Expect::after(2.0, 2);
+        Expect::all_close(two.regret, [THIRD, 1.0, -7.0 / 3.0]);
+        Expect::all_close(two.next, [0.25, 0.75, 0.0]);
+        Expect::all_close(two.average, [2.0 / 3.0, 1.0 / 6.0, 1.0 / 6.0]);
         // The second step makes the average worse. The page says so.
-        close(two.gap, 1.0);
+        Expect::close(two.gap, 1.0);
     }
 
     #[test]
     fn a_new_learner_plays_equal_shares() {
-        let start = after(2.0, 0);
+        let start = Expect::after(2.0, 0);
         assert_eq!(start.iteration, 0);
-        all_close(start.regret, [0.0; 3]);
-        all_close(start.next, [THIRD; 3]);
-        all_close(start.average, [THIRD; 3]);
+        Expect::all_close(start.regret, [0.0; 3]);
+        Expect::all_close(start.next, [THIRD; 3]);
+        Expect::all_close(start.average, [THIRD; 3]);
     }
 
     #[test]
     fn equal_wins_teach_it_nothing() {
-        let report = after(1.0, 1_000);
-        all_close(report.regret, [0.0; 3]);
-        all_close(report.next, [THIRD; 3]);
-        close(report.gap, 0.0);
+        let report = Expect::after(1.0, 1_000);
+        Expect::all_close(report.regret, [0.0; 3]);
+        Expect::all_close(report.next, [THIRD; 3]);
+        Expect::close(report.gap, 0.0);
     }
 
     #[test]
     fn the_average_reaches_the_answer() {
         for prize in [2.0, 3.0] {
-            let report = after(prize, 10_000);
+            let report = Expect::after(prize, 10_000);
             let answer = CycleGame::new(prize).unwrap().answer();
             for (share, target) in report.average.into_iter().zip(answer) {
                 assert!(
@@ -437,12 +444,12 @@ mod tests {
             CycleMath::replies(2.0, &[0.5, 0.5, 0.5]),
             CycleMath::replies(2.0, &[1.5, -0.5, 0.0]),
             CycleMath::replies(2.0, &[f64::NAN, 0.5, 0.5]),
-            CycleMath::round(2.0, "A", "J"),
-            CycleMath::round(2.0, "J", ""),
+            CycleMath::round(2.0, "A", "Rock"),
+            CycleMath::round(2.0, "Rock", ""),
             CycleMath::plan(&[1.0]),
             CycleMath::plan(&[f64::INFINITY, 0.0, 0.0]),
         ] {
-            let answer = read(&text);
+            let answer = Expect::read(&text);
             assert!(answer["error"].is_string(), "{text}");
             assert_eq!(answer.as_object().unwrap().len(), 1, "{text}");
         }
@@ -452,7 +459,12 @@ mod tests {
     #[test]
     fn the_json_has_the_names_the_page_reads() {
         let names = |text: &str| -> Vec<String> {
-            read(text).as_object().unwrap().keys().cloned().collect()
+            Expect::read(text)
+                .as_object()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect()
         };
         assert_eq!(names(&CycleMath::answer(2.0)), ["mix"]);
         assert_eq!(
@@ -460,7 +472,7 @@ mod tests {
             ["best", "cards", "replies"]
         );
         assert_eq!(
-            names(&CycleMath::round(2.0, "K", "J")),
+            names(&CycleMath::round(2.0, "Scissors", "Rock")),
             ["earned", "regret"]
         );
         assert_eq!(names(&CycleMath::plan(&[1.0, 0.0, 0.0])), ["mix"]);

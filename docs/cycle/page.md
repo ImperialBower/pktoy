@@ -6,7 +6,7 @@ here. A browser test checks that, so change both together.
 
 ## The game
 
-> Rock-paper-scissors with a J, a Q and a K. Play it against someone with a habit, someone who learns, or the best plan there is.
+> Rock-paper-scissors with three cards. Play it against someone with a habit, someone who learns, or the best plan there is.
 
 > They play one card in two of every three rounds. Find it, and play the card that beats it.
 
@@ -16,23 +16,23 @@ here. A browser test checks that, so change both together.
 
 ## The lessons
 
-> Rock-paper-scissors with a J, a Q and a K. This small game shows why a good player must be unpredictable, and how a player can measure a mistake. Move the controls and see.
+> Rock-paper-scissors with three cards. This small game shows why a good player must be unpredictable, and how a player can measure a mistake. Move the controls and see.
 
 ## The rules
 
-> Each of the two players holds a J, a Q and a K.
+> Each of the two players holds three cards: rock, paper and scissors.
 
 > Both play one card face down. Then both cards are turned up.
 
-> Q beats J. K beats Q. J beats K.
+> Paper beats rock. Scissors beats paper. Rock beats scissors.
 
 > The loser pays the winner 1 chip. If the cards are equal, nobody pays.
 
-> In lessons 2 to 5, one win pays more: when J beats K. That is the prize.
+> In lessons 2 to 5, one win pays more: when rock beats scissors. That is the prize.
 
 ## Lesson 1: Why be unpredictable?
 
-> Take a guess first. You play J in half of the rounds, and Q and K in a quarter each. The other player knows this. How many chips can they win from you in an average round?
+> Take a guess first. You play rock in half of the rounds, and paper and scissors in a quarter each. The other player knows this. How many chips can they win from you in an average round?
 
 The answer is 1/4.
 
@@ -40,15 +40,15 @@ The answer is 1/4.
 
 ## Lesson 2: What if one win pays more?
 
-> Take a guess first. When J beats K, it now wins 2 chips. The other wins still pay 1. Which card should you play most?
+> Take a guess first. When rock beats scissors, it now wins 2 chips. The other wins still pay 1. Which card should you play most?
 
-The answer is Q.
+The answer is paper.
 
-> J is the card that wins the prize, so you may want to play it more. But the other player can see that coming, and Q beats J. K is now a risk, because it can lose the prize. So the best plan is to play Q more, and J and K less. The bigger the prize, the more you play Q, the card that never wins it.
+> Rock is the card that wins the prize, so you may want to play it more. But the other player can see that coming, and paper beats rock. Scissors is now a risk, because it can lose the prize. So the best plan is to play paper more, and rock and scissors less. The bigger the prize, the more you play paper, the card that never wins it.
 
 ## Lesson 3: What is regret?
 
-> Take a guess first. The prize is 2. You play K, they play J, and you lose 2 chips. How many chips better off would you be with Q?
+> Take a guess first. The prize is 2. You play scissors, they play rock, and you lose 2 chips. How many chips better off would you be with paper?
 
 The answer is 3.
 
@@ -56,7 +56,7 @@ The answer is 3.
 
 ## Lesson 4: How do regrets make a plan?
 
-> Take a guess first. After some rounds, your regrets add up to 2 for J, 3 for Q and 0 for K. How often should you play Q in the next rounds?
+> Take a guess first. After some rounds, your regrets add up to 2 for rock, 3 for paper and 0 for scissors. How often should you play paper in the next rounds?
 
 The answer is 3 rounds in 5.
 
