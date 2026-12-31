@@ -14,6 +14,13 @@ test('the front page lists the games in lesson order', async ({ page }) => {
   expect(await links.evaluateAll(all => all.map(a => a.getAttribute('href')))).toEqual(GAMES.map(game => game.href));
 });
 
+test('the local server makes the browser check for new files', async ({ request }) => {
+  // Without this, a browser can mix old and new scripts after a build, and a toy never loads.
+  for (const file of ['./', 'mental/math.js', 'shared/lesson.js']) {
+    expect((await request.get(file)).headers()['cache-control'], file).toBe('no-cache');
+  }
+});
+
 test('no game keeps its own copy of a shared helper', () => {
   const www = join(__dirname, '../../www');
   const read = (path: string) => readFileSync(join(www, path), 'utf8');

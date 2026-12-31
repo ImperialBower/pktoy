@@ -3,7 +3,7 @@ GAMES := cycle kuhn leduc mental
 BUILDS := $(GAMES:%=build-%)
 
 # A browser test that goes missing fails here. Change a number only when you mean to.
-TEST_COUNTS := site:37 cycle:39 kuhn:190 leduc-page:49 leduc-embedded:49 leduc-math:66 leduc-methods:35 leduc-contract:2 mental:44
+TEST_COUNTS := site:38 cycle:39 kuhn:190 leduc-page:49 leduc-embedded:49 leduc-math:66 leduc-methods:35 leduc-contract:2 mental:44
 
 .PHONY: default help clean fmt build $(BUILDS) test test-count lint security-scan docs ayce
 default: ayce
@@ -48,7 +48,7 @@ ayce: clean fmt build test lint security-scan docs ## all-you-can-eat: full pre-
 .PHONY: serve test-ui install-playwright
 
 serve: build ## build, then serve the site at http://localhost:8080/<game>/
-	cd www && python3 -m http.server 8080
+	cd www && python3 ../tests/serve.py 8080 ""
 
 test-ui: build node_modules/.package-lock.json ## open the Playwright window
 	npx playwright test --ui
