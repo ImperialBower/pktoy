@@ -44,3 +44,10 @@
 .masked-row .control-name { flex: 0 0 3.5rem; }
 .masked-cards { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-variant-numeric: tabular-nums; }
 .masked { white-space: nowrap; }
+
+/* ── The two seats and the slots ───────────────────────────────────────── */
+
+.seat-row { margin: 0.25rem 0; }
+.seat-row .control-name, .slot .control-name { margin-right: 0.5rem; }
+.slot { margin-top: 1rem; padding-top: 0.25rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.slot .result { margin-bottom: 0; }

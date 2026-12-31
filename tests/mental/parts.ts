@@ -160,3 +160,34 @@ export const HIDE_TEXT = {
   rightGuess: 'Yes, each one',
   wrongGuess: 'No, they are hidden',
 } as const;
+
+/** The parts of Lesson 4, on the lessons page. */
+export const TOKENS = {
+  /** "Loading…", or why the toy could not load. */
+  status: '#tokens .toy-status',
+  /** All of the toy that needs the WebAssembly. Hidden until it loads. */
+  body: '#tokens .toy-body',
+  /** Words that stay with no WebAssembly. */
+  reason: '#tokens .reason',
+  guess: '#tokens .guess button',
+  guessReply: '#tokens .guess-reply',
+  /** Each seat's secret and public key. */
+  seats: ['#tokens-seat-0', '#tokens-seat-1'],
+  joint: '#tokens-joint',
+  /** The masked card of each slot. */
+  masked: '#tokens .masked',
+  /** For slot 0 and slot 1: the token button of each seat. */
+  give: ['#tokens-slot-0 button', '#tokens-slot-1 button'],
+  /** Slot 2 must have none. */
+  slot2Buttons: '#tokens-slot-2 button',
+  /** What the tokens of each slot give, or an error from Rust. */
+  answer: ['#tokens-answer-0', '#tokens-answer-1', '#tokens-answer-2'],
+} as const;
+
+/** Words Lesson 4 must use as they are here. */
+export const TOKENS_TEXT = {
+  noToken: 'No token yet. The card is shut.',
+  neverGiven: 'No seat gives a token. The card stays shut.',
+  rightGuess: 'No, I need you',
+  wrongGuess: 'Yes, one is enough',
+} as const;

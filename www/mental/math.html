@@ -35,6 +35,7 @@
     <li><a href="#trust">Why not trust a dealer?</a></li>
     <li><a href="#lock">A lock made of numbers</a></li>
     <li><a href="#hide">Hide a card</a></li>
+    <li><a href="#tokens">Two keys, one lock</a></li>
   </ol>
   <p><a href="#resources">Read more</a></p>
 </nav>
@@ -176,6 +177,58 @@
   <p class="reason">A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so a search like the one in Lesson 2 still opens each card, and can follow it too.</p>
 
   <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/ElGamal_encryption" target="_blank" rel="noopener">ElGamal encryption</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 4 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="tokens">
+  <h2><span class="lesson-number">Lesson 4</span> Two keys, one lock</h2>
+
+  <div class="guess" data-right="No, I need you">
+    <p class="guess-question" id="tokens-question">Take a guess first. The lock needs two secrets, and I have one of them. Can I open a card alone?</p>
+    <div class="buttons" role="group" aria-labelledby="tokens-question">
+      <button type="button">Yes, one is enough</button>
+      <button type="button">No, I need you</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Each seat keeps a secret and shows a public key. The two public keys multiplied, divided by 467, leave the joint key as the remainder. Each card is masked with the joint key. A token is a number that a seat makes from its secret, for one card only. Turn the tokens on and off.</p>
+      <p class="seat-row"><span class="control-name">Seat 0</span> <span id="tokens-seat-0"></span></p>
+      <p class="seat-row"><span class="control-name">Seat 1</span> <span id="tokens-seat-1"></span></p>
+      <p class="readout">Joint key <span id="tokens-joint" class="big-number"></span></p>
+
+      <div id="tokens-slot-0" class="slot" role="group" aria-labelledby="tokens-slot-name-0">
+        <p><span id="tokens-slot-name-0" class="control-name">Slot 0</span> <span id="tokens-card-0"></span></p>
+        <div class="buttons">
+          <button type="button" aria-pressed="false">Seat 0’s token</button>
+          <button type="button" aria-pressed="false">Seat 1’s token</button>
+        </div>
+        <p id="tokens-answer-0" class="result" role="status"></p>
+      </div>
+
+      <div id="tokens-slot-1" class="slot" role="group" aria-labelledby="tokens-slot-name-1">
+        <p><span id="tokens-slot-name-1" class="control-name">Slot 1</span> <span id="tokens-card-1"></span></p>
+        <div class="buttons">
+          <button type="button" aria-pressed="false">Seat 0’s token</button>
+          <button type="button" aria-pressed="false">Seat 1’s token</button>
+        </div>
+        <p id="tokens-answer-1" class="result" role="status"></p>
+      </div>
+
+      <div id="tokens-slot-2" class="slot">
+        <p><span class="control-name">Slot 2</span> <span id="tokens-card-2"></span></p>
+        <p id="tokens-answer-2" class="result">No seat gives a token. The card stays shut.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. Here you can open two cards, so you know the third. In a game, each seat sees only its own card. These numbers are small, so a search like the one in Lesson 2 finds the other secret. Then one seat can open every card alone.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Threshold_cryptosystem" target="_blank" rel="noopener">Threshold cryptosystem</a> (Wikipedia).</p>
 </section>
 
 <!-- ── Read more ────────────────────────────────────────────────────────── -->

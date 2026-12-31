@@ -52,3 +52,11 @@ it is here. Browser tests check that, so change both together. A test reads one
 > Card 1 is a J, card 2 is a Q and card 3 is a K. Each one is masked with the public key 39: it is hidden in two numbers that everyone sees. Choose a new order. A watcher sees only the numbers, before and after.
 
 > A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so a search like the one in Lesson 2 still opens each card, and can follow it too.
+
+### Lesson 4: Two keys, one lock
+
+> Take a guess first. The lock needs two secrets, and I have one of them. Can I open a card alone?
+
+> Each seat keeps a secret and shows a public key. The two public keys multiplied, divided by 467, leave the joint key as the remainder. Each card is masked with the joint key. A token is a number that a seat makes from its secret, for one card only. Turn the tokens on and off.
+
+> One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. Here you can open two cards, so you know the third. In a game, each seat sees only its own card. These numbers are small, so a search like the one in Lesson 2 finds the other secret. Then one seat can open every card alone.

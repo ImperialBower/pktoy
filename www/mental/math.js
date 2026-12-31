@@ -4,6 +4,7 @@
 import { $, reveal, setUpGuesses } from '../shared/lesson.js';
 import { setUpHide } from './hide.js';
 import { setUpLock } from './lock.js';
+import { setUpTokens } from './tokens.js';
 import { setUpTrust } from './trust.js';
 
 /** Each lesson: its id on the page, what starts its toy, and the Rust table that the toy asks. */
@@ -11,6 +12,7 @@ const LESSONS = [
   ['trust', setUpTrust, 'DealerTable'],
   ['lock', setUpLock, 'KeyTable'],
   ['hide', setUpHide, 'MaskTable'],
+  ['tokens', setUpTokens, 'TokenTable'],
 ];
 
 /** Says that the toy of one lesson could not load. */

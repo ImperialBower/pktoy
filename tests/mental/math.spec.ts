@@ -53,7 +53,7 @@ test('the page loads with no error, shows its version, and asks no other origin'
   await open(page);
 
   await expect(page).toHaveTitle(MATH_TEXT.title);
-  await expect(page.locator(MATH.lesson)).toHaveCount(3);
+  await expect(page.locator(MATH.lesson)).toHaveCount(4);
   await expect(page.locator(MATH.body)).toBeVisible();
   await expect(page.locator(MATH.status)).toBeHidden();
   await expect(page.locator(MATH.version)).toHaveText(version);
@@ -196,7 +196,7 @@ test('the page has no sideways scroll at 320 px', async ({ page }) => {
 test('the page says what the lessons section of docs/mental/page.md says', async ({ page }) => {
   const lines = proseOf('The lessons page');
   // The opening and the warning; then the guess, the toy and the reason of each lesson.
-  expect(lines).toHaveLength(11);
+  expect(lines).toHaveLength(14);
 
   await open(page);
   const text = (await page.locator('body').textContent())!.replace(/\s+/g, ' ');

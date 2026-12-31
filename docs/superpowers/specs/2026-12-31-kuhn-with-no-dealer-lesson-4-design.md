@@ -48,7 +48,8 @@ No `wasm-bindgen`. Each number is from the kernel: `DiffieHellman`,
   - `seats`: `{secret, public}` for seat 0 (secret 7) and seat 1 (secret 11).
   - `joint`: `Threshold::joint_key` of the two public keys.
   - `slots`: the three masked cards, `[c1, c2]`. The cards are K, J, Q, masked
-    with three draws of `ToyRng::seeded(2026)`. The deal does not say so.
+    with three draws of `ToyRng::seeded(2027)`. The deal does not say so. With seed
+    2026, seat 0's token for slot 1 is 365, the same as the joint key.
 - `TokenWalk::open(slot, given: [bool; 2]) -> Result<SlotView, MentalError>`:
   `{tokens, value, card}`.
   - `tokens`: for each seat, `Threshold::reveal_token`, or `null` if not given.
@@ -59,11 +60,11 @@ No `wasm-bindgen`. Each number is from the kernel: `DiffieHellman`,
 
 | | Slot 0 | Slot 1 | Slot 2 |
 |---|---|---|---|
-| Masked card | (134, 210) | (23, 120) | (402, 341) |
-| Seat 0's token | 423 | 365 | none |
-| Seat 1's token | 452 | 192 | none |
-| Value, seat 0's token only | 441 | 301 | |
-| Value, seat 1's token only | 453 | 59 | |
+| Masked card | (134, 210) | (68, 241) | (220, 331) |
+| Seat 0's token | 423 | 410 | none |
+| Seat 1's token | 452 | 341 | none |
+| Value, seat 0's token only | 441 | 430 | |
+| Value, seat 1's token only | 453 | 239 | |
 | Value, both tokens | 64, K | 4, J | |
 
 The public keys are 39 and 177, and the joint key is 365. These come from a
@@ -91,11 +92,11 @@ Slot 0  (134, 210)
 [ Seat 0's token: 423 ]  [ Seat 1's token ]
 One token gives 441. That is no card.
 
-Slot 1  (23, 120)
-[ Seat 0's token: 365 ]  [ Seat 1's token: 192 ]
+Slot 1  (68, 241)
+[ Seat 0's token: 410 ]  [ Seat 1's token: 341 ]
 Two tokens give 4. That is the J.
 
-Slot 2  (402, 341)
+Slot 2  (220, 331)
 No seat gives a token. The card stays shut.
 ```
 
@@ -117,7 +118,7 @@ Words, for `docs/mental/page.md`:
 
 > Each seat keeps a secret and shows a public key. The two public keys multiplied, divided by 467, leave the joint key as the remainder. Each card is masked with the joint key. A token is a number that a seat makes from its secret, for one card only. Turn the tokens on and off.
 
-> One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. With these small numbers, a search on the joint key still opens every card.
+> One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. Here you can open two cards, so you know the third. In a game, each seat sees only its own card. These numbers are small, so a search like the one in Lesson 2 finds the other secret. Then one seat can open every card alone.
 
 Read more: Threshold cryptosystem (Wikipedia).
 

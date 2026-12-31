@@ -4,7 +4,8 @@
 //! token and proof. [`hand`] calls its steps in order and keeps each value.
 //! [`dealer`] deals a hand with a dealer, to show why a reader wants none.
 //! [`key`] makes a key, and searches for its secret. [`mask`] hides three cards,
-//! moves them, and has a watcher who tries to follow them.
+//! moves them, and has a watcher who tries to follow them. [`tokens`] masks
+//! cards with a joint key, and opens one with a token from each seat.
 //! This crate only hands them to JavaScript, and `www/mental` only draws them.
 //!
 //! The numbers are a toy. They are not safe. Never use them for real stakes.
@@ -13,6 +14,7 @@ pub mod dealer;
 pub mod hand;
 pub mod key;
 pub mod mask;
+pub mod tokens;
 
 use pkcore::games::kuhn::KuhnAction;
 use pkkuhn_mental::MentalError;
@@ -22,6 +24,7 @@ use dealer::{Dealer, DealerWalk};
 use hand::HandWalk;
 use key::KeyWalk;
 use mask::{MaskWalk, Order};
+use tokens::TokenWalk;
 
 /// Runs when the page loads the module: a panic in Rust then shows in the
 /// browser console with its message.
@@ -247,6 +250,61 @@ impl MaskTable {
     }
 }
 
+/// Two seats, one joint key and their tokens, for the fourth lesson.
+///
+/// It keeps no state. The page sends which tokens are given each time.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct TokenTable;
+
+#[wasm_bindgen]
+impl TokenTable {
+    /// The seats, the joint key and the masked cards, as the JSON of
+    /// [`tokens::TokenDeal`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message if the deal cannot be written as
+    /// JSON.
+    pub fn deal() -> Result<String, JsError> {
+        Self::deal_json().map_err(JsError::from)
+    }
+
+    /// One slot after the seats give these tokens, as the JSON of
+    /// [`tokens::SlotView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if `slot` is
+    /// not 0 or 1.
+    pub fn open(slot: u32, seat_0: bool, seat_1: bool) -> Result<String, JsError> {
+        Self::open_json(slot, seat_0, seat_1).map_err(JsError::from)
+    }
+}
+
+impl TokenTable {
+    /// [`TokenTable::deal`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// [`MentalError::Malformed`] if the deal cannot be written as JSON.
+    fn deal_json() -> Result<String, MentalError> {
+        serde_json::to_string(&TokenWalk::deal()).map_err(|_| MentalError::Malformed)
+    }
+
+    /// [`TokenTable::open`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`TokenWalk::open`]. A view that cannot be written as JSON gives
+    /// [`MentalError::Malformed`].
+    fn open_json(slot: u32, seat_0: bool, seat_1: bool) -> Result<String, MentalError> {
+        let slot = usize::try_from(slot).map_err(|_| MentalError::Malformed)?;
+        let view = TokenWalk::open(slot, [seat_0, seat_1])?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -438,5 +496,38 @@ mod tests {
     #[test]
     fn mask_table_json_a_wrong_order_is_malformed() {
         assert_eq!(MaskTable::json("321 ", false), Err(MentalError::Malformed));
+    }
+
+    #[test]
+    fn token_table_is_debug() {
+        assert_eq!(format!("{TokenTable:?}"), "TokenTable");
+    }
+
+    #[test]
+    fn token_table_deal_json_has_the_joint_key() {
+        let json: serde_json::Value =
+            serde_json::from_str(&TokenTable::deal_json().unwrap()).unwrap();
+
+        assert_eq!(json["joint"], 365);
+    }
+
+    #[test]
+    fn token_table_open_json_needs_both_tokens() {
+        let card = |seat_0, seat_1| {
+            let text = TokenTable::open_json(0, seat_0, seat_1).unwrap();
+            serde_json::from_str::<serde_json::Value>(&text).unwrap()["card"].clone()
+        };
+
+        assert_eq!(card(true, false), serde_json::Value::Null);
+        assert_eq!(card(false, true), serde_json::Value::Null);
+        assert_eq!(card(true, true), "K");
+    }
+
+    #[test]
+    fn token_table_open_json_slot_2_is_malformed() {
+        assert_eq!(
+            TokenTable::open_json(2, true, true),
+            Err(MentalError::Malformed)
+        );
     }
 }
