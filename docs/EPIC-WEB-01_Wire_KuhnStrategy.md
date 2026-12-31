@@ -96,8 +96,8 @@ the result. No sampling — just probabilities.
 - [x] `p0_hint` is exported and returns correct probabilities for all three P0 info sets
       (empty history with J / Q / K).
 - [x] Front-end displays the P0 hint panel after each P0 action.
-- [ ] Alpha slider movement live-updates both the AI panel and the P0 hint panel.
-      (The hint panel does. The AI panel keeps the probabilities from the moment the AI
-      acted. P1's do not depend on alpha, so this only shows when you play as P1.)
+- [x] Alpha slider movement live-updates both the AI panel and the P0 hint panel.
+      (The AI panel since 30 December 2026. P1's probabilities do not depend on alpha,
+      so this only shows when you play as P1.)
 - [x] All six deals × all reachable action sequences return consistent results between
       `gto_action` and `p0_hint`.

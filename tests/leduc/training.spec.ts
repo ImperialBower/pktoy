@@ -82,6 +82,18 @@ test.describe('training', () => {
     await expect(lab.part('train-status')).toContainText('Error');
     await expect(lab.part('train')).toHaveText('Train');
   });
+
+  test('a worker that fails part of the way leaves no old numbers', async ({ lab }) => {
+    await lab.failWorkerAfter(12);
+    await lab.open();
+    await train(lab);
+    await expect(lab.part('train-status')).toContainText('Error');
+    await expect(lab.part('train')).toHaveText('Train');
+    await expect(lab.part('train-iteration')).toHaveText('0');
+    await expect(lab.part('train-range')).toHaveText('');
+    await expect(lab.part('chart-line')).toHaveCount(0);
+    await expect(lab.option('opponent', 'trained_10')).toBeDisabled();
+  });
 });
 
 test.describe('the trained opponent', () => {

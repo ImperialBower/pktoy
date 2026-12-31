@@ -866,6 +866,8 @@ let handGen = 0; // incremented each new hand/mode-switch to cancel stale timeou
 // Tracks the last info set where P0 acted, so the hint panel can live-update
 // when the alpha slider moves.
 let lastP0HintCard = null, lastP0HintHistory = null;
+// The same for the AI panel: the info set where the AI last acted.
+let lastAiCard = null, lastAiHistory = null;
 
 // Row key for the currently active info set; format: "player:history:card".
 let activeRowKey = null;
@@ -945,6 +947,7 @@ function updateAlphaDisplay() {
 
 alphaSlider.addEventListener('input', () => {
   updateAlphaDisplay();
+  refreshAiPanel();
   refreshP0Panel();
   renderStrategyTable();
 });
@@ -1075,6 +1078,15 @@ function showAiPanel(probabilities) {
 
 function hideAiPanel() {
   aiPanel.style.display = 'none';
+  lastAiCard = null;
+  lastAiHistory = null;
+}
+
+function refreshAiPanel() {
+  if (!lastAiCard || !wasmReady) return;
+  // p0_hint answers for either player, and does not sample an action.
+  const result = JSON.parse(KuhnTrainer.p0_hint(lastAiCard, lastAiHistory, alphaValue()));
+  if (!result.error) showAiPanel(result.probabilities);
 }
 
 // ── P0 hint panel ─────────────────────────────────────────────────────────────
@@ -1276,6 +1288,8 @@ function aiTurnAsP1() {
   const result = JSON.parse(KuhnTrainer.gto_action(p1Card, history, alpha, Math.random()));
   if (result.error) { setStatus('AI error: ' + result.error); return; }
 
+  lastAiCard = p1Card;
+  lastAiHistory = history;
   showAiPanel(result.probabilities);
 
   const aiAction = result.action;
@@ -1304,6 +1318,8 @@ function aiTurnAsP0() {
   const result = JSON.parse(KuhnTrainer.gto_action(p0Card, history, alpha, Math.random()));
   if (result.error) { setStatus('AI error: ' + result.error); return; }
 
+  lastAiCard = p0Card;
+  lastAiHistory = history;
   showAiPanel(result.probabilities);
 
   const aiAction = result.action;

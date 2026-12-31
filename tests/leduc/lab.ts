@@ -110,6 +110,18 @@ export class Lab {
   async breakWorker(): Promise<void> {
     await this.page.route('**/worker.js', route => route.abort());
   }
+
+  /** The real training worker, but it reports an error after `iteration`. Called before `open`. */
+  async failWorkerAfter(iteration: number): Promise<void> {
+    await this.page.route('**/worker.js', async route => {
+      const response = await route.fetch();
+      const body = `const send = self.postMessage.bind(self);
+        self.postMessage = message => send(message.iteration > ${iteration}
+          ? { type: 'error', message: 'stopped by the test' } : message);
+        ${await response.text()}`;
+      await route.fulfill({ response, body });
+    });
+  }
 }
 
 export interface LabOptions {

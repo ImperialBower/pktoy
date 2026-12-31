@@ -10,11 +10,11 @@
     "."
    ]
   },
-  "started": "2026-12-31T00:37:15.4067Z",
-  "finished": "2026-12-31T00:37:15.574628Z",
+  "started": "2026-12-31T02:00:43.134431Z",
+  "finished": "2026-12-31T02:00:43.29727Z",
   "betterleaks_version": "2.0.3",
   "config_hash": "ffcfc54b042bbad8dd2e9022697c6432825590d72229a76c4c337235cd3c7b9e",
-  "bytes_scanned": 4540780,
+  "bytes_scanned": 4567525,
   "num_findings": 0,
   "confidence_counts": {
    "high": 0,
