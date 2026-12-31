@@ -80,7 +80,7 @@ or throws the kernel's message.
 ```text
 Lesson 3  Hide a card
 
-Take a guess first. I move three masked cards. Can you follow them?
+Take a guess first. I only move three masked cards, and change nothing else. Can you follow them?
 [ No, they are hidden ]  [ Yes, each one ]
 
 New order   [1 2 3] [1 3 2] [2 1 3] [2 3 1] [3 1 2] [3 2 1]
@@ -108,11 +108,11 @@ The cards are K, J, Q.
 
 Words, for `docs/mental/page.md`:
 
-> Take a guess first. I move three masked cards. Can you follow them?
+> Take a guess first. I only move three masked cards, and change nothing else. Can you follow them?
 
 > Card 1 is a J, card 2 is a Q and card 3 is a K. Each one is masked with the public key 39: it is hidden in two numbers that everyone sees. Choose a new order. A watcher sees only the numbers, before and after.
 
-> A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so the search of Lesson 2 still opens each card.
+> A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so a search like the one in Lesson 2 still opens each card, and can follow it too.
 
 Read more: ElGamal encryption (Wikipedia).
 
