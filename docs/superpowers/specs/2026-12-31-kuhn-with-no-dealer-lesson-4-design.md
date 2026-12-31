@@ -107,8 +107,8 @@ No seat gives a token. The card stays shut.
 - The logic goes in `www/mental/tokens.js` as `setUpTokens(TokenTable)`, the
   drawing in `tokens-draw.js`, and one line goes in the list in `math.js`. The
   section's id is `tokens`.
-- An error from Rust stands in place of the slots, and the next good answer
-  brings them back. No WebAssembly: the words stay.
+- An error from Rust stands in place of that slot's answer line. The buttons
+  stay, so the reader can go on. No WebAssembly: the words stay.
 - At 320 px nothing scrolls sideways.
 
 Words, for `docs/mental/page.md`:
