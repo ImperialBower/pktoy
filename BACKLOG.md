@@ -1,8 +1,7 @@
 # Backlog
 
-> Written by the `/backlog` skill on 2026-12-28 at `cf603e2` of pktoy-leduc, which has since moved
-> here. Items tagged 🤖
-> are machine suggestions.
+> Written by the `/backlog` skill on 2026-12-28 at `cf603e2`, when
+> this was pktoy-leduc's backlog. Items tagged 🤖 are machine suggestions.
 
 ## EPICs / Features
 
