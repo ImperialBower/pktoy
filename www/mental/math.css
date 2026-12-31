@@ -1,0 +1,19 @@
+/* The lessons on dealing with no dealer, on top of shared/base.css and
+   shared/lesson.css. */
+
+.control-name, .result { font-weight: 600; }
+.message { min-height: 1.6em; margin: 0.25rem 0; color: var(--gold); }
+.result { min-height: 1.6em; }
+
+.dealer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* ── Who sees which card ───────────────────────────────────────────────── */
+
+.sees th, .sees td { text-align: center; }
+.sees thead th { white-space: nowrap; }
+.sees th:first-child { text-align: left; font-weight: 400; }
+.sees .card { margin: 0 auto; }
+.card.unseen { color: var(--muted); background: none; border-style: dashed; }
+
+.bets { margin: 0.5rem 0; padding-left: 1.5rem; }
+.bets:empty { display: none; }

@@ -71,6 +71,61 @@ pub struct BettingView {
     pub over: bool,
 }
 
+/// The betting after some actions: the kernel's state, and what each seat did.
+///
+/// The betting needs no cards, so a hand with a dealer and a hand with none
+/// both use this.
+///
+/// ```text
+/// let view = BettingWalk::walk(&[KuhnAction::Check, KuhnAction::Bet])?.view();
+/// assert_eq!(view.lines, ["seat 0: Check", "seat 1: Bet"]);
+/// ```
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BettingWalk {
+    /// The kernel's betting state after the last action.
+    pub state: KuhnBetting,
+    /// One event for each action, with the seat that took it.
+    pub said: Vec<Event>,
+}
+
+impl BettingWalk {
+    /// Plays `actions` from the start of the betting.
+    ///
+    /// `actions` may stop before the betting is over.
+    ///
+    /// # Errors
+    ///
+    /// [`MentalError::IllegalAction`] if an action is not legal where it is
+    /// played, or comes after the betting is over.
+    pub fn walk(actions: &[KuhnAction]) -> Result<Self, MentalError> {
+        let mut state = KuhnBetting::default();
+        let mut said = Vec::with_capacity(actions.len());
+        for &action in actions {
+            let seat = state.current_seat().ok_or(MentalError::IllegalAction)?;
+            state = state.apply(action)?;
+            said.push(Event::Action { seat, action });
+        }
+        Ok(Self { state, said })
+    }
+
+    /// Where the betting is, in the kernel's words.
+    #[must_use]
+    pub fn view(&self) -> BettingView {
+        BettingView {
+            history: Self::names(self.state.history().as_slice()),
+            lines: self.said.iter().map(ToString::to_string).collect(),
+            seat: self.state.current_seat(),
+            legal: Self::names(&self.state.legal_actions()),
+            over: self.state.is_over(),
+        }
+    }
+
+    /// The names of actions, as pkcore writes them.
+    fn names(actions: &[KuhnAction]) -> Vec<String> {
+        actions.iter().map(ToString::to_string).collect()
+    }
+}
+
 /// How a finished hand ended.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct ResultView {
@@ -169,19 +224,12 @@ impl HandWalk {
             Event::DealToken { from: 0, to: 1 },
         ]);
 
-        let mut betting = KuhnBetting::default();
-        let mut lines = Vec::with_capacity(actions.len());
-        for &action in actions {
-            let seat = betting.current_seat().ok_or(MentalError::IllegalAction)?;
-            betting = betting.apply(action)?;
-            let said = Event::Action { seat, action };
-            lines.push(said.to_string());
-            log.push(said);
-        }
+        let betting = BettingWalk::walk(actions)?;
+        log.extend(betting.said.iter().copied());
 
-        let result = if !betting.is_over() {
+        let result = if !betting.state.is_over() {
             None
-        } else if let Some(payoff) = betting.fold_payoff() {
+        } else if let Some(payoff) = betting.state.fold_payoff() {
             Some(ResultView {
                 payoff,
                 shown: [None, None],
@@ -207,7 +255,7 @@ impl HandWalk {
                 after,
             },
             private: private.map(|card| card.to_string()),
-            betting: Self::betting(&betting, lines),
+            betting: betting.view(),
             result,
             log: log.iter().map(ToString::to_string).collect(),
         })
@@ -224,23 +272,6 @@ impl HandWalk {
             secret: seats.secrets[seat],
             public: seats.publics[seat],
         })
-    }
-
-    /// Where the betting is, in the kernel's words. `lines` is each action
-    /// so far with its seat.
-    fn betting(betting: &KuhnBetting, lines: Vec<String>) -> BettingView {
-        BettingView {
-            history: Self::names(betting.history().as_slice()),
-            lines,
-            seat: betting.current_seat(),
-            legal: Self::names(&betting.legal_actions()),
-            over: betting.is_over(),
-        }
-    }
-
-    /// The names of actions, as pkcore writes them.
-    fn names(actions: &[KuhnAction]) -> Vec<String> {
-        actions.iter().map(ToString::to_string).collect()
     }
 
     /// What pkcore pays for a showdown of `cards` after `actions`.
@@ -422,6 +453,25 @@ mod tests {
             let view = HandWalk::walk(seed, &[Check, Check]).unwrap();
             assert!(view.result.is_some(), "seed {seed}");
         }
+    }
+
+    #[test]
+    fn betting_walk_names_the_seat_of_each_action() {
+        let view = BettingWalk::walk(&[Check, Bet, Call]).unwrap().view();
+
+        assert_eq!(view.lines, ["seat 0: Check", "seat 1: Bet", "seat 0: Call"]);
+        assert_eq!(view.history, ["Check", "Bet", "Call"]);
+        assert!(view.over);
+        assert_eq!(view.seat, None);
+        assert_eq!(view.legal, Vec::<String>::new());
+    }
+
+    #[test]
+    fn betting_walk_an_illegal_action_is_an_error() {
+        assert_eq!(
+            BettingWalk::walk(&[Call]).map(|walk| walk.view()),
+            Err(MentalError::IllegalAction)
+        );
     }
 
     #[test]

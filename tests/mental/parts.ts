@@ -45,3 +45,47 @@ export const TEXT = {
   badSeed: 'Give a whole number from 0 to 4294967295.',
   notLoaded: 'could not load',
 } as const;
+
+/** The parts of the lessons page, and the links between the two pages. */
+export const MATH = {
+  lesson: '.lesson',
+  /** "Loading…", or why the toy could not load. */
+  status: '#trust .toy-status',
+  /** All of the toy that needs the WebAssembly. Hidden until it loads. */
+  body: '#trust .toy-body',
+  /** Words that stay with no WebAssembly. */
+  question: '#trust .guess-question',
+  reason: '#trust .reason',
+  guess: '#trust .guess button',
+  guessReply: '#trust .guess-reply',
+  /** Two buttons. Each has its dealer's name in `data-value`. */
+  dealer: '#trust-dealer button',
+  again: '#trust-again',
+  /** An error from Rust. */
+  message: '#trust-message',
+  /** All of the hand. Hidden on an error. */
+  hand: '#trust-hand',
+  /** What seat 0, seat 1 and the dealer see: one cell for each slot. */
+  sees: ['#trust-sees-0 td', '#trust-sees-1 td', '#trust-sees-dealer td'],
+  /** The card that nobody gets, as the dealer names it. */
+  undealt: '#trust-undealt',
+  bets: '#trust-bets li',
+  turn: '#trust-turn',
+  actions: '#trust-actions button',
+  result: '#trust-result',
+  version: '#version',
+  /** The link to the Play page. */
+  back: 'header a[href="./"]',
+  /** The Play page's link to the lessons. */
+  learn: 'a[href="math.html"]',
+} as const;
+
+/** Words the lessons page must use as they are here. */
+export const MATH_TEXT = {
+  title: 'How to deal with no dealer',
+  hidden: '?',
+  noCard: 'No card shown',
+  right: 'Yes. Use the toy to see why.',
+  wrong: 'Not quite. Use the toy to find out.',
+  notLoaded: 'could not load',
+} as const;

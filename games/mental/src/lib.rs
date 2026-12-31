@@ -2,16 +2,19 @@
 //!
 //! The kernel is the study crate `pkkuhn-mental`: it makes every key, mask,
 //! token and proof. [`hand`] calls its steps in order and keeps each value.
+//! [`dealer`] deals a hand with a dealer, to show why a reader wants none.
 //! This crate only hands them to JavaScript, and `www/mental` only draws them.
 //!
 //! The numbers are a toy. They are not safe. Never use them for real stakes.
 
+pub mod dealer;
 pub mod hand;
 
 use pkcore::games::kuhn::KuhnAction;
 use pkkuhn_mental::MentalError;
 use wasm_bindgen::prelude::*;
 
+use dealer::{Dealer, DealerWalk};
 use hand::HandWalk;
 
 /// Runs when the page loads the module: a panic in Rust then shows in the
@@ -103,6 +106,46 @@ impl MentalTable {
                     .ok_or(MentalError::Malformed)
             })
             .collect()
+    }
+}
+
+/// A table of Kuhn poker with a dealer, for the first lesson.
+///
+/// It keeps no state. The page sends the dealer, the hand number and every
+/// action so far, and gets the whole hand back.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct DealerTable;
+
+#[wasm_bindgen]
+impl DealerTable {
+    /// Hand number `deal` of `dealer` after `actions`, as the JSON of
+    /// [`dealer::DealerView`].
+    ///
+    /// `dealer` is `honest` or `cheating`. `deal` counts from 0. `actions` is
+    /// as in [`MentalTable::hand`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message if a name is not a dealer or an
+    /// action, or if `deal` is above [`DealerWalk::LAST_DEAL`] (`malformed
+    /// input`), or if an action is not legal (`illegal action`).
+    pub fn hand(dealer: &str, deal: u32, actions: &str) -> Result<String, JsError> {
+        Self::json(dealer, deal, actions).map_err(JsError::from)
+    }
+}
+
+impl DealerTable {
+    /// [`DealerTable::hand`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`Dealer::named`], [`MentalTable::actions`] and [`DealerWalk::walk`].
+    /// A view that cannot be written as JSON gives [`MentalError::Malformed`].
+    fn json(dealer: &str, deal: u32, actions: &str) -> Result<String, MentalError> {
+        let actions = MentalTable::actions(actions)?;
+        let view = DealerWalk::walk(Dealer::named(dealer)?, deal, &actions)?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
     }
 }
 
@@ -206,6 +249,46 @@ mod tests {
     fn json_a_name_that_is_no_action_is_an_error() {
         assert_eq!(
             MentalTable::json(1, "Check, Bet"),
+            Err(MentalError::Malformed)
+        );
+    }
+
+    #[test]
+    fn dealer_table_is_debug() {
+        assert_eq!(format!("{DealerTable:?}"), "DealerTable");
+    }
+
+    #[test]
+    fn dealer_table_json_cheating_bet_call_has_the_cards_and_the_payoff() {
+        let text = DealerTable::json("cheating", 0, "Bet,Call").unwrap();
+        let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+
+        assert_eq!(json["undealt"], "Q");
+        assert_eq!(json["private"], serde_json::json!(["J", "K"]));
+        assert_eq!(json["result"]["payoff"], serde_json::json!([-2, 2]));
+    }
+
+    #[test]
+    fn dealer_table_json_honest_hand_0_is_q_k_j() {
+        let text = DealerTable::json("honest", 0, "").unwrap();
+        let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+
+        assert_eq!(json["deck"], serde_json::json!(["Q", "K", "J"]));
+        assert_eq!(json["result"], serde_json::Value::Null);
+    }
+
+    #[test]
+    fn dealer_table_json_a_wrong_dealer_name_is_malformed() {
+        assert_eq!(
+            DealerTable::json("Cheating", 0, ""),
+            Err(MentalError::Malformed)
+        );
+    }
+
+    #[test]
+    fn dealer_table_json_a_wrong_action_name_is_malformed() {
+        assert_eq!(
+            DealerTable::json("honest", 0, "Bet, Call"),
             Err(MentalError::Malformed)
         );
     }

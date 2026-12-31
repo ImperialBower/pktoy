@@ -277,7 +277,7 @@ dependencies = [
 
 [[package]]
 name = "pktoy-cycle"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "pkcore",
  "serde",
@@ -287,7 +287,7 @@ dependencies = [
 
 [[package]]
 name = "pktoy-kuhn"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "console_error_panic_hook",
  "pkcore",
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "pktoy-leduc"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "console_error_panic_hook",
  "pkcore",
@@ -309,7 +309,7 @@ dependencies = [
 
 [[package]]
 name = "pktoy-mental"
-version = "0.8.0"
+version = "0.8.1"
 dependencies = [
  "console_error_panic_hook",
  "pkcore",

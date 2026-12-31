@@ -1,16 +1,17 @@
 # Kuhn with no dealer
 
-The words of the Play page (`www/mental/index.html`). Each line that starts
-with `>` must be on the page as it is here. A browser test checks that, so
-change both together.
+The words of the Play page (`www/mental/index.html`) and of the lessons page
+(`www/mental/math.html`). Each line that starts with `>` must be on its page as
+it is here. Browser tests check that, so change both together. A test reads one
+`##` section for each page.
 
-## The page
+## The Play page
 
 > Two players play one hand of Kuhn poker, and nobody deals. Each seat makes a key, shuffles the masked deck and proves its work. This page plays both seats and shows each number.
 
 > These numbers are a toy. They are not safe. Never use them for real stakes.
 
-## The five steps
+### The five steps
 
 > Each seat makes a secret and a public key, and proves that it knows the secret. The joint key is the two public keys multiplied. Nobody knows its secret.
 
@@ -21,3 +22,15 @@ change both together.
 > The betting is plain Kuhn poker. It needs no cards.
 
 > After a fold, no card is shown. If nobody folds, each seat shows its own token, and then everyone can open both cards.
+
+## The lessons page
+
+> Two players want to play Kuhn poker, and there is no dealer that both can trust. These lessons show how they can deal the cards anyway. Move the controls and see.
+
+### Lesson 1: Why not trust a dealer?
+
+> Take a guess first. Who knows the card that nobody gets?
+
+> One dealer shuffles with care. The other dealer is a friend of seat 1. Choose a dealer, deal some hands, and play them for both seats.
+
+> A dealer sees every card, also the card that nobody gets. A dealer can put the deck in any order, and one hand does not show that: an honest shuffle can give the same cards. So with a dealer, you must trust. The Play page shows a deal with no dealer, where nobody has to trust anybody.

@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { PARTS, TEXT } from './parts';
+import { proseOf } from './prose';
 
 const manifest = readFileSync(path.join(__dirname, '..', '..', 'Cargo.toml'), 'utf8');
 const version = manifest.match(/^version = "(.+)"/m)![1];
@@ -201,8 +202,7 @@ test('the page has no sideways scroll at 320 px', async ({ page }) => {
 });
 
 test('the page says what docs/mental/page.md says', async ({ page }) => {
-  const prose = readFileSync(path.join(__dirname, '..', '..', 'docs', 'mental', 'page.md'), 'utf8');
-  const lines = prose.split('\n').filter(line => line.startsWith('> ')).map(line => line.slice(2));
+  const lines = proseOf('The Play page');
   // The opening, the warning, and one line for each of the five steps.
   expect(lines).toHaveLength(7);
 
