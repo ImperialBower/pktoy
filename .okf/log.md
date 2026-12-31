@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-31
+* **Update**: Kuhn with no dealer has Lesson 2, a public key and the search for its secret. `games/mental/src/key.rs` asks the kernel for both. Each lesson has a file in `www/mental/` with a `setUp<Lesson>(<Table>)` function (`trust.js`, `lock.js`). `math.js` has the list of lessons, and starts each one in a `try` of its own, so one broken toy does not stop the others. A stub module in a browser test needs only the tables of the lessons it tests.
+
 ## 2026-12-30
 * **Update**: Kuhn with no dealer has a lessons page, `www/mental/math.html`, with Lesson 1. `games/mental/src/dealer.rs` deals its hands with the kernel's `TrustedDealer`. The honest dealer uses one random stream for all hands, because small seeds give the same first shuffle. `docs/mental/page.md` has one `##` section for each page, and `tests/mental/prose.ts` reads one section.
 * **Update**: The cycle's cards are Rock, Paper and Scissors, not J, Q and K. Rust gives the names; `face` and `word` in `www/cycle/shared.js` turn a name into its emoji or into a word for a sentence. The cycle has its own `CYCLE_CARDS` there, because `CARDS` in `www/shared/lesson.js` is J, Q, K for Kuhn and Leduc.

@@ -20,7 +20,8 @@ steps that moved the games in. The fourth is Kuhn with no dealer
 (`docs/mental/README.md`), in `games/mental`, `www/mental` and `tests/mental`.
 It did not move in: it was made here, on top of the study crate
 `pkkuhn-mental`. Its lessons are in `www/mental/math.html`, and the dealer of
-Lesson 1 is in `games/mental/src/dealer.rs`. Its goal is in `docs/GOALS.md`.
+Lesson 1 is in `games/mental/src/dealer.rs`. The key and the search of Lesson 2
+are in `games/mental/src/key.rs`. Its goal is in `docs/GOALS.md`.
 
 `CLAUDE.md` holds the rules. The [quality gate](processes/quality-gate.md) says
 what must pass, and the [toolchain](decisions/toolchain.md) says why each tool

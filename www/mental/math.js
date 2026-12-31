@@ -1,71 +1,47 @@
-// The lessons page. Rust deals every card and works out every payoff
-// (games/mental); this file keeps the dealer, the hand number and the actions
-// so far, and asks for the hand again after each one. math-draw.js shows it.
+// The lessons page: loads the WebAssembly and starts the toy of each lesson. Each
+// lesson has a file of its own.
 
-import { $, choices, reveal, setUpGuesses } from '../shared/lesson.js';
-import { drawDeal, drawDealMessage, hideDeal } from './math-draw.js';
+import { $, reveal, setUpGuesses } from '../shared/lesson.js';
+import { setUpLock } from './lock.js';
+import { setUpTrust } from './trust.js';
 
-const DEALERS = [['honest', 'Honest'], ['cheating', 'Cheating']];
+/** Each lesson: its id on the page, what starts its toy, and the Rust table that the toy asks. */
+const LESSONS = [
+  ['trust', setUpTrust, 'DealerTable'],
+  ['lock', setUpLock, 'KeyTable'],
+];
 
-let DealerTable;
+/** Says that the toy of one lesson could not load. */
+function drawNotLoaded(id) {
+  $(id).querySelector('.toy-status').textContent = 'The toy could not load. The words of the lesson still hold.';
+}
 
-// ── Lesson 1: Why not trust a dealer? ─────────────────────────────────────────
-
-let dealer = 'honest';
-let deals = 0; // the number of this hand, from 0
-let names = [];
-
-/** Asks Rust for this hand after these actions, and shows it, or shows why not. */
-function show(nextNames) {
-  let view;
+/** Starts the toy of one lesson. If it fails, the other lessons still start. */
+function start(wasm, [id, setUp, table]) {
   try {
-    view = JSON.parse(DealerTable.hand(dealer, deals, nextNames.join(',')));
+    if (!wasm[table]) throw new Error(`the WebAssembly has no ${table}`);
+    reveal(id, () => setUp(wasm[table]));
   } catch (error) {
     console.error(error);
-    names = [];
-    hideDeal();
-    drawDealMessage(`Rust refused the hand: ${error.message ?? error}.`);
-    return;
+    drawNotLoaded(id);
   }
-  names = nextNames;
-  drawDealMessage('');
-  drawDeal(view, name => show([...names, name]));
 }
-
-/** Starts the next hand, from the dealer that is chosen now. */
-function dealNext() {
-  deals += 1;
-  show([]);
-}
-
-function setUpTrust() {
-  choices($('trust-dealer'), DEALERS, dealer, name => {
-    dealer = name;
-    dealNext();
-  });
-  $('trust-again').addEventListener('click', dealNext);
-  show([]);
-}
-
-// ── Boot ──────────────────────────────────────────────────────────────────────
 
 async function boot() {
   setUpGuesses();
+  let wasm;
   try {
-    const wasm = await import('./pkg/pktoy_mental.js');
+    wasm = await import('./pkg/pktoy_mental.js');
     await wasm.default();
-    ({ DealerTable } = wasm);
-    reveal('trust', setUpTrust);
     $('version').textContent = wasm.AppInfo.version();
   } catch (error) {
     console.error(error);
     $('version').textContent = 'unavailable';
-    for (const status of document.querySelectorAll('.toy-status')) {
-      status.textContent = 'The toy could not load. The words of the lesson still hold.';
-    }
+    for (const [id] of LESSONS) drawNotLoaded(id);
     return;
   }
-  // The toy changes the height of the page, so go to the linked lesson now.
+  for (const lesson of LESSONS) start(wasm, lesson);
+  // The toys change the height of the page, so go to the linked lesson now.
   if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   document.body.dataset.ready = 'true';
 }

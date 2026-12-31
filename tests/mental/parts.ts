@@ -48,6 +48,9 @@ export const TEXT = {
 
 /** The parts of the lessons page, and the links between the two pages. */
 export const MATH = {
+  warning: '#warning',
+  /** The links from the top of the page to each lesson on it. */
+  lessonLinks: 'nav a[href^="#"]',
   lesson: '.lesson',
   /** "Loading…", or why the toy could not load. */
   status: '#trust .toy-status',
@@ -88,4 +91,37 @@ export const MATH_TEXT = {
   right: 'Yes. Use the toy to see why.',
   wrong: 'Not quite. Use the toy to find out.',
   notLoaded: 'could not load',
+} as const;
+
+/** The parts of Lesson 2, on the lessons page. */
+export const LOCK = {
+  /** "Loading…", or why the toy could not load. */
+  status: '#lock .toy-status',
+  /** All of the toy that needs the WebAssembly. Hidden until it loads. */
+  body: '#lock .toy-body',
+  /** Words that stay with no WebAssembly. */
+  reason: '#lock .reason',
+  guess: '#lock .guess button',
+  guessReply: '#lock .guess-reply',
+  /** The slider, and the number it is on. */
+  secret: '#lock-secret',
+  secretValue: '#lock-secret-value',
+  /** An error from Rust. */
+  message: '#lock-message',
+  /** The key and the search. Hidden on an error. */
+  key: '#lock-key',
+  public: '#lock-public',
+  /** How the public key comes from the secret. */
+  how: '#lock-how',
+  search: '#lock-search',
+  /** One item for each step that shows, and one for the steps that do not. */
+  steps: '#lock-steps li',
+  result: '#lock-result',
+} as const;
+
+/** Words Lesson 2 must use as they are here. */
+export const LOCK_TEXT = {
+  found: 'The search found the secret: 7. It took 7 steps.',
+  rightGuess: 'Yes, with a search',
+  wrongGuess: 'No, never',
 } as const;

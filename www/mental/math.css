@@ -7,6 +7,17 @@
 
 .dealer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
+/* The same as on the Play page (style.css). */
+.warning {
+  padding: 0.6rem 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-left-width: 6px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
 /* ── Who sees which card ───────────────────────────────────────────────── */
 
 .sees th, .sees td { text-align: center; }
@@ -17,3 +28,10 @@
 
 .bets { margin: 0.5rem 0; padding-left: 1.5rem; }
 .bets:empty { display: none; }
+
+/* ── The search for a secret ───────────────────────────────────────────── */
+
+.steps { margin: 0.75rem 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.steps:empty { display: none; }
+.steps .gap { color: var(--muted); }
+.steps .found { color: var(--gold); font-weight: 600; }

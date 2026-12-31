@@ -22,15 +22,17 @@ plays both seats and shows each number:
 
 **Learn:** [the lessons](https://imperialbower.github.io/pktoy/mental/math.html).
 Lesson 1 shows why a dealer needs trust: a dealer sees every card, and can put
-the deck in any order. Five more lessons are to come. The goal and its steps are
-in [GOALS.md](../GOALS.md).
+the deck in any order. Lesson 2 makes a public key from a secret, and then finds
+the secret with a search, because the toy numbers are small. Four more lessons
+are to come. The goal and its steps are in [GOALS.md](../GOALS.md).
 
 ## How it is made
 
 `pkkuhn-mental` is a study crate: you write its cryptography yourself, one
 module at a time. This page runs its reference answers. `games/mental/src/hand.rs`
 calls its steps in order and keeps each value, and the page only draws them.
-`games/mental/src/dealer.rs` does the same for Lesson 1, with the crate's dealer.
+`games/mental/src/dealer.rs` does the same for Lesson 1, with the crate's dealer,
+and `games/mental/src/key.rs` for Lesson 2, with its keys and its search.
 The words of both pages are in [page.md](page.md).
 
 ## Run it

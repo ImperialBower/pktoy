@@ -106,7 +106,7 @@ Words, for `docs/mental/page.md`:
 
 > Each player keeps one number secret, and makes a public key from it. Choose a secret. Then search for it, with only the public key.
 
-> To make the public key is easy. To go back, nobody knows a short way: you must search. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.
+> To make the public key is easy. To go back is hard. Faster searches than this one exist, but for big numbers nobody knows one that is fast enough on today's computers. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.
 
 Read more: Diffie–Hellman key exchange and Discrete logarithm (Wikipedia).
 

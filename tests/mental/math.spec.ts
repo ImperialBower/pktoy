@@ -1,4 +1,4 @@
-/** The lessons page: Lesson 1, why a dealer needs trust. */
+/** The lessons page, and Lesson 1: why a dealer needs trust. */
 
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
@@ -53,7 +53,7 @@ test('the page loads with no error, shows its version, and asks no other origin'
   await open(page);
 
   await expect(page).toHaveTitle(MATH_TEXT.title);
-  await expect(page.locator(MATH.lesson)).toHaveCount(1);
+  await expect(page.locator(MATH.lesson)).toHaveCount(2);
   await expect(page.locator(MATH.body)).toBeVisible();
   await expect(page.locator(MATH.status)).toBeHidden();
   await expect(page.locator(MATH.version)).toHaveText(version);
@@ -195,8 +195,8 @@ test('the page has no sideways scroll at 320 px', async ({ page }) => {
 
 test('the page says what the lessons section of docs/mental/page.md says', async ({ page }) => {
   const lines = proseOf('The lessons page');
-  // The opening, the guess, the toy, and the reason.
-  expect(lines).toHaveLength(4);
+  // The opening and the warning; then the guess, the toy and the reason of each lesson.
+  expect(lines).toHaveLength(8);
 
   await open(page);
   const text = (await page.locator('body').textContent())!.replace(/\s+/g, ' ');

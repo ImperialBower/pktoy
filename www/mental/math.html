@@ -16,6 +16,7 @@
   <p><a href="./">← Back to the hand</a></p>
   <h1>How to deal with no dealer</h1>
   <p>Two players want to play Kuhn poker, and there is no dealer that both can trust. These lessons show how they can deal the cards anyway. Move the controls and see.</p>
+  <p id="warning" class="warning" role="note">These numbers are a toy. They are not safe. Never use them for real stakes.</p>
 </header>
 
 <main>
@@ -28,6 +29,14 @@
     <li>A fold gives the pot to the other seat. If not, the higher card wins: <strong>K beats Q, and Q beats J.</strong></li>
   </ul>
 </section>
+
+<nav aria-label="Lessons">
+  <ol>
+    <li><a href="#trust">Why not trust a dealer?</a></li>
+    <li><a href="#lock">A lock made of numbers</a></li>
+  </ol>
+  <p><a href="#resources">Read more</a></p>
+</nav>
 
 <!-- ── Lesson 1 ─────────────────────────────────────────────────────────── -->
 
@@ -81,6 +90,48 @@
   <p class="reason">A dealer sees every card, also the card that nobody gets. A dealer can put the deck in any order, and one hand does not show that: an honest shuffle can give the same cards. So with a dealer, you must trust. The Play page shows a deal with no dealer, where nobody has to trust anybody.</p>
 
   <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Mental_poker" target="_blank" rel="noopener">Mental poker</a> (Wikipedia), and <a href="https://github.com/ImperialBower/pkkuhn-mental" target="_blank" rel="noopener">pkkuhn-mental</a>, the study crate behind this page.</p>
+</section>
+
+<!-- ── Lesson 2 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="lock">
+  <h2><span class="lesson-number">Lesson 2</span> A lock made of numbers</h2>
+
+  <div class="guess" data-right="Yes, with a search">
+    <p class="guess-question" id="lock-question">Take a guess first. You see only my public key. Can you find my secret?</p>
+    <div class="buttons" role="group" aria-labelledby="lock-question">
+      <button type="button">No, never</button>
+      <button type="button">Yes, with a search</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Each player keeps one number secret, and makes a public key from it. Choose a secret. Then search for it, with only the public key.</p>
+      <div class="slider">
+        <div class="slider-head">
+          <label for="lock-secret">Secret</label>
+          <output id="lock-secret-value" class="slider-value" for="lock-secret"></output>
+        </div>
+        <input type="range" id="lock-secret" min="1" max="232" step="1" value="11">
+      </div>
+      <p id="lock-message" class="message" role="status"></p>
+
+      <div id="lock-key">
+        <p class="readout">Public key <span id="lock-public" class="big-number"></span></p>
+        <p id="lock-how"></p>
+        <button type="button" id="lock-search">Search for the secret</button>
+        <ol id="lock-steps" class="steps"></ol>
+        <p id="lock-result" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">To make the public key is easy. To go back is hard. Faster searches than this one exist, but for big numbers nobody knows one that is fast enough on today's computers. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange" target="_blank" rel="noopener">Diffie–Hellman key exchange</a> and <a href="https://en.wikipedia.org/wiki/Discrete_logarithm" target="_blank" rel="noopener">Discrete logarithm</a> (Wikipedia).</p>
 </section>
 
 <!-- ── Read more ────────────────────────────────────────────────────────── -->

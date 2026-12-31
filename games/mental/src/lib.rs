@@ -3,12 +3,14 @@
 //! The kernel is the study crate `pkkuhn-mental`: it makes every key, mask,
 //! token and proof. [`hand`] calls its steps in order and keeps each value.
 //! [`dealer`] deals a hand with a dealer, to show why a reader wants none.
+//! [`key`] makes a key, and searches for its secret.
 //! This crate only hands them to JavaScript, and `www/mental` only draws them.
 //!
 //! The numbers are a toy. They are not safe. Never use them for real stakes.
 
 pub mod dealer;
 pub mod hand;
+pub mod key;
 
 use pkcore::games::kuhn::KuhnAction;
 use pkkuhn_mental::MentalError;
@@ -16,6 +18,7 @@ use wasm_bindgen::prelude::*;
 
 use dealer::{Dealer, DealerWalk};
 use hand::HandWalk;
+use key::KeyWalk;
 
 /// Runs when the page loads the module: a panic in Rust then shows in the
 /// browser console with its message.
@@ -145,6 +148,61 @@ impl DealerTable {
     fn json(dealer: &str, deal: u32, actions: &str) -> Result<String, MentalError> {
         let actions = MentalTable::actions(actions)?;
         let view = DealerWalk::walk(Dealer::named(dealer)?, deal, &actions)?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+}
+
+/// A key and the search for its secret, for the second lesson.
+///
+/// It keeps no state. The search gets the public key only.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct KeyTable;
+
+#[wasm_bindgen]
+impl KeyTable {
+    /// The public key of `secret`, as the JSON of [`key::KeyView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if `secret`
+    /// is not in `1..=`[`KeyWalk::LAST_SECRET`].
+    pub fn key(secret: u32) -> Result<String, JsError> {
+        Self::key_json(secret).map_err(JsError::from)
+    }
+
+    /// The search for the secret of `public`, as the JSON of
+    /// [`key::SearchView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if no secret
+    /// makes `public`.
+    pub fn search(public: u32) -> Result<String, JsError> {
+        Self::search_json(public).map_err(JsError::from)
+    }
+}
+
+impl KeyTable {
+    /// [`KeyTable::key`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`KeyWalk::key`]. A view that cannot be written as JSON gives
+    /// [`MentalError::Malformed`].
+    fn key_json(secret: u32) -> Result<String, MentalError> {
+        let view = KeyWalk::key(u64::from(secret))?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+
+    /// [`KeyTable::search`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`KeyWalk::search`]. A view that cannot be written as JSON gives
+    /// [`MentalError::Malformed`].
+    fn search_json(public: u32) -> Result<String, MentalError> {
+        let view = KeyWalk::search(u64::from(public))?;
         serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
     }
 }
@@ -291,5 +349,34 @@ mod tests {
             DealerTable::json("honest", 0, "Bet, Call"),
             Err(MentalError::Malformed)
         );
+    }
+
+    #[test]
+    fn key_table_is_debug() {
+        assert_eq!(format!("{KeyTable:?}"), "KeyTable");
+    }
+
+    #[test]
+    fn key_table_key_json_of_7_has_39() {
+        let json: serde_json::Value =
+            serde_json::from_str(&KeyTable::key_json(7).unwrap()).unwrap();
+
+        assert_eq!(json, serde_json::json!({ "secret": 7, "public": 39 }));
+    }
+
+    #[test]
+    fn key_table_search_json_of_39_finds_7() {
+        let json: serde_json::Value =
+            serde_json::from_str(&KeyTable::search_json(39).unwrap()).unwrap();
+
+        assert_eq!(json["public"], 39);
+        assert_eq!(json["found"], 7);
+        assert_eq!(json["steps"][6], serde_json::json!([7, 39]));
+    }
+
+    #[test]
+    fn key_table_json_bad_numbers_are_malformed() {
+        assert_eq!(KeyTable::key_json(0), Err(MentalError::Malformed));
+        assert_eq!(KeyTable::search_json(2), Err(MentalError::Malformed));
     }
 }

@@ -8,8 +8,8 @@
 **A reader can open a fourth game, "Kuhn with no dealer", play a hand that no dealer deals, and learn in six short lessons how the cards stay secret and fair.** ([GOALS.md](docs/GOALS.md))
 
 - D-1 Play one whole hand with no dealer: done 2026-12-29
-- D-2 Lesson 1, Why not trust a dealer?: built 2026-12-30, still `todo` in the goal file
-- D-3 Lesson 2, A lock made of numbers: todo
+- D-2 Lesson 1, Why not trust a dealer?: done 2026-12-30
+- D-3 Lesson 2, A lock made of numbers: built 2026-12-31, still `todo` in the goal file
 - D-4 Lesson 3, Hide a card: todo
 - D-5 Lesson 4, Two keys, one lock: todo
 - D-6 Lesson 5, Prove it: todo
@@ -17,7 +17,7 @@
 
 ## EPICs / Features
 
-- [ ] **Kuhn with no dealer: Lessons 2 to 6** (`D-3` to `D-7`) — No design or plan yet. The page they go on is there: `www/mental/math.html`, made for D-2.
+- [ ] **Kuhn with no dealer: Lessons 3 to 6** (`D-4` to `D-7`) — No design or plan yet. The page they go on is there: `www/mental/math.html`, with Lessons 1 and 2.
 - [ ] **EPIC-160: The Three-Card Cycle** — In progress. ([EPIC-160](docs/EPIC-160_The_Three_Card_Cycle.md))
   - **5c:** someone who knows no maths reads the lessons. This needs a person.
   - **5b:** the box is open, but the links are already in `www/kuhn/math.html` and `www/leduc/math.html`.

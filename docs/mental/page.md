@@ -27,6 +27,8 @@ it is here. Browser tests check that, so change both together. A test reads one
 
 > Two players want to play Kuhn poker, and there is no dealer that both can trust. These lessons show how they can deal the cards anyway. Move the controls and see.
 
+> These numbers are a toy. They are not safe. Never use them for real stakes.
+
 ### Lesson 1: Why not trust a dealer?
 
 > Take a guess first. Who knows the card that nobody gets?
@@ -34,3 +36,11 @@ it is here. Browser tests check that, so change both together. A test reads one
 > One dealer shuffles with care. The other dealer is a friend of seat 1. Choose a dealer, deal some hands, and play them for both seats.
 
 > A dealer sees every card, also the card that nobody gets. A dealer can put the deck in any order, and one hand does not show that: an honest shuffle can give the same cards. So with a dealer, you must trust. The Play page shows a deal with no dealer, where nobody has to trust anybody.
+
+### Lesson 2: A lock made of numbers
+
+> Take a guess first. You see only my public key. Can you find my secret?
+
+> Each player keeps one number secret, and makes a public key from it. Choose a secret. Then search for it, with only the public key.
+
+> To make the public key is easy. To go back is hard. Faster searches than this one exist, but for big numbers nobody knows one that is fast enough on today's computers. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.
