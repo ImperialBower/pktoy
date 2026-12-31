@@ -23,8 +23,9 @@ plays both seats and shows each number:
 **Learn:** [the lessons](https://imperialbower.github.io/pktoy/mental/math.html).
 Lesson 1 shows why a dealer needs trust: a dealer sees every card, and can put
 the deck in any order. Lesson 2 makes a public key from a secret, and then finds
-the secret with a search, because the toy numbers are small. Four more lessons
-are to come. The goal and its steps are in [GOALS.md](../GOALS.md).
+the secret with a search, because the toy numbers are small. Lesson 3 hides cards
+behind a mask, and shows why a shuffle must mask each card again. Three more
+lessons are to come. The goal and its steps are in [GOALS.md](../GOALS.md).
 
 ## How it is made
 
@@ -32,7 +33,8 @@ are to come. The goal and its steps are in [GOALS.md](../GOALS.md).
 module at a time. This page runs its reference answers. `games/mental/src/hand.rs`
 calls its steps in order and keeps each value, and the page only draws them.
 `games/mental/src/dealer.rs` does the same for Lesson 1, with the crate's dealer,
-and `games/mental/src/key.rs` for Lesson 2, with its keys and its search.
+`games/mental/src/key.rs` for Lesson 2, with its keys and its search, and
+`games/mental/src/mask.rs` for Lesson 3, with its masks.
 The words of both pages are in [page.md](page.md).
 
 ## Run it

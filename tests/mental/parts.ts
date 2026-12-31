@@ -125,3 +125,38 @@ export const LOCK_TEXT = {
   rightGuess: 'Yes, with a search',
   wrongGuess: 'No, never',
 } as const;
+
+/** The parts of Lesson 3, on the lessons page. */
+export const HIDE = {
+  /** "Loading…", or why the toy could not load. */
+  status: '#hide .toy-status',
+  /** All of the toy that needs the WebAssembly. Hidden until it loads. */
+  body: '#hide .toy-body',
+  /** Words that stay with no WebAssembly. */
+  reason: '#hide .reason',
+  guess: '#hide .guess button',
+  guessReply: '#hide .guess-reply',
+  /** Six buttons, one for each order: "3 1 2". */
+  order: '#hide-order button',
+  /** Two buttons: "Off" and "On". */
+  again: '#hide-again button',
+  /** An error from Rust. */
+  message: '#hide-message',
+  /** All of the cards. Hidden on an error. */
+  cards: '#hide-cards',
+  /** Three masked cards each. */
+  before: '#hide-before .masked',
+  after: '#hide-after .masked',
+  /** What the watcher says. */
+  watcher: '#hide-watcher',
+  unmask: '#hide-unmask',
+  /** The cards inside, after "Unmask". */
+  opened: '#hide-opened',
+} as const;
+
+/** Words Lesson 3 must use as they are here. */
+export const HIDE_TEXT = {
+  lost: 'No old card is here. I cannot tell the order.',
+  rightGuess: 'Yes, each one',
+  wrongGuess: 'No, they are hidden',
+} as const;

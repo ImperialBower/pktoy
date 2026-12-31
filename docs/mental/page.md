@@ -44,3 +44,11 @@ it is here. Browser tests check that, so change both together. A test reads one
 > Each player keeps one number secret, and makes a public key from it. Choose a secret. Then search for it, with only the public key.
 
 > To make the public key is easy. To go back is hard. Faster searches than this one exist, but for big numbers nobody knows one that is fast enough on today's computers. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.
+
+### Lesson 3: Hide a card
+
+> Take a guess first. I move three masked cards. Can you follow them?
+
+> Card 1 is a J, card 2 is a Q and card 3 is a K. Each one is masked with the public key 39: it is hidden in two numbers that everyone sees. Choose a new order. A watcher sees only the numbers, before and after.
+
+> A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so the search of Lesson 2 still opens each card.

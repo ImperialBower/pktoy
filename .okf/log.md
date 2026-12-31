@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-31
+* **Update**: Kuhn with no dealer has Lesson 3, masked cards that move. `games/mental/src/mask.rs` masks them with the kernel's `ElGamal`. The `Watcher` there, who follows cards by equal numbers, is ours: the kernel makes that comparison only in a test. `masked` in `www/mental/words.js` writes a masked card for both pages.
 * **Update**: Kuhn with no dealer has Lesson 2, a public key and the search for its secret. `games/mental/src/key.rs` asks the kernel for both. Each lesson has a file in `www/mental/` with a `setUp<Lesson>(<Table>)` function (`trust.js`, `lock.js`). `math.js` has the list of lessons, and starts each one in a `try` of its own, so one broken toy does not stop the others. A stub module in a browser test needs only the tables of the lessons it tests.
 
 ## 2026-12-30

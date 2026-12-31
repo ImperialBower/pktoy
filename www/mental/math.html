@@ -34,6 +34,7 @@
   <ol>
     <li><a href="#trust">Why not trust a dealer?</a></li>
     <li><a href="#lock">A lock made of numbers</a></li>
+    <li><a href="#hide">Hide a card</a></li>
   </ol>
   <p><a href="#resources">Read more</a></p>
 </nav>
@@ -132,6 +133,49 @@
   <p class="reason">To make the public key is easy. To go back is hard. Faster searches than this one exist, but for big numbers nobody knows one that is fast enough on today's computers. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.</p>
 
   <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange" target="_blank" rel="noopener">Diffie–Hellman key exchange</a> and <a href="https://en.wikipedia.org/wiki/Discrete_logarithm" target="_blank" rel="noopener">Discrete logarithm</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 3 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="hide">
+  <h2><span class="lesson-number">Lesson 3</span> Hide a card</h2>
+
+  <div class="guess" data-right="Yes, each one">
+    <p class="guess-question" id="hide-question">Take a guess first. I move three masked cards. Can you follow them?</p>
+    <div class="buttons" role="group" aria-labelledby="hide-question">
+      <button type="button">No, they are hidden</button>
+      <button type="button">Yes, each one</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Card 1 is a J, card 2 is a Q and card 3 is a K. Each one is masked with the public key 39: it is hidden in two numbers that everyone sees. Choose a new order. A watcher sees only the numbers, before and after.</p>
+      <div class="choice-row">
+        <span id="hide-order-name" class="control-name">New order</span>
+        <div id="hide-order" class="buttons" role="group" aria-labelledby="hide-order-name"></div>
+      </div>
+      <div class="choice-row">
+        <span id="hide-again-name" class="control-name">Mask again</span>
+        <div id="hide-again" class="buttons" role="group" aria-labelledby="hide-again-name"></div>
+      </div>
+      <p id="hide-message" class="message" role="status"></p>
+
+      <div id="hide-cards">
+        <p class="masked-row"><span class="control-name">Before</span> <span id="hide-before" class="masked-cards"></span></p>
+        <p class="masked-row"><span class="control-name">After</span> <span id="hide-after" class="masked-cards"></span></p>
+        <p id="hide-watcher" class="result" role="status"></p>
+        <button type="button" id="hide-unmask">Unmask with the secret key</button>
+        <p id="hide-opened" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so the search of Lesson 2 still opens each card.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/ElGamal_encryption" target="_blank" rel="noopener">ElGamal encryption</a> (Wikipedia).</p>
 </section>
 
 <!-- ── Read more ────────────────────────────────────────────────────────── -->

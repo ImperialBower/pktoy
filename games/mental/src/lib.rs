@@ -3,7 +3,8 @@
 //! The kernel is the study crate `pkkuhn-mental`: it makes every key, mask,
 //! token and proof. [`hand`] calls its steps in order and keeps each value.
 //! [`dealer`] deals a hand with a dealer, to show why a reader wants none.
-//! [`key`] makes a key, and searches for its secret.
+//! [`key`] makes a key, and searches for its secret. [`mask`] hides three cards,
+//! moves them, and has a watcher who tries to follow them.
 //! This crate only hands them to JavaScript, and `www/mental` only draws them.
 //!
 //! The numbers are a toy. They are not safe. Never use them for real stakes.
@@ -11,6 +12,7 @@
 pub mod dealer;
 pub mod hand;
 pub mod key;
+pub mod mask;
 
 use pkcore::games::kuhn::KuhnAction;
 use pkkuhn_mental::MentalError;
@@ -19,6 +21,7 @@ use wasm_bindgen::prelude::*;
 use dealer::{Dealer, DealerWalk};
 use hand::HandWalk;
 use key::KeyWalk;
+use mask::{MaskWalk, Order};
 
 /// Runs when the page loads the module: a panic in Rust then shows in the
 /// browser console with its message.
@@ -207,6 +210,43 @@ impl KeyTable {
     }
 }
 
+/// Three masked cards that move, for the third lesson.
+///
+/// It keeps no state. The page sends the new order each time.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct MaskTable;
+
+#[wasm_bindgen]
+impl MaskTable {
+    /// The cards before and after they move to `order`, as the JSON of
+    /// [`mask::MaskView`].
+    ///
+    /// `order` is the old place of each card, such as `312`. With `again`, each
+    /// card is masked again after the move.
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if `order` is
+    /// not one of the six orders of `123`.
+    pub fn shuffle(order: &str, again: bool) -> Result<String, JsError> {
+        Self::json(order, again).map_err(JsError::from)
+    }
+}
+
+impl MaskTable {
+    /// [`MaskTable::shuffle`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`Order::named`] and [`MaskWalk::walk`]. A view that cannot be written
+    /// as JSON gives [`MentalError::Malformed`].
+    fn json(order: &str, again: bool) -> Result<String, MentalError> {
+        let view = MaskWalk::walk(Order::named(order)?, again)?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -378,5 +418,25 @@ mod tests {
     fn key_table_json_bad_numbers_are_malformed() {
         assert_eq!(KeyTable::key_json(0), Err(MentalError::Malformed));
         assert_eq!(KeyTable::search_json(2), Err(MentalError::Malformed));
+    }
+
+    #[test]
+    fn mask_table_is_debug() {
+        assert_eq!(format!("{MaskTable:?}"), "MaskTable");
+    }
+
+    #[test]
+    fn mask_table_json_of_312_has_the_named_order() {
+        let json = |again| -> serde_json::Value {
+            serde_json::from_str(&MaskTable::json("312", again).unwrap()).unwrap()
+        };
+
+        assert_eq!(json(false)["named"], serde_json::json!([3, 1, 2]));
+        assert_eq!(json(true)["named"], serde_json::Value::Null);
+    }
+
+    #[test]
+    fn mask_table_json_a_wrong_order_is_malformed() {
+        assert_eq!(MaskTable::json("321 ", false), Err(MentalError::Malformed));
     }
 }

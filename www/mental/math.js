@@ -2,6 +2,7 @@
 // lesson has a file of its own.
 
 import { $, reveal, setUpGuesses } from '../shared/lesson.js';
+import { setUpHide } from './hide.js';
 import { setUpLock } from './lock.js';
 import { setUpTrust } from './trust.js';
 
@@ -9,6 +10,7 @@ import { setUpTrust } from './trust.js';
 const LESSONS = [
   ['trust', setUpTrust, 'DealerTable'],
   ['lock', setUpLock, 'KeyTable'],
+  ['hide', setUpHide, 'MaskTable'],
 ];
 
 /** Says that the toy of one lesson could not load. */

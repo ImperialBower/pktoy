@@ -3,15 +3,12 @@
 // file later.
 
 import { $, CARD_CLASS, el } from '../shared/lesson.js';
-import { resultText } from './words.js';
+import { masked, resultText } from './words.js';
 
 /** Puts these parts in a box, with a space between each two. */
 function fill(box, parts) {
   box.replaceChildren(...parts.flatMap((part, i) => (i ? [' ', part] : [part])));
 }
-
-/** One masked card, "(149, 459)". It does not break in the middle. */
-const masked = ([c1, c2]) => el('span', { className: 'masked', textContent: `(${c1}, ${c2})` });
 
 /** A list with one item for each line. */
 function drawLines(box, lines) {
