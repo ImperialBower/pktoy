@@ -1,5 +1,8 @@
 # Update Log
 
+## 2027-01-01
+* **Update**: pkcore is at 0.30.0, and `pkkuhn-mental` at `fb5ef6d`, which uses the same one. The two must move together: with two pkcores, `games/mental` does not compile, because each has its own `KuhnCard`. Move and push `pkkuhn-mental` first, then its `rev` in `games/mental/Cargo.toml`. No code and no number on a page changed.
+
 ## 2026-12-31
 * **Update**: Kuhn with no dealer has Lesson 4, a joint key and tokens. `games/mental/src/tokens.rs` gives no card name for slot 2, and refuses a token for it. The page shows both secrets, so slot 2 is not secret from a reader who does the math.
 * **Update**: `make serve` uses `tests/serve.py`, as the browser tests do. It sends `Cache-Control: no-cache`. Python's own server sends no such rule, so after a build a browser could mix old and new scripts, and a toy stayed at "Loading the toy…". The live site can still do this for a short time after a deploy.
