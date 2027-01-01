@@ -60,8 +60,8 @@ No `wasm-bindgen`. Each number is from the kernel: `DiffieHellman`, `RogueKey`,
   - `left` is `4^response`, `right` is `commitment · key^challenge`, and
     `accepted` is `Schnorr::verify`.
   - A challenge that is not 1 to 232 gives `MentalError::Malformed`.
-- `ProofWalk::ask_all() -> Result<[u64; 2], MentalError>`: how many of the 232
-  challenges each seat passes.
+- `ProofWalk::ask_all() -> Result<CountView, MentalError>`: `{asked, passed}`,
+  the 232 challenges and how many of them each seat passes.
 
 The mask and the two nonces are three draws of `ToyRng::seeded(2026)`.
 
@@ -80,8 +80,8 @@ The mask and the two nonces are three draws of `ToyRng::seeded(2026)`.
 | 232 | 23, 162, 276 = 276 | 402, 141, 121 ≠ 49 |
 | All 232 | 232 pass | 0 pass |
 
-These come from a Python copy, not from the kernel yet. The copy gives the
-masked cards of Lesson 4 correctly.
+These come from the kernel, at `fb5ef6d`. A challenge of 0 or 233 passes the
+false key, because it asks nothing. So `ask` must refuse both.
 
 ### The shim: `games/mental/src/lib.rs`
 
