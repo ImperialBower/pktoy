@@ -1,7 +1,8 @@
 # Backlog
 
-> Written by the `/backlog` skill on 2026-12-30 at `eac3e86`. Items tagged 🤖
-> are machine suggestions.
+> Written by the `/backlog` skill on 2026-12-30 at `eac3e86`. Updated
+> for pkcore 0.31.0 on 2027-01-01 at `09c14da`. Items tagged 🤖 are machine
+> suggestions.
 
 ## Current goal
 
@@ -12,12 +13,12 @@
 - D-3 Lesson 2, A lock made of numbers: done 2026-12-31
 - D-4 Lesson 3, Hide a card: done 2026-12-31
 - D-5 Lesson 4, Two keys, one lock: done 2026-12-31
-- D-6 Lesson 5, Prove it: design done, no plan yet
+- D-6 Lesson 5, Prove it: design and [plan](docs/superpowers/plans/2027-01-01-kuhn-with-no-dealer-lesson-5.md) done, not built
 - D-7 Lesson 6, Was the shuffle fair?: todo
 
 ## EPICs / Features
 
-- [ ] **Kuhn with no dealer: Lessons 5 and 6** (`D-6`, `D-7`) — Lesson 5 has a design. Lesson 6 has none. The page they go on is there: `www/mental/math.html`, with Lessons 1 to 4.
+- [ ] **Kuhn with no dealer: Lessons 5 and 6** (`D-6`, `D-7`) — Lesson 5 has a design and a plan. Lesson 6 has none. The page they go on is there: `www/mental/math.html`, with Lessons 1 to 4.
 - [ ] **EPIC-160: The Three-Card Cycle** — In progress. ([EPIC-160](docs/EPIC-160_The_Three_Card_Cycle.md))
   - **5c:** someone who knows no maths reads the lessons. This needs a person.
   - **5b:** the box is open, but the links are already in `www/kuhn/math.html` and `www/leduc/math.html`.
@@ -26,7 +27,11 @@
 - [ ] **EPIC-170: Four Ways to Walk the Tree** — Planned, two steps done (0a, 0b). ([EPIC-170](docs/EPIC-170_Four_Ways_To_Walk.md))
   - **Not blocked now:** step 0a is done. pkcore 0.30.0 has EPIC-141, and this repository pins it.
   - **Can start now:** step 0c, add the `leduc-walks` Playwright project.
-  - **Deferred:** the race on a longer deck. It needs pkcore EPIC-140, which is Planned.
+  - **Deferred, but not blocked by pkcore now:** the race on a longer deck. pkcore 0.31.0 has EPIC-140. Its `LadderGame` can play Leduc's rules with 13 ranks (`LadderRules::leduc().with_ranks(13)`). Two things are left: move the pin to 0.31.0, and choose recorded runs or a smaller budget, because 10⁹ states is too many for a browser.
+- [ ] **Move to pkcore 0.31.0** — Not urgent. 0.31.0 only adds code; the Kuhn and Leduc games did not change. No open lesson needs it. The race on a longer deck does.
+  - **First:** `pkkuhn-mental`. Its `pkcore = "0.30"` does not accept 0.31. Change it, test, push.
+  - **Then:** `Cargo.toml` here, and the `rev` in `games/mental/Cargo.toml`, in one commit.
+- [ ] 🤖 **A "change the rules" page** — The reader turns one dial (ranks, copies, board card, bet sizes, raise cap) and sees how hard the game is to solve. pkcore 0.31.0 has the parts: `LadderGame`, `GameSize`, `Matchup`, `Solvability`. Its [first results](https://github.com/ImperialBower/pkcore/blob/main/docs/EPIC-140_RESULTS.md) say that the board card and the raise cap make a game costly, and more ranks do not. Needs the move to 0.31.0 and an EPIC.
 
 ## GitHub issues
 
