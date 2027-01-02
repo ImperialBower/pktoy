@@ -1,5 +1,5 @@
 /** Every page of the site, from the site root. A game adds its pages when it moves in. */
-export const PAGES = ['', 'cycle/', 'cycle/math.html', 'kuhn/', 'kuhn/math.html', 'leduc/', 'leduc/math.html', 'leduc/methods.html', 'mental/', 'mental/math.html'];
+export const PAGES = ['', 'cycle/', 'cycle/math.html', 'kuhn/', 'kuhn/math.html', 'leduc/', 'leduc/math.html', 'leduc/methods.html', 'leduc/walks.html', 'mental/', 'mental/math.html'];
 
 /** The front page's games, in lesson order. */
 export const GAMES = [

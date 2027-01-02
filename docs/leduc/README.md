@@ -20,6 +20,10 @@ seven short interactive lessons:
 goes on from lesson 7, one method at a time. It has CFR, CFR+,
 DCFR, Fictitious Play and external-sampling MCCFR.
 
+[How much must a computer play?](https://imperialbower.github.io/pktoy/leduc/walks.html)
+shows how much of the game a method plays in one walk: all of it, one public
+card, one deal, or one hand. It ends with a race of five methods.
+
 The trainer lets you:
 
 - **Play** either seat against a pkcore strategy, and see how likely each of

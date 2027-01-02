@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Much Must a Computer Play?</title>
+  <meta name="description" content="How much of Leduc hold’em a computer has to play to learn it: all of it, one public card, one deal, or one hand. Six short interactive lessons.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/lesson.css">
+  <link rel="stylesheet" href="walks.css">
+</head>
+<body>
+
+<header>
+  <p><a href="methods.html">← Back to the methods</a></p>
+  <h1>How Much Must a Computer Play?</h1>
+  <p>A computer learns poker by playing against itself. It can play the whole game in every step, or only a small part of it. See what each way leaves out, what that saves, and what it costs.</p>
+  <p>New to this? Read <a href="math.html#learn">lesson 7</a> of the math page first. It says what a regret is.</p>
+</header>
+
+<main>
+
+<nav aria-label="Lessons">
+  <ol>
+    <li><a href="#everything">Must it play every hand?</a></li>
+    <li><a href="#turn">Turn one card</a></li>
+    <li><a href="#deal">Deal one hand</a></li>
+    <li><a href="#play">Play one hand</a></li>
+    <li><a href="#race">Which one is fastest?</a></li>
+    <li><a href="#real">Why does real poker turn one card?</a></li>
+  </ol>
+</nav>
+
+<!-- ── Lesson 1 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="everything">
+  <h2><span class="lesson-number">Lesson 1</span> Must it play every hand?</h2>
+
+  <div class="guess" data-right="All 144">
+    <p class="guess-question" id="everything-question">Take a guess first. A walk is one trip through the game that changes the plan of one player. Each player has 144 decisions. How many of them does one walk of plain CFR change?</p>
+    <div class="buttons" role="group" aria-labelledby="everything-question">
+      <button type="button">About 20</button>
+      <button type="button">About 70</button>
+      <button type="button">All 144</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <div id="everything-steps" class="buttons"></div>
+      <div id="everything-map" class="map"></div>
+      <p class="note">A bright cell is where this walk went. A cell with a border is where an earlier walk went.</p>
+      <p id="everything-verdict" class="verdict" role="status"></p>
+      <p class="readout"><span>States in this walk</span> <output id="everything-states" class="big-number"></output></p>
+      <p class="readout"><span>Public states in this walk</span> <output id="everything-public" class="big-number"></output></p>
+      <p class="readout"><span>Decisions it changed</span> <output id="everything-decisions" class="big-number"></output></p>
+      <p class="readout"><span>Walks so far</span> <output id="everything-walks" class="big-number"></output></p>
+      <p class="readout"><span>States so far</span> <output id="everything-total" class="big-number"></output></p>
+      <p class="readout"><span>Cells reached so far</span> <output id="everything-cells" class="big-number"></output></p>
+    </div>
+  </div>
+
+  <p class="reason">Plain CFR plays everything: all 30 deals, every public card and every betting line. So each walk learns something about every decision. But it also pays for every state, in every walk.</p>
+  <p class="reason">Leduc has only 9,451 states, so a computer can do this many times in a second. Real poker has far too many. So the other methods on this page leave something out.</p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>A cell of the map is one pair of private cards with one public card, by rank. The small number says how many of the 30 deals it holds. Two equal cards can be dealt in 2 ways. Two different cards can be dealt in 4 ways.</p>
+    <p>Three cells are empty. There are only two cards of each rank, so if both players have a Jack, the public card cannot be a Jack.</p>
+    <p>A <strong>public state</strong> is what a person at the table can tell apart without seeing a private card: the betting, and the public card. Many states look the same to that person. So 9,451 states make only 241 public states.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a></p>
+</section>
+
+<!-- ── Lesson 2 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="turn">
+  <h2><span class="lesson-number">Lesson 2</span> Turn one card</h2>
+
+  <div class="guess" data-right="A bit more than a third">
+    <p class="guess-question" id="turn-question">Take a guess first. This walk plays all 30 deals and every betting line, but it turns only one of the three public ranks. How much of the game does it play?</p>
+    <div class="buttons" role="group" aria-labelledby="turn-question">
+      <button type="button">About a tenth</button>
+      <button type="button">A bit more than a third</button>
+      <button type="button">More than half</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <div id="turn-steps" class="buttons"></div>
+      <div id="turn-map" class="map"></div>
+      <p class="note">A bright cell is where this walk went. A cell with a border is where an earlier walk went.</p>
+      <p id="turn-verdict" class="verdict" role="status"></p>
+      <p class="readout"><span>States in this walk</span> <output id="turn-states" class="big-number"></output></p>
+      <p class="readout"><span>Public states in this walk</span> <output id="turn-public" class="big-number"></output></p>
+      <p class="readout"><span>Decisions it changed</span> <output id="turn-decisions" class="big-number"></output></p>
+      <p class="readout"><span>Walks so far</span> <output id="turn-walks" class="big-number"></output></p>
+      <p class="readout"><span>States so far</span> <output id="turn-total" class="big-number"></output></p>
+      <p class="readout"><span>Cells reached so far</span> <output id="turn-cells" class="big-number"></output></p>
+
+      <h3 id="turn-kuhn-title">The same on Kuhn poker</h3>
+      <div id="turn-kuhn" class="buttons" role="group" aria-labelledby="turn-kuhn-title"></div>
+      <p class="readout"><span>Gap of “turn one card”</span> <output id="turn-kuhn-card" class="big-number"></output></p>
+      <p class="readout"><span>Gap of plain CFR</span> <output id="turn-kuhn-cfr" class="big-number"></output></p>
+      <p id="turn-kuhn-verdict" class="verdict" role="status"></p>
+    </div>
+  </div>
+
+  <p class="reason">The walk picks the public card at random, and plays everything else. It is more than a third of the game, because round one comes before the public card, and the walk plays all of round one.</p>
+  <p class="reason">Kuhn poker has no public card. So there is nothing to leave out, and the method is plain CFR.</p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>The name in the papers is <strong>public chance sampling</strong>. “Chance” means the cards, and “public” means the cards that everybody sees.</p>
+    <p>A public rank comes up in only some of the walks. So when it does come up, it counts more, to make up for the walks without it. Then the changes are right on average. Lesson 3 shows what that means.</p>
+    <p>The gap is what P0 could win with the best answer to the plan, plus what P1 could win, in chips a hand. A perfect plan has a gap of 0.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://poker.cs.ualberta.ca/publications/AAMAS12-pcs.pdf" target="_blank" rel="noopener">Efficient Nash Equilibrium Approximation through Monte Carlo CFR</a></p>
+</section>
+
+<!-- ── Lesson 3 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="deal">
+  <h2><span class="lesson-number">Lesson 3</span> Deal one hand</h2>
+
+  <div class="guess" data-right="Close to the number of the full walk">
+    <p class="guess-question" id="deal-question">Take a guess first. This walk sees only one deal, so it gets each regret wrong. You do 1,000 of these walks, and take the mean. What do you get?</p>
+    <div class="buttons" role="group" aria-labelledby="deal-question">
+      <button type="button">Close to the number of the full walk</button>
+      <button type="button">A number that is always too small</button>
+      <button type="button">A number that means nothing</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <div id="deal-steps" class="buttons"></div>
+      <div id="deal-map" class="map"></div>
+      <p class="note">A bright cell is where this walk went. A cell with a border is where an earlier walk went.</p>
+      <p id="deal-verdict" class="verdict" role="status"></p>
+      <p class="readout"><span>States in this walk</span> <output id="deal-states" class="big-number"></output></p>
+      <p class="readout"><span>Public states in this walk</span> <output id="deal-public" class="big-number"></output></p>
+      <p class="readout"><span>Decisions it changed</span> <output id="deal-decisions" class="big-number"></output></p>
+      <p class="readout"><span>Walks so far</span> <output id="deal-walks" class="big-number"></output></p>
+      <p class="readout"><span>States so far</span> <output id="deal-total" class="big-number"></output></p>
+      <p class="readout"><span>Cells reached so far</span> <output id="deal-cells" class="big-number"></output></p>
+
+      <h3>Wrong each time, right on average</h3>
+      <p class="note">Each of these walks starts again from nothing. P0 holds this card, and nobody has acted. The table shows the regret of each action.</p>
+      <div class="fields"><label class="field">Card <select id="deal-card"></select></label></div>
+      <div id="deal-mean-steps" class="buttons"></div>
+      <p class="readout"><span>Walks in the mean</span> <output id="deal-mean-count" class="big-number"></output></p>
+      <table id="deal-table">
+        <thead><tr>
+          <th scope="col">Action</th>
+          <th scope="col">Full walk</th>
+          <th scope="col">Last walk</th>
+          <th scope="col">Mean</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="reason">Each walk deals one hand and turns one card. Then it plays every betting line for both players. It is about 100 times cheaper than the full walk.</p>
+  <p class="reason">The price is noise. In most walks P0 does not hold the card you picked, so that walk says 0. In the others, the number is too large or too small. But the errors even out: the mean of many walks goes to the number of the full walk.</p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>The name in the papers is <strong>chance sampling</strong>. The cards are sampled, and the players are not.</p>
+    <p>Why does the table show a decision of P0? P0 walks first, when both plans are still even. P1 walks after P0 has changed. That change is different for each deal, so P1 learns against a different plan each time.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a></p>
+</section>
+
+<!-- ── Lesson 4 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="play">
+  <h2><span class="lesson-number">Lesson 4</span> Play one hand</h2>
+
+  <div class="guess" data-right="About 7">
+    <p class="guess-question" id="play-question">Take a guess first. This walk plays one hand from start to end, and takes one action at each turn. How many states does it enter?</p>
+    <div class="buttons" role="group" aria-labelledby="play-question">
+      <button type="button">About 7</button>
+      <button type="button">About 50</button>
+      <button type="button">About 90</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <div id="play-steps" class="buttons"></div>
+      <div id="play-map" class="map"></div>
+      <p class="note">A bright cell is where this walk went. A cell with a border is where an earlier walk went.</p>
+      <p id="play-verdict" class="verdict" role="status"></p>
+      <p class="readout"><span>States in this walk</span> <output id="play-states" class="big-number"></output></p>
+      <p class="readout"><span>Public states in this walk</span> <output id="play-public" class="big-number"></output></p>
+      <p class="readout"><span>Decisions it changed</span> <output id="play-decisions" class="big-number"></output></p>
+      <p class="readout"><span>Largest change to a regret in this walk</span> <output id="play-change" class="big-number"></output></p>
+      <p class="readout"><span>Largest change so far</span> <output id="play-largest" class="big-number"></output></p>
+      <p class="readout"><span>Walks so far</span> <output id="play-walks" class="big-number"></output></p>
+      <p class="readout"><span>States so far</span> <output id="play-total" class="big-number"></output></p>
+      <p class="readout"><span>Cells reached so far</span> <output id="play-cells" class="big-number"></output></p>
+
+      <h3>How much must it explore?</h3>
+      <div class="slider">
+        <label class="slider-head" for="play-explore"><span>It tries a random action</span> <output id="play-explore-value" class="slider-value" for="play-explore"></output></label>
+        <input type="range" id="play-explore" min="0.05" max="1" step="0.05" value="0.6">
+      </div>
+      <p class="readout"><span>Gap after 1,000,000 states</span> <output id="play-gap" class="big-number"></output></p>
+      <p class="note">The gap is the mean of 5 runs with different random numbers.</p>
+    </div>
+  </div>
+
+  <p class="reason">This is the smallest walk there is: one deal, one betting line, and about 2 decisions changed. If a player folds early, there is not even a public card.</p>
+  <p class="reason">The walk must sometimes try an action that looks bad. Without that, an action that looked bad once is never tried again. So the player who learns explores. But a hand that comes up rarely must count a lot, to be right on average. So some changes are very large, and the plan jumps.</p>
+  <p class="reason">There is one method between lesson 3 and this one. It deals one hand, and the player who learns tries every action, but the other player gives only one reply at each turn. We call it “one reply”. The papers call it external sampling.</p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>The name in the papers is <strong>outcome sampling</strong>. An outcome is one end of the game.</p>
+    <p>The walk divides what the hand earned by the chance of its picks. If the walk takes a line 1 time in 100, it counts that line 100 times. This is why a rare hand makes a large change.</p>
+    <p>The slider sets the chance that the learning player picks any action equally often. The other times, they follow their plan. The slider cannot go to 0, because then the method can stop learning.</p>
+    <p>One more thing about “one reply”. Here, it turns a public card for each betting line that gets that far. So one of its walks can see more than one public card.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html" target="_blank" rel="noopener">Monte Carlo Sampling for Regret Minimization in Extensive Games</a> · <a href="methods.html#external-sampling">External sampling, step by step</a></p>
+</section>
+
+<!-- ── Lesson 5 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="race">
+  <h2><span class="lesson-number">Lesson 5</span> Which one is fastest?</h2>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p class="guess-question" id="race-question">Take a guess first. All five methods may visit 10,000,000 states. Which one has the smallest gap at the end?</p>
+      <div id="race-guess" class="buttons" role="group" aria-labelledby="race-question"></div>
+      <p id="race-reply" class="guess-reply" role="status"></p>
+
+      <h3>Race them</h3>
+      <div class="buttons">
+        <button type="button" id="race-start">Race</button>
+        <button type="button" id="race-stop" class="quiet" disabled>Stop</button>
+      </div>
+      <p id="race-progress" class="note" role="status"></p>
+      <h3 id="race-unit-title">Count the cost in</h3>
+      <div id="race-unit" class="buttons" role="group" aria-labelledby="race-unit-title"></div>
+      <svg id="race-chart" class="follows" viewBox="0 0 360 230" role="img" aria-label="A line chart of the gap of five methods against the cost. Both scales go up ten times at each mark. Every line falls. The table below has the numbers."></svg>
+      <div class="slider">
+        <label class="slider-head" for="race-look"><span>Look at a cost of about</span> <output id="race-look-value" class="slider-value" for="race-look"></output></label>
+        <input type="range" id="race-look" min="0" max="1" step="any" value="1">
+      </div>
+      <table id="race-table">
+        <thead><tr>
+          <th scope="col">Method</th>
+          <th scope="col">Gap</th>
+          <th scope="col">Best and worst run</th>
+          <th scope="col">Place</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="race-verdict" class="verdict" role="status"></p>
+      <p class="note">Plain CFR uses no random numbers, so it runs once. Each of the others runs 5 times. The line is the mean, and the band goes from the best run to the worst.</p>
+    </div>
+  </div>
+
+  <p class="reason">Early, the small walks lead. They have changed the plan many times before plain CFR has finished its first steps. Late, plain CFR leads, because it has no noise. So on a small game, patience wins.</p>
+  <p class="reason">Do not take that as a rule for big games. With 13 ranks in place of 3, all three methods that deal one hand were still ahead of plain CFR after 1,000,000,000 states. We measured that outside this page.</p>
+  <p class="reason">“Turn one card” is last when you count states. Count public states, and it moves up to second. Lesson 6 says why that way of counting matters.</p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>Every method pays 1 for each state that a walk enters. One step is two walks, one for each player. A step of plain CFR costs 18,902 states, and a step of “play one hand” costs about 14.</p>
+    <p>In public states, all the states that look the same at the table cost 1 together. If a walk deals only one hand, nothing looks the same, so its two costs are equal. The two methods that play all 30 deals get cheaper.</p>
+    <p>In plain CFR on this page the players take turns, as in the other four. In <a href="math.html#learn">lesson 7</a> of the math page they change at the same time, so the gaps there are a little different.</p>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html" target="_blank" rel="noopener">Monte Carlo Sampling for Regret Minimization in Extensive Games</a> · <a href="https://poker.cs.ualberta.ca/publications/AAMAS12-pcs.pdf" target="_blank" rel="noopener">Efficient Nash Equilibrium Approximation through Monte Carlo CFR</a></p>
+</section>
+
+<!-- ── Lesson 6 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="real">
+  <h2><span class="lesson-number">Lesson 6</span> Why does real poker turn one card?</h2>
+
+  <div class="guess" data-right="About 1.6 million">
+    <p class="guess-question" id="real-question">Take a guess first. In Texas hold’em each player gets two cards. How many different pairs of hands can two players have?</p>
+    <div class="buttons" role="group" aria-labelledby="real-question">
+      <button type="button">About 1,300</button>
+      <button type="button">About 50,000</button>
+      <button type="button">About 1.6 million</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <h3 id="real-game-title">Game</h3>
+      <div id="real-game" class="buttons" role="group" aria-labelledby="real-game-title"></div>
+      <p class="readout"><span>Hands one player can have</span> <output id="real-hands" class="big-number"></output></p>
+      <p class="readout"><span>Pairs of hands two players can have</span> <output id="real-pairs" class="big-number"></output></p>
+      <p class="readout"><span>Pairs for each hand</span> <output id="real-ratio" class="big-number"></output></p>
+      <p id="real-verdict" class="verdict" role="status"></p>
+    </div>
+  </div>
+
+  <p class="reason">“Turn one card” plays every pair of hands. If a computer takes the pairs one at a time, it pays for each pair. But at one public state, it can handle all the hands of a player together, as one long list. Then it pays for the hands, and not for the pairs.</p>
+  <p class="reason">In Leduc that saves little. In hold’em it saves a lot. This is why the cost in public states is the one to watch when the game gets big. The people who made the method tested it on larger games, and there it was faster by the clock.</p>
+  <p class="reason">So no method is the best one everywhere. Ask what a walk leaves out, what it pays for, and how big the game is.</p>
+
+  <details>
+    <summary>Show the working</summary>
+    <p>Leduc has 6 cards, and each player gets 1:</p>
+    <math display="block"><mn>6</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>30</mn></math>
+    <p>Hold’em has 52 cards, and each player gets 2. The order of the two cards does not matter:</p>
+    <math display="block"><mfrac><mrow><mn>52</mn><mo>×</mo><mn>51</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>1,326</mn></math>
+    <p>The other player gets 2 of the 50 cards that are left, which is 1,225 hands:</p>
+    <math display="block"><mn>1,326</mn><mo>×</mo><mn>1,225</mn><mo>=</mo><mn>1,624,350</mn></math>
+  </details>
+
+  <p class="read-more">Read more: <a href="https://poker.cs.ualberta.ca/publications/AAMAS12-pcs.pdf" target="_blank" rel="noopener">Efficient Nash Equilibrium Approximation through Monte Carlo CFR</a></p>
+</section>
+
+<section id="resources">
+  <h2>Read more</h2>
+  <ul>
+    <li><a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a>. Zinkevich and others, 2007. Plain CFR, and the first use of “deal one hand”.</li>
+    <li><a href="https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html" target="_blank" rel="noopener">Monte Carlo Sampling for Regret Minimization in Extensive Games</a>. Lanctot and others, 2009. “One reply” and “play one hand”.</li>
+    <li><a href="https://poker.cs.ualberta.ca/publications/AAMAS12-pcs.pdf" target="_blank" rel="noopener">Efficient Nash Equilibrium Approximation through Monte Carlo CFR</a>. Johanson and others, 2012. “Turn one card”, and how to handle all the hands together (PDF).</li>
+    <li><a href="https://github.com/ImperialBower/pkdocs/blob/main/reference/cfr-sampling-reference.md" target="_blank" rel="noopener">CFR sampling variants</a>. Our own notes, with every number we measured, and the game with 13 ranks.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Every value in the toys comes from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>, live in your browser.</p>
+  <p><a href="https://github.com/ImperialBower/pktoy" target="_blank" rel="noopener">ImperialBower/pktoy</a></p>
+</footer>
+
+<script type="module" src="walks.js"></script>
+</body>
+</html>

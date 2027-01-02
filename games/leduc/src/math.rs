@@ -23,13 +23,13 @@ use crate::opponent::LeducOpponent;
 // ── One decision ──────────────────────────────────────────────────────────────
 
 /// Who decides at an information set, and what they may do there.
-struct Decision {
-    player: usize,
+pub(crate) struct Decision {
+    pub(crate) player: usize,
     actions: Vec<LeducAction>,
 }
 
 impl Decision {
-    fn at(game: &LeducGame, info_set: &LeducInfoSet) -> Result<Self, ShimError> {
+    pub(crate) fn at(game: &LeducGame, info_set: &LeducInfoSet) -> Result<Self, ShimError> {
         let state = HandText::example_of(game, info_set)?.state(game)?;
         let Turn::Player(player) = game.turn(&state) else {
             return Err(ShimError::NotAPlayersTurn);
@@ -40,7 +40,7 @@ impl Decision {
         })
     }
 
-    fn names(&self) -> Vec<String> {
+    pub(crate) fn names(&self) -> Vec<String> {
         self.actions.iter().map(ToString::to_string).collect()
     }
 }
@@ -356,7 +356,7 @@ impl LeducMath {
     }
 
     /// The state after both players check.
-    fn checked(game: &LeducGame, state: &LeducState) -> Result<LeducState, ShimError> {
+    pub(crate) fn checked(game: &LeducGame, state: &LeducState) -> Result<LeducState, ShimError> {
         let once = game.apply(state, LeducAction::Check)?;
         Ok(game.apply(&once, LeducAction::Check)?)
     }

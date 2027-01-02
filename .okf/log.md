@@ -1,6 +1,8 @@
 # Update Log
 
 ## 2027-01-02
+* **Update**: Leduc has a walks page, `www/leduc/walks.html` (EPIC-170): how much of the game each of five methods plays in one walk. Its shim is `games/leduc/src/walks.rs`, and its words are in `docs/leduc/walks.md`. pkcore's `ExternalSampling` draws a public card for each betting line that gets to one, so one walk can see up to three. A walk of `OutcomeSampling` can end before any public card. Laying out Leduc costs about 2 ms, so a thousand new solvers take seconds: do them in parts.
+* **Update**: `lineChart` in `www/shared/lesson.js` can draw `bands`, for the lowest and highest of many runs.
 * **Update**: `make lint` starts with `cargo metadata --locked` in CI, so an old `Cargo.lock` stops it. To test this, use a copy of the repository: here an editor's rust-analyzer can update `Cargo.lock` before the check runs. See [quality gate](processes/quality-gate.md).
 * **Update**: Kuhn with no dealer has Lesson 6, a cheater in the shuffle and the rounds that catch it, in `games/mental/src/fair.rs`. All six lessons are built. "Try once" shows the same 400 tries that "Try 400 times" counts, each with a seed of its own, so the page always gives the same numbers.
 
