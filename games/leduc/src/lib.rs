@@ -1,4 +1,4 @@
-//! A thin layer between `pkcore` and the Leduc trainer and math pages.
+//! A thin layer between `pkcore` and the Leduc trainer and lesson pages.
 //!
 //! All rules, payoffs and strategies come from `pkcore`. This crate turns them
 //! into text for the page, and text from the page into calls. A call that
@@ -11,6 +11,7 @@ mod opponent;
 mod sampler;
 mod table;
 mod trainer;
+mod walks;
 
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -21,6 +22,7 @@ pub use math::{LeducExternalSampling, LeducFictitiousPlay, LeducLearner, LeducMa
 pub use opponent::LeducOpponent;
 pub use table::LeducTable;
 pub use trainer::LeducTrainer;
+pub use walks::{LeducFirstWalks, LeducWalker, WalkMath};
 
 #[wasm_bindgen(start)]
 pub fn main() {

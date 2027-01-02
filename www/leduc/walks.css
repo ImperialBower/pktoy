@@ -1,0 +1,40 @@
+/* The walks page, on top of shared/base.css and shared/lesson.css. */
+
+:root {
+  /* One colour for each method. Checked for colour blindness and contrast on
+     --surface, in this order. */
+  --cfr: #3987e5;
+  --turn_card: #d95926;
+  --deal_hand: #199e70;
+  --one_reply: #c98500;
+  --play_hand: #d55181;
+}
+
+/* ── The deal map: one board for each public rank ──────────────────────── */
+
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem 1.25rem; margin: 1rem 0; }
+.board { table-layout: fixed; border-collapse: separate; border-spacing: 3px; }
+.board caption { padding-bottom: 0.25rem; font-size: 0.9rem; font-weight: 600; }
+.board th, .board td { padding: 0; text-align: center; border: 0; font-size: 0.85rem; }
+.board th { font-weight: 400; color: var(--muted); }
+.board td { height: 2rem; color: var(--muted); background: var(--raised); border: 2px solid transparent; border-radius: 6px; }
+.board td.none { background: none; }
+.board td.been { border-color: var(--gold); }
+.board td.lit { color: var(--surface); font-weight: 700; background: var(--gold); border-color: var(--gold); }
+.board td.early { border: 2px dashed var(--gold); color: var(--gold); }
+
+/* ── The race ──────────────────────────────────────────────────────────── */
+
+.band { opacity: 0.16; }
+.series { stroke: var(--method); }
+.cfr { --method: var(--cfr); }
+.turn_card { --method: var(--turn_card); }
+.deal_hand { --method: var(--deal_hand); }
+.one_reply { --method: var(--one_reply); }
+.play_hand { --method: var(--play_hand); }
+.band, .dot { fill: var(--method); }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.5rem; background: var(--method); border-radius: 3px; }
+
+.fields + .buttons { margin-top: 1rem; }
+/* These show every digit, which is wide for a phone. */
+#turn-kuhn-card, #turn-kuhn-cfr { font-size: 1.1rem; }

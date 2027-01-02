@@ -17,7 +17,7 @@ page of short interactive lessons.
 |---|---|---|---|
 | The three-card cycle | [play](https://imperialbower.github.io/pktoy/cycle/) | [lessons](https://imperialbower.github.io/pktoy/cycle/math.html) | Regret matching: from why a player must be unpredictable to a computer player that learns to be |
 | [Kuhn poker](docs/kuhn/README.md) | [play](https://imperialbower.github.io/pktoy/kuhn/) | [lessons](https://imperialbower.github.io/pktoy/kuhn/math.html) | What a bluff costs, indifference, best response, and CFR one step at a time |
-| [Leduc hold'em](docs/leduc/README.md) | [play](https://imperialbower.github.io/pktoy/leduc/) | [lessons](https://imperialbower.github.io/pktoy/leduc/math.html) | Size, the price of a call, what a game is worth, and CFR beside CFR+ |
+| [Leduc hold'em](docs/leduc/README.md) | [play](https://imperialbower.github.io/pktoy/leduc/) | [lessons](https://imperialbower.github.io/pktoy/leduc/math.html) | Size, the price of a call, what a game is worth, CFR beside CFR+, and [how much of the game](https://imperialbower.github.io/pktoy/leduc/walks.html) a computer must play to learn it |
 | [Kuhn with no dealer](docs/mental/README.md) | [play](https://imperialbower.github.io/pktoy/mental/) | [lessons](https://imperialbower.github.io/pktoy/mental/math.html) | Why a dealer needs trust, and how two players who do not trust each other deal a fair hand: keys, masked cards, a shuffle and proofs. The numbers are a toy, and not safe |
 
 The games came from repositories of their own; the steps are in the

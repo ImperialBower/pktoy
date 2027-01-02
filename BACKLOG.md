@@ -14,10 +14,9 @@
   - **5b:** the box is open, but the links are already in `www/kuhn/math.html` and `www/leduc/math.html`.
   - **5d:** update the Status table and pkdocs.
 - [ ] **EPIC-WEB-05: Learn the Math** — Built, but exit criterion 5 is open: a person who knows only the rules reads lessons 1 to 4. ([EPIC-WEB-05](docs/EPIC-WEB-05_Learn_The_Math.md))
-- [ ] **EPIC-170: Four Ways to Walk the Tree** — Planned, two steps done (0a, 0b). ([EPIC-170](docs/EPIC-170_Four_Ways_To_Walk.md))
-  - **Next:** step 0c, add the `leduc-walks` Playwright project. Nothing blocks it.
-  - 🤖 **Check first:** `www/leduc/methods.html` came after this plan, and already teaches external sampling. The plan does not name that page. Decide what the new page still needs to teach.
-  - 🤖 The Status table says the shared helpers are "Planned", but step 0b is done.
+- [ ] **EPIC-170: Four Ways to Walk the Tree** — Built on 2027-01-02. ([EPIC-170](docs/EPIC-170_Four_Ways_To_Walk.md))
+  - **6a:** someone who knows no maths reads lessons 1 to 5. This needs a person.
+  - **Not done:** nobody has timed the race of lesson 5 on a phone.
   - **Deferred:** the race on a longer deck. pkcore 0.31.0 has the game (`LadderRules::leduc().with_ranks(13)`). One choice is left: recorded runs or a smaller budget, because 10⁹ states is too many for a browser.
 - [ ] 🤖 **A "change the rules" page** — The reader turns one dial (ranks, copies, board card, bet sizes, raise cap) and sees how hard the game is to solve. pkcore 0.31.0 has the parts: `LadderGame`, `GameSize`, `Matchup`, `Solvability`. Its [first results](https://github.com/ImperialBower/pkcore/blob/main/docs/EPIC-140_RESULTS.md) say that the board card and the raise cap make a game costly, and more ranks do not. Needs an EPIC.
 

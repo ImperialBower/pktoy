@@ -99,10 +99,11 @@ const PLOT = { left: 38, right: 280, top: 14, bottom: 184 };
  * Draws a line chart. Places along x go from 0 to 1.
  * `marks` is [x, [y of each series]]: where the reader is now.
  * `legend` names the series when their lines end too close together to label.
+ * `bands` are drawn under the lines: each point is [x, lowest, highest].
  */
 export function lineChart(chart, {
   xTicks, xTitle, yTicks, low, high, digits, format = v => chips(v, digits),
-  series, reference, referenceText = format(reference), marks, legend = [],
+  series, bands = [], reference, referenceText = format(reference), marks, legend = [],
 }) {
   const x = at => PLOT.left + at * (PLOT.right - PLOT.left);
   const y = value => PLOT.top + (high - Math.min(high, Math.max(low, value))) / (high - low) * (PLOT.bottom - PLOT.top);
@@ -118,6 +119,10 @@ export function lineChart(chart, {
     parts.push(
       svg('line', { class: 'reference', x1: PLOT.left, x2: PLOT.right, y1: y(reference), y2: y(reference) }),
       svg('text', { class: 'soft start', x: PLOT.right + 7, y: y(reference) + 4.5 }, referenceText));
+  }
+  for (const { style, points } of bands) {
+    const edge = [...points.map(([at, , top]) => [at, top]), ...points.map(([at, bottom]) => [at, bottom]).reverse()];
+    parts.push(svg('polygon', { class: 'band ' + style, points: edge.map(([at, v]) => `${x(at)},${y(v)}`).join(' ') }));
   }
   for (const { style, name, points } of series) {
     parts.push(svg('polyline', { class: 'series ' + style, points: points.map(([at, v]) => `${x(at)},${y(v)}`).join(' ') }));

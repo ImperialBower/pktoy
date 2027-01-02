@@ -7,6 +7,11 @@
 > `leduc-walks`, and the helpers it shares go to `www/shared/` (Task 8 of
 > [`pktoy-move-plan.md`](pktoy-move-plan.md)).
 
+> **Built 2 January 2027**, on top of `3bb0f1c`, as `pktoy` 0.9.0. Where the
+> text below and the page differ, the
+> [corrigendum](#implementation-corrigendum) is right. One box is open: 6a, a
+> reader who knows no maths.
+
 *Numbered in pkdocs
 [`epic-numbering.md`](https://github.com/ImperialBower/pkdocs/blob/main/reference/epic-numbering.md).*
 
@@ -33,9 +38,8 @@
   that lights up where a walk has been.
 - **Proves it:** `cargo test` pins each number the lessons teach. Playwright
   moves each control and reads the result.
-- **Status:** Planned, and ready to start. pkcore EPIC-141, which adds three of
-  the five solvers and the record of what a walk entered, came in 0.29.0. This
-  repository pins 0.31.0.
+- **Status:** Built on 2 January 2027, on pkcore 0.31.0. Only the reader test
+  (6a) is open.
 
 ---
 
@@ -74,6 +78,12 @@ exploitability; the page shows the gap, which is twice that (Question 3).
 | Chance sampling | 0.8131 | 0.1605 | 0.0493 | 0.0144 |
 | Outcome sampling | 1.0359 | 0.3172 | 0.0806 | 0.0200 |
 | Public chance sampling | 1.6840 | 0.4454 | 0.0869 | 0.0217 |
+
+**What came after this plan.** `www/leduc/methods.html` (29 December 2026) has
+a section each for CFR, CFR+, DCFR, Fictitious Play and external sampling. It
+teaches how each method *learns*. This page teaches how much each walk *plays*,
+so the two do not say the same things. This page links to that one for external
+sampling, and gives it no lesson (Question 5).
 
 ### The trap: the page cannot show public chance sampling winning
 
@@ -118,14 +128,14 @@ that costs in two units, and why the cost unit changes on the way to hold'em.
 | Component | Status |
 |---|---|
 | pkcore with EPIC-141, and the pin moved to it | **Complete** (0.30.0, 2027-01-01) |
-| Shared page helpers in `www/shared.js` | Planned |
-| `LeducWalker` and `WalkMath` (`src/walks.rs`) | Planned |
-| Prose (`docs/walks.md`) | Planned |
-| Page shell, the deal map, lessons 1–2 | Planned |
-| Lessons 3–4 | Planned |
-| Lesson 5, the race | Planned |
-| Lesson 6, reading list, links from the other pages | Planned |
-| A reader who knows no maths | Planned |
+| Shared page helpers in `www/shared/lesson.js` | **Complete** (0.7.2) |
+| `LeducWalker`, `LeducFirstWalks` and `WalkMath` (`games/leduc/src/walks.rs`) | **Complete** (2027-01-02) |
+| Prose (`docs/leduc/walks.md`) | **Complete** (2027-01-02) |
+| Page shell, the deal map, lessons 1–2 | **Complete** (2027-01-02) |
+| Lessons 3–4 | **Complete** (2027-01-02) |
+| Lesson 5, the race | **Complete** (2027-01-02); not timed on a phone |
+| Lesson 6, reading list, links from the other pages | **Complete** (2027-01-02) |
+| A reader who knows no maths | Planned: this needs a person |
 
 ---
 
@@ -180,11 +190,11 @@ What the page must get right:
 |---|---|---|
 | The five methods | pkcore `Cfr`, `PublicChanceSampling`, `ChanceSampling`, `ExternalSampling`, `OutcomeSampling` | ✅ all five, in pkcore 0.30.0 |
 | What a walk entered | pkcore `WalkTrace`, `GamePath` | ✅ in pkcore 0.30.0 |
-| A walk, as deals and boards | `LeducWalker::trace` (`src/walks.rs`) | ❌ |
-| A run to a budget | `LeducWalker::run_to` | ❌ |
-| The deal map | `WalkMath::map`, drawn by `www/walks.js` | ❌ |
-| Lesson | `<section class="lesson">` in `www/walks.html` | ❌ |
-| A long run away from the page | `www/race-worker.js`, after `www/worker.js` | ❌ |
+| A walk, as deals and boards | `LeducWalker::trace` (`games/leduc/src/walks.rs`) | ✅ |
+| A run to a budget | `LeducWalker::run_to` | ✅ |
+| The deal map | `WalkMath::map`, drawn by `www/leduc/walks-draw.js` | ✅ |
+| Lesson | `<section class="lesson">` in `www/leduc/walks.html` | ✅ |
+| A long run away from the page | `www/leduc/race-worker.js`, after `www/leduc/worker.js` | ✅ |
 
 ---
 
@@ -332,69 +342,69 @@ freezes. It sends one line of the chart at a time.
 - [x] **0b.** Move the helpers both pages need to `www/shared/lesson.js`.
   Done in `pktoy` 0.7.2. `make test` still finds `math:66`, all green
   (`Makefile:34`).
-- [ ] **0c.** Add the Playwright project `walks` beside `math`
+- [x] **0c.** Add the Playwright project `walks` beside `math`
   (`playwright.config.ts:7-9`, `:39`), keep its spec out of the lab projects,
   and add `walks:0` to `TEST_COUNTS`.
 
 ### Phase 1 — The shim
 
-- [ ] **1a.** `WalkMath::map`. Tests `the_map_has_24_real_cells`,
+- [x] **1a.** `WalkMath::map`. Tests `the_map_has_24_real_cells`,
   `the_cells_hold_30_deals`, `the_game_has_9451_states_and_241_public_states`.
-- [ ] **1b.** `LeducWalker::new` and `trace`. One test per method,
+- [x] **1b.** `LeducWalker::new` and `trace`. One test per method,
   `one_walk_of_<method>`: the cells it lights, its states, public states and
   decisions, as in [Context](#context). Test `an_unknown_method_is_an_error`.
-- [ ] **1c.** `LeducWalker::run_to`. Tests `it_stops_at_the_budget` and
+- [x] **1c.** `LeducWalker::run_to`. Tests `it_stops_at_the_budget` and
   `the_same_seed_gives_the_same_gap`.
-- [ ] **1d.** `WalkMath::kuhn`, `on_average`, `sizes`. Tests
+- [x] **1d.** `WalkMath::kuhn`, `on_average`, `sizes`. Tests
   `on_kuhn_turning_a_card_is_plain_cfr`,
   `the_mean_of_many_walks_nears_the_full_walk`,
   `a_decision_of_p1_is_refused`,
   `holdem_has_1326_hands_and_1624350_pairs`.
-- [ ] **1e.** Measure the tables of [Context](#context) again through the
+- [x] **1e.** Measure the tables of [Context](#context) again through the
   shim, natively. Where a number differs from the crate's by more than the
   spread between seeds, correct this document and say why.
-- [ ] **1f.** `make lint` and `make test-rust` green.
+- [x] **1f.** `make lint` and `make test-rust` green.
 
 ### Phase 2 — The page, and lessons 1–2
 
-- [ ] **2a.** Write lessons 1 and 2 in `docs/walks.md`. Test
+- [x] **2a.** Write lessons 1 and 2 in `docs/walks.md`. Test
   `the site says what docs/walks.md says`.
-- [ ] **2b.** `www/walks.html`, `www/walks.js`, the deal map. The general
+- [x] **2b.** `www/walks.html`, `www/walks.js`, the deal map. The general
   tests of the math page, for this page: loads with no errors, the contents
   list, closed derivations, no sideways scroll at 360 and 320 px, text stays
   without WASM (`tests/math.spec.ts:43-126`).
-- [ ] **2c.** Lesson 1. Tests: one walk lights 24 cells; the counts read
+- [x] **2c.** Lesson 1. Tests: one walk lights 24 cells; the counts read
   9,451 and 144.
-- [ ] **2d.** Lesson 2. Tests: one walk lights 8 cells of one board; a second
+- [x] **2d.** Lesson 2. Tests: one walk lights 8 cells of one board; a second
   walk can light another board; the Kuhn readout says the two gaps are equal.
 
 ### Phase 3 — Lessons 3–4
 
-- [ ] **3a.** Lesson 3. Tests: one walk lights one cell; ten walks light at
+- [x] **3a.** Lesson 3. Tests: one walk lights one cell; ten walks light at
   most ten; the mean moves towards the full walk's number as walks go up.
-- [ ] **3b.** Lesson 4. Tests: one walk writes one betting line; the explore
+- [x] **3b.** Lesson 4. Tests: one walk writes one betting line; the explore
   slider cannot reach 0; the line about external sampling is there.
 
 ### Phase 4 — The race
 
-- [ ] **4a.** Time `run_to` in the browser for each method at 10⁵, 10⁶ and
+- [x] **4a.** Time `run_to` in the browser for each method at 10⁵, 10⁶ and
   10⁷ states. Choose the largest budget and number of seeds that finish in
   about ten seconds on a phone (Question 4).
-- [ ] **4b.** `www/race-worker.js`. Tests: the page answers while the race
+- [x] **4b.** `www/race-worker.js`. Tests: the page answers while the race
   runs; *Stop* stops it.
-- [ ] **4c.** Lesson 5. Tests: five lines; each sampled line has a band; the
+- [x] **4c.** Lesson 5. Tests: five lines; each sampled line has a band; the
   cost switch redraws; the guess has one right answer, taken from the race
   and not typed in.
 
 ### Phase 5 — Around the page
 
-- [ ] **5a.** Lesson 6, and the reading list: the three papers, pkdocs'
+- [x] **5a.** Lesson 6, and the reading list: the three papers, pkdocs'
   reference note, and pksolver when it exists.
-- [ ] **5b.** Links: from lesson 7 of the math page, from the trainer
+- [x] **5b.** Links: from lesson 7 of the math page, from the trainer
   (`www/index.html:428`), and in `README.md`.
-- [ ] **5c.** Set `walks:` in `TEST_COUNTS` to the real count. Bump to
+- [x] **5c.** Set `walks:` in `TEST_COUNTS` to the real count. Bump to
   `0.4.0`. `make ayce` green.
-- [ ] **5d.** In pkdocs: the pktoy-leduc row of `theory-book-concept.md`
+- [x] **5d.** In pkdocs: the pktoy-leduc row of `theory-book-concept.md`
   § 0, and this EPIC's line in `epic-numbering.md`.
 
 ### Phase 6 — A reader
@@ -521,3 +531,54 @@ Exit criteria:
 6. **`on_average` builds a fresh solver per seed.** If laying the game out
    1,000 times is slow in the browser, ask pkcore for a way to restart a
    solver with a new seed.
+
+**Answers (2 January 2027).** 1: its own page. 2: the ladder. 3: both seats
+added. 4: 10⁷ states with 5 seeds, which takes 7 seconds on a Mac. 5: no
+lesson, one paragraph in lesson 4. 6: not needed, see the corrigendum, item 4.
+
+---
+
+## Implementation corrigendum
+
+As of 2 January 2027. What was built, where it differs from the text above:
+
+1. **"One reply" can turn more than one public card.** The plan said it turns
+   one. pkcore's `ExternalSampling` draws a card at each betting line that gets
+   to round two, so one walk lights one to three boards. The test is
+   `one_walk_of_one_reply`, and lesson 4 says it.
+2. **A walk of "play one hand" can light no cell.** About 1 in 5 ends with a
+   fold in round one, before a public card. `board` is then `null`, and the map
+   shows the deal with a dashed border on each board it could still get.
+3. **Chance sampling is better than the table in [Context](#context) says.**
+   Measured again through the shim, with seeds 1 to 10: 0.5702, 0.1355 and
+   0.0373 at 10⁵, 10⁶ and 10⁷ states. The plan has 0.8131, 0.1605 and 0.0493,
+   from a crate that drew a card for each betting line. The other rows agree up
+   to 10⁷. 10⁸ was not measured again. This is what pkdocs'
+   reference note, § 3.8, found too. So in public states, *turn one card* is
+   about three times closer than *deal one hand*, not four to five.
+4. **`on_average` became `LeducFirstWalks`.** It keeps the sum, so the page adds
+   1, 10 or 100 walks at a time and nothing freezes.
+5. **`trace` also gives `largest_change`**, the largest change to one regret.
+   Lesson 4 needs it, to show that a rare hand counts a lot.
+6. **The explore slider also shows a gap**: the mean of 5 runs of 10⁶ states.
+   Too little exploring is clearly worse.
+7. **The race has a cost slider.** The reader moves it, and a table gives each
+   method's gap and place at that cost.
+8. **The seeds give other numbers in a browser** than on a 64-bit computer,
+   because pkcore uses `SmallRng`. So the browser tests check the order, and
+   not exact gaps, for the sampled methods.
+9. **The race was not timed on a phone.** It draws each run when it ends, one
+   seed of every method first, and has a *Stop* button.
+10. **Names.** The page is "How much must a computer play?". The drawing code is
+    in `walks-draw.js`, the style in `walks.css`. The version is 0.9.0, not
+    `0.4.0`, and `TEST_COUNTS` has `leduc-walks:22`.
+
+| Phase | Status |
+|---|---|
+| 0 — Prerequisites | **Complete** |
+| 1 — The shim | **Complete**, 19 Rust tests |
+| 2 — Lessons 1–2 | **Complete** |
+| 3 — Lessons 3–4 | **Complete** |
+| 4 — The race | **Complete**, but not timed on a phone |
+| 5 — Around the page | **Complete** |
+| 6 — A reader | Open |
