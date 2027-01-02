@@ -60,6 +60,7 @@ if this list and `parts.ts` name different parts.
 | `train-range` | The lowest and highest value the game can have, given the training so far |
 | `train-status` | What went wrong with training, if anything |
 | `chart` | The exploitability chart |
+| `chart-line` | The line in the chart. It is absent before any training |
 | `chart-tip` | The label for the point under the pointer |
 | `saved-gaps` | The exploitability of each saved strategy |
 | `strategy-toggle` | Opens the strategy grid |
@@ -98,7 +99,8 @@ The rules panel opens on the first visit only. The lab stores that visit in
 ## The worker
 
 Training runs in a worker loaded from a file named `worker.js`. When it cannot
-load, `train-status` says `Error` and `train` goes back to `Train`.
+load, or fails later, `train-status` says `Error`, `train` goes back to `Train`,
+and the training is thrown away as `reset` does.
 
 ## Running the specs against another lab
 

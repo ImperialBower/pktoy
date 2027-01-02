@@ -8,15 +8,17 @@
 
 # pktoy
 
-Toy games that teach the math behind poker solvers. A toy game is small enough
-to solve exactly and to check by hand. Each game here has a page to play it
-and a page of short interactive lessons.
+Toy games that teach the math behind poker solvers, and one that teaches how
+to deal cards with no dealer. A toy game is small enough to solve exactly and
+to check by hand. Each game here has a page to play it, and a
+page of short interactive lessons.
 
 | Game | Play | Learn | What it teaches |
 |---|---|---|---|
 | The three-card cycle | [play](https://imperialbower.github.io/pktoy/cycle/) | [lessons](https://imperialbower.github.io/pktoy/cycle/math.html) | Regret matching: from why a player must be unpredictable to a computer player that learns to be |
 | [Kuhn poker](docs/kuhn/README.md) | [play](https://imperialbower.github.io/pktoy/kuhn/) | [lessons](https://imperialbower.github.io/pktoy/kuhn/math.html) | What a bluff costs, indifference, best response, and CFR one step at a time |
 | [Leduc hold'em](docs/leduc/README.md) | [play](https://imperialbower.github.io/pktoy/leduc/) | [lessons](https://imperialbower.github.io/pktoy/leduc/math.html) | Size, the price of a call, what a game is worth, and CFR beside CFR+ |
+| [Kuhn with no dealer](docs/mental/README.md) | [play](https://imperialbower.github.io/pktoy/mental/) | [lessons](https://imperialbower.github.io/pktoy/mental/math.html) | Why a dealer needs trust, and how two players who do not trust each other deal a fair hand: keys, masked cards, a shuffle and proofs. The numbers are a toy, and not safe |
 
 The games came from repositories of their own; the steps are in the
 [move plan](docs/pktoy-move-plan.md).
@@ -47,6 +49,8 @@ GitHub.
 Reasons are in the [toolchain decisions](.okf/decisions/toolchain.md).
 
 - **Rules and solvers:** [pkcore](https://github.com/ImperialBower/pkcore)
+- **Cards with no dealer:** [pkkuhn-mental](https://github.com/ImperialBower/pkkuhn-mental),
+  a study crate, taken from git at a fixed commit. Deliberately insecure.
 - **Browser build:** wasm-pack
 - **Browser tests:** Playwright
 - **Format and lint:** rustfmt, and clippy at pedantic

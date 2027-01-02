@@ -59,6 +59,7 @@ export const PARTS = {
   'train-range': '#train-range',
   'train-status': '#train-status',
   'chart': '#chart',
+  'chart-line': '#chart .line',
   'chart-tip': '#chart-tip',
   'saved-gaps': '#saved td:last-child',
 

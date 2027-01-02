@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuhn with no dealer</title>
+  <meta name="description" content="Play one hand of Kuhn poker that no dealer deals, and see each key, each masked card and each proof step.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Kuhn with no dealer</h1>
+  <p>Two players play one hand of Kuhn poker, and nobody deals. Each seat makes a key, shuffles the masked deck and proves its work. This page plays both seats and shows each number.</p>
+  <p id="warning" class="warning" role="note">These numbers are a toy. They are not safe. Never use them for real stakes.</p>
+  <p class="learn-link"><a href="math.html">Learn the math</a></p>
+</header>
+
+<main>
+
+<section class="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title">The rules</h2>
+  <ul>
+    <li>The deck is a J, a Q and a K. Each seat puts in 1 chip and gets one card. The third card is never dealt.</li>
+    <li>Seat 0 acts first. A seat can check or bet 1 chip. After a bet, the other seat can call or fold.</li>
+    <li>A fold gives the pot to the other seat. If not, the higher card wins: <strong>K beats Q, and Q beats J.</strong></li>
+  </ul>
+</section>
+
+<section class="toy" id="table" aria-label="The hand">
+  <p class="toy-status">Loading the hand…</p>
+  <div class="toy-body" hidden>
+    <form id="deal-form" class="deal-row" novalidate>
+      <label for="seed" class="control-name">Seed</label>
+      <input id="seed" type="number" inputmode="numeric" min="0" max="4294967295" step="1" value="2026">
+      <button type="submit" id="deal">Deal</button>
+    </form>
+    <p class="note">The seed stands in for chance. The same seed gives the same hand.</p>
+    <p id="message" class="message" role="status"></p>
+
+    <ol id="hand" class="steps" hidden>
+      <li>
+        <h3>Keys</h3>
+        <p>Each seat makes a secret and a public key, and proves that it knows the secret. The joint key is the two public keys multiplied. Nobody knows its secret.</p>
+        <p class="row"><span class="name">Seat 0</span> <span id="keys-0" class="values"></span></p>
+        <p class="row"><span class="name">Seat 1</span> <span id="keys-1" class="values"></span></p>
+        <p class="row"><span class="name">Joint key</span> <span id="joint" class="values"></span></p>
+      </li>
+      <li>
+        <h3>Shuffle</h3>
+        <p>The deck starts open: J, Q, K. Each seat in turn shuffles it and masks each card again under the joint key, with a proof that no card was changed.</p>
+        <p class="row"><span class="name">Open deck</span> <span id="deck-open" class="values"></span></p>
+        <p class="row"><span class="name">After seat 0</span> <span id="deck-after-0" class="values"></span></p>
+        <p class="row"><span class="name">After seat 1</span> <span id="deck-after-1" class="values"></span></p>
+      </li>
+      <li>
+        <h3>Deal</h3>
+        <p>To open your card, you need a token from each seat. The other seat sends its token with a proof, and you add your own in private. Slot 2 gets no token, so nobody ever sees that card.</p>
+        <p class="row"><span class="name">Seat 0 holds</span> <span class="values"><span id="card-0" class="card"></span> <span class="note">Only seat 0 sees it.</span></span></p>
+        <p class="row"><span class="name">Seat 1 holds</span> <span class="values"><span id="card-1" class="card"></span> <span class="note">Only seat 1 sees it.</span></span></p>
+        <p class="row"><span class="name">Slot 2</span> <span id="slot-2" class="values"></span></p>
+      </li>
+      <li>
+        <h3>Bet</h3>
+        <p>The betting is plain Kuhn poker. It needs no cards.</p>
+        <ol id="bets" class="bets"></ol>
+        <p id="turn" class="control-name"></p>
+        <div id="actions" class="buttons" role="group" aria-labelledby="turn"></div>
+      </li>
+      <li>
+        <h3>Result</h3>
+        <p>After a fold, no card is shown. If nobody folds, each seat shows its own token, and then everyone can open both cards.</p>
+        <p id="result" class="result" role="status"></p>
+      </li>
+    </ol>
+
+    <div id="seen" hidden>
+      <hr>
+      <h2>What everyone saw</h2>
+      <p class="note">The secrets and the two cards above are private. These steps are public.</p>
+      <ol id="log" class="log"></ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Every value comes from Rust, live in your browser. The page is in <a href="https://github.com/ImperialBower/pktoy" target="_blank" rel="noopener">pktoy</a>. The numbers come from <a href="https://github.com/ImperialBower/pkkuhn-mental" target="_blank" rel="noopener">pkkuhn-mental</a>, a study crate, and the rules of the game from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>.</p>
+  <p>Version <output id="version">loading</output></p>
+</footer>
+
+<script type="module" src="play.js"></script>
+</body>
+</html>

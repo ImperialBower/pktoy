@@ -1,7 +1,8 @@
-//! The three-card cycle: rock-paper-scissors with a J, a Q and a K.
+//! The three-card cycle: rock-paper-scissors with three cards.
 //!
-//! Two players each play one card face down. Q beats J, K beats Q, and J beats
-//! K. A win is worth 1 chip, except that J's win over K is worth the *prize*.
+//! Two players each play one card face down. Paper beats rock, scissors beats
+//! paper, and rock beats scissors. A win is worth 1 chip, except that rock's win
+//! over scissors is worth the *prize*.
 //!
 //! This module is the game and nothing else. It uses pkcore only, so that it
 //! can move to another crate unchanged.
@@ -12,24 +13,26 @@ use pkcore::games::extensive::{ExtensiveGame, Turn};
 /// A card, in the order the plans list them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Card {
-    /// Beats K, for the prize.
-    Jack,
-    /// Beats J.
-    Queen,
-    /// Beats Q.
-    King,
+    /// Beats scissors, for the prize.
+    Rock,
+    /// Beats rock.
+    Paper,
+    /// Beats paper.
+    Scissors,
 }
 
 impl Card {
     /// Every card, in order.
-    pub const ALL: [Card; 3] = [Card::Jack, Card::Queen, Card::King];
+    pub const ALL: [Card; 3] = [Card::Rock, Card::Paper, Card::Scissors];
 
     /// Whether this card wins against `other`.
     #[must_use]
     pub fn beats(self, other: Card) -> bool {
         matches!(
             (self, other),
-            (Card::Queen, Card::Jack) | (Card::King, Card::Queen) | (Card::Jack, Card::King)
+            (Card::Paper, Card::Rock)
+                | (Card::Scissors, Card::Paper)
+                | (Card::Rock, Card::Scissors)
         )
     }
 }
@@ -37,9 +40,9 @@ impl Card {
 impl std::fmt::Display for Card {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            Card::Jack => "J",
-            Card::Queen => "Q",
-            Card::King => "K",
+            Card::Rock => "Rock",
+            Card::Paper => "Paper",
+            Card::Scissors => "Scissors",
         })
     }
 }
@@ -67,14 +70,14 @@ pub enum CycleState {
     Both(Card, Card),
 }
 
-/// The rules, with the prize for J's win over K.
+/// The rules, with the prize for rock's win over scissors.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CycleGame {
     prize: f64,
 }
 
 impl CycleGame {
-    /// A game in which J wins `prize` from K. Every other win is worth 1.
+    /// A game in which rock wins `prize` from scissors. Every other win is worth 1.
     ///
     /// # Errors
     ///
@@ -87,15 +90,15 @@ impl CycleGame {
         }
     }
 
-    /// What J wins from K.
+    /// What rock wins from scissors.
     #[must_use]
     pub fn prize(&self) -> f64 {
         self.prize
     }
 
-    /// The one plan that no reply can beat: the shares of J, Q and K.
+    /// The one plan that no reply can beat: the shares of rock, paper and scissors.
     ///
-    /// The bigger the prize, the more Q is played, because Q beats J.
+    /// The bigger the prize, the more paper is played, because paper beats rock.
     #[must_use]
     pub fn answer(&self) -> [f64; 3] {
         let whole = 2.0 + self.prize;
@@ -116,7 +119,7 @@ impl CycleGame {
 
     /// What `winner` is paid.
     fn win(self, winner: Card) -> f64 {
-        if winner == Card::Jack {
+        if winner == Card::Rock {
             self.prize
         } else {
             1.0
@@ -186,16 +189,21 @@ mod tests {
 
     const PRIZES: [f64; 3] = [1.0, 2.0, 3.0];
 
-    fn game(prize: f64) -> CycleGame {
-        CycleGame::new(prize).unwrap()
-    }
+    /// Sets up the games that the tests play.
+    struct Table;
 
-    /// Both seats play `mix`.
-    fn both_play(game: CycleGame, mix: [f64; 3]) -> TabularProfile<Seat> {
-        let mut profile = TabularProfile::uniform(&game).unwrap();
-        profile.set(Seat::First, mix.to_vec()).unwrap();
-        profile.set(Seat::Second, mix.to_vec()).unwrap();
-        profile
+    impl Table {
+        fn game(prize: f64) -> CycleGame {
+            CycleGame::new(prize).unwrap()
+        }
+
+        /// Both seats play `mix`.
+        fn both_play(game: CycleGame, mix: [f64; 3]) -> TabularProfile<Seat> {
+            let mut profile = TabularProfile::uniform(&game).unwrap();
+            profile.set(Seat::First, mix.to_vec()).unwrap();
+            profile.set(Seat::Second, mix.to_vec()).unwrap();
+            profile
+        }
     }
 
     #[test]
@@ -207,14 +215,14 @@ mod tests {
                 "{prize}"
             );
         }
-        assert!((game(2.0).prize() - 2.0).abs() < f64::EPSILON);
+        assert!((Table::game(2.0).prize() - 2.0).abs() < f64::EPSILON);
     }
 
     #[test]
     fn each_pair_of_cards_pays_its_rule() {
-        // Rows: what I play. Columns: J, Q, K from the other player.
+        // Rows: what I play. Columns: rock, paper, scissors from the other player.
         let expected = [[0.0, -1.0, 2.0], [1.0, 0.0, -1.0], [-2.0, 1.0, 0.0]];
-        let game = game(2.0);
+        let game = Table::game(2.0);
         for (mine, row) in Card::ALL.into_iter().zip(expected) {
             for (theirs, pay) in Card::ALL.into_iter().zip(row) {
                 let after_one = game.apply(&game.root(), mine).unwrap();
@@ -231,21 +239,24 @@ mod tests {
 
     #[test]
     fn a_round_is_one_card_each() {
-        let game = game(1.0);
+        let game = Table::game(1.0);
         assert_eq!(game.turn(&CycleState::Start), Turn::Player(0));
-        assert_eq!(game.turn(&CycleState::One(Card::King)), Turn::Player(1));
+        assert_eq!(game.turn(&CycleState::One(Card::Scissors)), Turn::Player(1));
         assert_eq!(
             game.payoff(&CycleState::Start),
             Err(PKError::ActionIsntFinished)
         );
-        let end = CycleState::Both(Card::Jack, Card::Queen);
+        let end = CycleState::Both(Card::Rock, Card::Paper);
         assert_eq!(game.legal_actions(&end), []);
-        assert_eq!(game.apply(&end, Card::King), Err(PKError::InvalidAction));
+        assert_eq!(
+            game.apply(&end, Card::Scissors),
+            Err(PKError::InvalidAction)
+        );
     }
 
     #[test]
     fn the_second_player_does_not_see_the_first_card() {
-        let game = game(2.0);
+        let game = Table::game(2.0);
         for card in Card::ALL {
             assert_eq!(game.info_set(&CycleState::One(card), 1), Ok(Seat::Second));
         }
@@ -258,8 +269,8 @@ mod tests {
     #[test]
     fn no_reply_beats_the_answer() {
         for prize in PRIZES {
-            let game = game(prize);
-            let profile = both_play(game, game.answer());
+            let game = Table::game(prize);
+            let profile = Table::both_play(game, game.answer());
             assert!((game.answer().iter().sum::<f64>() - 1.0).abs() < 1e-9);
             assert!(
                 BestResponse::nash_gap(&game, &profile)
@@ -275,17 +286,17 @@ mod tests {
     #[test]
     fn each_habit_has_its_price() {
         let half = [0.5, 0.25, 0.25];
-        let never_king = [0.5, 0.5, 0.0];
+        let never_scissors = [0.5, 0.5, 0.0];
         let equal = [1.0 / 3.0; 3];
         for (mix, prices) in [
             (equal, [0.0, 1.0 / 3.0, 2.0 / 3.0]),
             ([1.0, 0.0, 0.0], [1.0, 1.0, 1.0]),
             (half, [0.25, 0.25, 0.5]),
-            (never_king, [0.5, 0.5, 0.5]),
+            (never_scissors, [0.5, 0.5, 0.5]),
         ] {
             for (prize, price) in PRIZES.into_iter().zip(prices) {
-                let game = game(prize);
-                let best = BestResponse::value(&game, &both_play(game, mix), 1).unwrap();
+                let game = Table::game(prize);
+                let best = BestResponse::value(&game, &Table::both_play(game, mix), 1).unwrap();
                 assert!((best - price).abs() < 1e-9, "{mix:?} at {prize}: {best}");
             }
         }

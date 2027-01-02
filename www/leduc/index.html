@@ -911,11 +911,7 @@ function showProgress({ iteration, gap }) {
 }
 
 function trainingFailed(message) {
-  training = false;
-  worker?.terminate();
-  worker = null;
-  curve = [];
-  renderTraining('Training stopped. Error: ' + message);
+  clearTraining('Training stopped. Error: ' + message);
 }
 
 function startWorker() {
@@ -949,7 +945,8 @@ function toggleTraining() {
   renderTraining(training ? 'Training…' : 'Paused.');
 }
 
-function resetTraining() {
+/** Throws the training away, and says why if there is a reason. */
+function clearTraining(status) {
   worker?.terminate();
   worker = null;
   training = false;
@@ -961,7 +958,7 @@ function resetTraining() {
   $('train-range').textContent = '';
   $('hint-panel').hidden = true;
   leaveChart();
-  renderTraining('');
+  renderTraining(status);
   describeOpponent();
   renderGrid();
 }
@@ -1115,7 +1112,7 @@ async function boot() {
     $('strategy').addEventListener('toggle', () => attempt(renderGrid));
     $('grid-public').disabled = false;
     $('btn-train').addEventListener('click', () => attempt(toggleTraining));
-    $('btn-reset').addEventListener('click', () => attempt(resetTraining));
+    $('btn-reset').addEventListener('click', () => attempt(() => clearTraining('')));
     $('chart').addEventListener('pointermove', hoverChart);
     $('chart').addEventListener('pointerleave', leaveChart);
     setStatus('Deal to start a new hand.');

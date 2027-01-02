@@ -1,0 +1,25 @@
+[package]
+name = "pktoy-mental"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "A page that plays Kuhn poker with no dealer, on the toy numbers of pkkuhn-mental."
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+pkcore = { workspace = true }
+# The study crate that makes every number. Its answers are behind `solutions`:
+# with that feature off, each step is a `todo!()`.
+pkkuhn-mental = { version = "0.1.0", git = "https://github.com/ImperialBower/pkkuhn-mental", rev = "a915becfdb10aba52b0898a1f805f49e5689fc99", features = ["solutions"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = { workspace = true }
+console_error_panic_hook = { workspace = true }

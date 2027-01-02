@@ -1,0 +1,69 @@
+/* Kuhn with no dealer, on top of shared/base.css. */
+
+.control-name, .result, .name { font-weight: 600; }
+
+/* ── The warning ───────────────────────────────────────────────────────── */
+
+.warning {
+  padding: 0.6rem 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-left-width: 6px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* ── The link to the lessons ───────────────────────────────────────────── */
+
+.learn-link { font-size: 0.9rem; }
+
+/* ── Controls ──────────────────────────────────────────────────────────── */
+
+button, input {
+  font: inherit;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.9rem;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+button { min-width: 2.75rem; cursor: pointer; }
+input { width: 9rem; max-width: 100%; font-variant-numeric: tabular-nums; }
+
+.deal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.message { min-height: 1.6em; margin: 0.25rem 0; color: var(--gold); }
+
+/* ── The five steps ────────────────────────────────────────────────────── */
+
+.steps { margin: 0; padding-left: 1.25rem; }
+.steps > li { margin-top: 1.25rem; }
+.steps > li::marker { color: var(--gold); font-weight: 700; }
+.steps h3 { margin: 0 0 0.25rem; color: var(--gold); }
+
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0.4rem 0; }
+.name { flex: 0 0 6.5rem; }
+.values { flex: 1 1 9rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.masked { display: inline-block; white-space: nowrap; }
+.ok { display: inline-block; white-space: nowrap; color: var(--muted); }
+
+.card {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.6rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  background: #162816;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+.bets, .log { margin: 0.5rem 0; padding-left: 1.5rem; }
+.bets:empty { display: none; }
+.result { min-height: 1.6em; }
+
+.toy hr { border: 0; border-top: 1px solid var(--line); margin: 1.25rem 0; }
+#seen h2 { font-size: 1.1rem; }

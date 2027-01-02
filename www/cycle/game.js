@@ -2,9 +2,11 @@
 // makes each plan (src/math.rs); this file keeps the totals and draws.
 
 import {
-  $, CARDS, chips, choices, count, el, list, SAME,
+  $, chips, choices, count, el, list, SAME,
 } from '../shared/lesson.js';
-import { ask, draw, drawRows, load, outcome, rounds, turnUp } from './shared.js';
+import {
+  ask, CYCLE_CARDS, draw, drawRows, face, load, outcome, rounds, turnUp, word,
+} from './shared.js';
 
 // How many rounds it takes before the page says how you play.
 const ENOUGH = 10;
@@ -15,7 +17,7 @@ const OPPONENTS = {
   habit: {
     name: 'A habit',
     note: 'They play one card in two of every three rounds. Find it, and play the card that beats it.',
-    plan: game => CARDS.map((_, i) => (i === game.favourite ? 4 : 1) / 6),
+    plan: game => CYCLE_CARDS.map((_, i) => (i === game.favourite ? 4 : 1) / 6),
   },
   learner: {
     name: 'A learner',
@@ -44,7 +46,7 @@ function nextCard() {
 function start() {
   game = {
     score: 0, played: [0, 0, 0], myRegret: [0, 0, 0], theirRegret: [0, 0, 0],
-    history: [], favourite: Math.floor(Math.random() * CARDS.length),
+    history: [], favourite: Math.floor(Math.random() * CYCLE_CARDS.length),
   };
   nextCard();
   // A new opponent has a new secret.
@@ -57,7 +59,7 @@ function play(mine) {
   const theirs = game.faceDown;
   const { earned, regret } = ask('round', prize, mine, theirs);
   game.score += earned;
-  game.played[CARDS.indexOf(mine)] += 1;
+  game.played[CYCLE_CARDS.indexOf(mine)] += 1;
   game.myRegret = add(game.myRegret, regret);
   // The same round from their side.
   game.theirRegret = add(game.theirRegret, ask('round', prize, theirs, mine).regret);
@@ -72,14 +74,13 @@ function show() {
   turnUp($('theirs'), last?.theirs);
   $('score').textContent = chips(game.score, 0);
   $('result').textContent = last
-    ? `You play ${last.mine}. They play ${last.theirs}. ${outcome(last.earned)}`
+    ? `You play ${word(last.mine)}. They play ${word(last.theirs)}. ${outcome(last.earned)}`
     : 'Their card is face down. Play yours.';
   $('history').replaceChildren(...game.history.slice(0, SHOWN).map(({ mine, theirs, earned }) => el('li', {
     className: earned > 0 ? 'won' : earned < 0 ? 'lost' : '',
-    textContent: `${mine} against ${theirs}: ${chips(earned, 0)}`,
-  })));
+  }, face(mine), ' against ', face(theirs), `: ${chips(earned, 0)}`)));
   $('plan-text').textContent =
-    `For their next card, in 60 rounds: ${CARDS.map((card, i) => `${card} ${rounds(game.plan[i])}`).join(', ')}.`;
+    `For their next card, in 60 rounds: ${CYCLE_CARDS.map((card, i) => `${word(card)} ${rounds(game.plan[i])}`).join(', ')}.`;
   showReport();
 }
 
@@ -95,10 +96,10 @@ function showReport() {
   const { best, cards } = ask('replies', prize, game.played.map(times => times / total));
   const read = best < SAME
     ? 'You have been impossible to read: no card wins from the way you play.'
-    : `A player who knew how often you play each card would play ${list(cards).replace(' and ', ' or ')}, and win ${best.toFixed(2)} chips a round from you.`;
+    : `A player who knew how often you play each card would play ${list(cards.map(word)).replace(' and ', ' or ')}, and win ${best.toFixed(2)} chips a round from you.`;
   const most = Math.max(...game.myRegret);
   const wish = most > 0
-    ? ` Against the cards they played, ${CARDS[game.myRegret.indexOf(most)]} every time would have left you ${count(most, 'chip')} better off.`
+    ? ` Against the cards they played, ${word(CYCLE_CARDS[game.myRegret.indexOf(most)])} every time would have left you ${count(most, 'chip')} better off.`
     : ' Against the cards they played, no single card would have done better.';
   $('report').textContent = read + wish;
   drawRows($('report-rows'), i => [count(game.played[i], 'time'), chips(game.myRegret[i], 0)]);
@@ -116,10 +117,10 @@ async function boot() {
       prize = picked;
       start();
     });
-    $('hand').replaceChildren(...CARDS.map(card => {
+    $('hand').replaceChildren(...CYCLE_CARDS.map(card => {
       const button = el('button', { type: 'button' });
       turnUp(button, card);
-      button.setAttribute('aria-label', `Play ${card}`);
+      button.setAttribute('aria-label', `Play ${word(card)}`);
       button.addEventListener('click', () => play(card));
       return button;
     }));

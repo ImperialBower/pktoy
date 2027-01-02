@@ -1,56 +1,48 @@
 # Goal
 
-**A reader can open one page and learn five ways a computer solves Leduc: CFR, CFR+, DCFR, Fictitious Play and external-sampling MCCFR. Each has its own section, with a toy that runs the real method.**
+**A reader can open a fourth game on the site, "Kuhn with no dealer", play a hand that no dealer deals, and learn in six short lessons how the cards stay secret and fair.**
 
-Why: today one lesson (Leduc lesson 7) covers CFR and CFR+ together. The other
-three methods have no toy on the site. pkcore 0.27.1 already has all five.
+Why: the site teaches how a solver plays poker. It does not teach how two
+players can deal cards with no dealer to trust. `pkkuhn-mental` has that
+math as a study crate, but only people who write Rust can see it.
 
-Set: 2026-12-29
-
-Decided: all five sections go on one new Leduc page.
+Set: 2026-12-29. The goal before this one (five ways to solve Leduc) is done.
 
 ## Deliverables
 
-Each Run step starts with `make serve`. "The page" is
-`http://localhost:8080/leduc/methods.html` (new). "Gap" is the gap of the
-average plan, both seats added, as in lesson 7.
+Each Run step starts with `make serve`. "Play" is
+`http://localhost:8080/mental/` and "Lessons" is
+`http://localhost:8080/mental/math.html` (both new). The toy numbers are
+P = 467, Q = 233, G = 4.
 
 | ID | Deliverable | Show | Status |
 |---|---|---|---|
-| D-1 | The page opens from the Leduc lessons, with a **CFR** section | Run (new): on `/leduc/math.html`, follow the link to the page. In "CFR", run 100 steps.<br>See: gap `0.3461`, and a table of regret, next plan and average for one decision | shown 2026-12-29 22bce44 |
-| D-2 | A **CFR+** section that shows what the three changes do | Run (new): in "CFR+", run 100 steps.<br>See: gap `0.0268`, and no regret below 0 in the table | shown 2026-12-29 e4b5a70 |
-| D-3 | A **DCFR** section that shows old steps fade | Run (new): in "DCFR", run 100 steps.<br>See: gap `0.0155`, and the three discount settings 1.5, 0 and 2 | shown 2026-12-29 a08c028 |
-| D-4 | A **Fictitious Play** section: each player answers the other's average | Run (new): in "Fictitious Play", run 100 steps.<br>See: gap `0.5850`, and the latest best answer beside the average plan. No regret column | shown 2026-12-29 3344b08 |
-| D-5 | An **external-sampling MCCFR** section: each step plays a small random part of the game | Run (new): in "External sampling", run 10,000 steps with seed 7.<br>See: gap `0.2540`, and `429,067` states visited, next to 9,451 for one step of plain CFR | shown 2026-12-29 uncommitted |
+| D-1 | The game is on the home page, and Play runs **one whole hand with no dealer** | Run (new): on `/`, follow "Kuhn with no dealer". Set seed 2026. Play Check, Bet, Call.<br>See: joint key `163`, seat 0 holds K, seat 1 holds Q, slot 2 "never opened", payoff `[2, -2]`, and a warning that the numbers are a toy and not safe. Then Bet, Fold shows no card | done 2026-12-29 |
+| D-2 | Lesson 1, **Why not trust a dealer?** | Run (new): in Lesson 1, choose the cheating dealer. Play Bet, Call.<br>See: seat 0 holds J, seat 1 holds K, payoff `[-2, 2]`, and the dealer names the card not dealt (Q) | done 2026-12-30 |
+| D-3 | Lesson 2, **A lock made of numbers**: a public key, and why a small one breaks | Run (new): in Lesson 2, set the secret to 7.<br>See: public key `39`, and the search gives the secret `7` back | done 2026-12-31 |
+| D-4 | Lesson 3, **Hide a card**: mask, mask again, unmask | Run (new): in Lesson 3, move the cards with "mask again" off, then on.<br>See: off, the page names the new order from the public numbers. On, no masked card is equal to an old one, and unmask gives the same card | done 2026-12-31 |
+| D-5 | Lesson 4, **Two keys, one lock**: a joint key and reveal tokens | Run (new): in Lesson 4, open a card with one token, then with two.<br>See: one token gives no card. Two tokens give the card. Slot 2 gets no token and stays shut | done 2026-12-31 |
+| D-6 | Lesson 5, **Prove it**: a proof of a key stops a false key | Run (new): in Lesson 5, make the false key with proofs off, then on.<br>See: off, the attacker opens the King alone. On, the false key fails all `232` challenges | done 2027-01-01 |
+| D-7 | Lesson 6, **Was the shuffle fair?** | Run (new): in Lesson 6, let the cheater turn the J into a K, 400 times, with 1 round, then 40.<br>See: 1 round, the cheater passes between 140 and 260 times. 40 rounds, `0` times | done 2027-01-02 |
 
-Status is `todo`, `doing`, or `shown <YYYY-MM-DD> <short commit>`.
+Top row = top priority. Status is `todo`, `doing`, or `done <YYYY-MM-DD>`.
 
-The numbers were measured on 2026-12-29 with pkcore 0.27.1. CFR updates both
-players at once. CFR+ and DCFR take turns. Fictitious Play and external
-sampling use pkcore's plain form (not linear). The D-5 numbers are
-from a browser: the same seed gives other numbers in `cargo test`. If the pkcore pin moves,
-measure again.
+The D-1 numbers are from `cargo run --example kuhn_hand --features solutions`
+in pkkuhn-mental at `a915bec`, not from a browser. If the pin moves, or the
+browser gives other numbers, measure again.
 
-## Not goals
+## Not now
 
-- No solver code in this repo. pkcore solves, the shim passes, the page draws.
-- No other sampling method (chance, outcome, public chance). That is EPIC-170, and it waits for pkcore EPIC-141.
-- No race or ranking of the five methods.
-- No sections for Kuhn or the cycle, and no hold'em.
-- No rewrite of Leduc lesson 7 or the trainer.
-- No new dependency, and no threads in the browser build.
+- No cryptography code in this repo. pkkuhn-mental knows, the shim passes, the page draws.
+- No real curve: no module 9, no `real` feature, no arkworks.
+- No play between two computers, no network, no stakes. One page plays both seats.
+- No fill-in code exercises on the site. Those stay in pkkuhn-mental.
+- No change to the Kuhn or Leduc pages. The home page gets one new entry.
+- No threads in the browser build, and nothing from another origin.
 
 ## Assumptions
 
-- EPIC-170 proposes no lesson for external sampling. This goal gives it a section here; EPIC-170 stays as it is.
-
-## For agents
-
-1. Before you start a task, name the deliverable it serves (`D-n`). If it
-   serves none, say so and ask before you do it.
-2. Unless told otherwise, work on the first deliverable that is not `shown`.
-3. A deliverable is done only when its Run step gives its See result. Check
-   it with `/showme D-n`. Passing tests are not enough.
-4. Do not do things in "Not goals". If one of them blocks you, stop and say so.
-5. Do not edit the Goal, the Deliverables text, or Not goals. Propose the
-   change to the developer.
+- The folder and URL name is `mental`. The title is "Kuhn with no dealer".
+- Six lessons, not seven. Fiat–Shamir (module 6) is a part of Lesson 5. Module 8 is the Play page.
+- pktoy takes pkkuhn-mental as a git dependency at a fixed commit, with `solutions` on.
+- pkkuhn-mental is on pkcore 0.31 from `a915bec`, so the page carries one pkcore.

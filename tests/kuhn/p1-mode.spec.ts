@@ -380,3 +380,29 @@ test('no horizontal overflow in P1 mode at 375px', async ({ page }) => {
   );
   expect(overflow).toBe(false);
 });
+
+// ── The alpha slider and the AI panel ─────────────────────────────────────────
+
+test.describe('the AI panel follows the alpha slider in P1 mode', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockRandom(page, [0.683, 0.5]); // p0=K, P0 bets at the default alpha
+    await page.goto('./');
+    await waitForBoot(page);
+    await enableP1Mode(page);
+    await dealInP1Mode(page);
+  });
+
+  test('moving alpha updates what the AI was likely to do', async ({ page }) => {
+    const chances = page.locator('#prob-rows .prob-pct');
+    await expect(chances).toHaveText(['0.1%', '99.9%']); // Check, Bet
+    await page.locator('#alpha-slider').fill('0');
+    await expect(chances).toHaveText(['100.0%', '0.0%']);
+  });
+
+  test('moving alpha does not bring back a hidden AI panel', async ({ page }) => {
+    await page.locator('#btn-fold').click();
+    await expect(page.locator('#ai-panel')).toBeHidden();
+    await page.locator('#alpha-slider').fill('0');
+    await expect(page.locator('#ai-panel')).toBeHidden();
+  });
+});

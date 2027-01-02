@@ -3,6 +3,10 @@
 > **Moved 28 December 2026** from `pktoy-cycle` to `pktoy`. The text below keeps
 > the old paths: `src/` is now `games/cycle/src/`, `www/` is `www/cycle/`,
 > `tests/` is `tests/cycle/`, and `docs/page.md` is `docs/cycle/page.md`.
+>
+> **New cards 30 December 2026.** J is now Rock, Q is Paper and K is Scissors. The
+> rules and the numbers are the same. The text below keeps the old names. In the
+> algebra on the page, the prize is now `w`, because `p` is the share of paper.
 
 *Numbered in pkdocs
 [`epic-numbering.md`](https://github.com/ImperialBower/pkdocs/blob/main/reference/epic-numbering.md).*

@@ -1,9 +1,11 @@
 // The lessons. Rust works out every value (src/math.rs); this file only draws.
 
 import {
-  $, CARDS, chips, choices, count, el, list, read, reveal, SAME, setUpGuesses, svg,
+  $, chips, choices, count, el, list, read, reveal, SAME, setUpGuesses, svg,
 } from '../shared/lesson.js';
-import { ROUNDS, ask, draw, drawRows, load, outcome, rounds, turnUp } from './shared.js';
+import {
+  ask, CYCLE_CARDS, draw, drawRows, face, load, outcome, rounds, ROUNDS, turnUp, word,
+} from './shared.js';
 
 const EQUAL = [20, 20, 20];
 
@@ -20,11 +22,11 @@ function planSliders(box, start, onChange) {
   let moving = null;
   let before = plan;
 
-  const rows = CARDS.map((card, i) => {
+  const rows = CYCLE_CARDS.map((card, i) => {
     const output = el('span', { className: 'slider-value' });
     const input = el('input', { type: 'range', min: 0, max: ROUNDS, step: 1 });
     // The number is beside the label, not in it: a label should not change.
-    input.setAttribute('aria-label', `Play ${card}`);
+    input.setAttribute('aria-label', `Play ${word(card)}`);
     input.dataset.card = card;
     input.addEventListener('input', () => {
       if (moving !== i) [moving, before] = [i, plan];
@@ -39,7 +41,7 @@ function planSliders(box, start, onChange) {
       onChange(plan);
     });
     const node = el('div', { className: 'slider' },
-      el('div', { className: 'slider-head' }, el('span', { textContent: `Play ${card}` }), output),
+      el('div', { className: 'slider-head' }, el('span', {}, face(card), ` Play ${word(card)}`), output),
       input);
     return { node, input, output };
   });
@@ -67,12 +69,12 @@ function planSliders(box, start, onChange) {
 
 /** One bar for each card, on a scale from −`limit` to +`limit` chips. */
 function drawBars(box, values, best, limit) {
-  box.replaceChildren(...CARDS.map((card, i) => {
+  box.replaceChildren(...CYCLE_CARDS.map((card, i) => {
     const value = values[i];
     const bar = el('span', { className: 'bar-fill ' + (value < 0 ? 'down' : 'up') });
     bar.style.width = `${Math.abs(value) / limit * 50}%`;
     const row = el('div', { className: 'bar-row' + (best.includes(card) ? ' best' : '') },
-      el('span', { textContent: card }),
+      face(card),
       el('span', { className: 'bar-track' }, bar),
       el('span', { className: 'bar-value', textContent: chips(value) }));
     row.dataset.card = card;
@@ -90,7 +92,7 @@ function drawReplies(lesson, prize, plan) {
   drawBars($(`${lesson}-bars`), replies, safe ? [] : cards, prize);
   $(`${lesson}-verdict`).textContent = safe
     ? 'None of their cards wins from this plan. Each one earns 0.'
-    : `Their best ${cards.length > 1 ? 'cards are' : 'card is'} ${list(cards)}. `
+    : `Their best ${cards.length > 1 ? 'cards are' : 'card is'} ${list(cards.map(word))}. `
       + `They win ${best.toFixed(2)} chips from you in an average round.`;
 }
 
@@ -98,9 +100,9 @@ function drawReplies(lesson, prize, plan) {
 
 function setUpHabit() {
   const presets = [
-    ['Half J', [30, 15, 15]],
-    ['Always J', [60, 0, 0]],
-    ['Never K', [30, 30, 0]],
+    ['Half rock', [30, 15, 15]],
+    ['Always rock', [60, 0, 0]],
+    ['Never scissors', [30, 30, 0]],
     ['Equal shares', EQUAL],
   ];
   const show = plan => {
@@ -144,24 +146,24 @@ function setUpRegret() {
   function play(mine) {
     const theirs = draw(habit);
     const { earned, regret } = ask('round', prize, mine, theirs);
-    const wouldEarn = CARDS.map(card => ask('round', prize, card, theirs).earned);
+    const wouldEarn = CYCLE_CARDS.map(card => ask('round', prize, card, theirs).earned);
     turnUp($('regret-mine'), mine);
     turnUp($('regret-theirs'), theirs);
     drawRows($('regret-rows'), i => [chips(wouldEarn[i], 0), chips(regret[i], 0)], mine);
 
-    $('regret-result').textContent = `You play ${mine}. They play ${theirs}. ${outcome(earned)}`;
+    $('regret-result').textContent = `You play ${word(mine)}. They play ${word(theirs)}. ${outcome(earned)}`;
     const most = Math.max(...regret);
     $('regret-verdict').textContent = most > 0
-      ? `${CARDS[regret.indexOf(most)]} was the best card. It would have left you ${count(most, 'chip')} better off, so that is its regret.`
+      ? `${CYCLE_CARDS[regret.indexOf(most)]} was the best card. It would have left you ${count(most, 'chip')} better off, so that is its regret.`
       : `${mine} was the best card. No card has a regret above 0.`;
   }
 
   turnUp($('regret-mine'));
   turnUp($('regret-theirs'));
   drawRows($('regret-rows'), () => ['–', '–']);
-  $('regret-cards').replaceChildren(...CARDS.map(card => {
-    const button = el('button', { type: 'button', textContent: card });
-    button.setAttribute('aria-label', `Play ${card}`);
+  $('regret-cards').replaceChildren(...CYCLE_CARDS.map(card => {
+    const button = el('button', { type: 'button' }, face(card));
+    button.setAttribute('aria-label', `Play ${word(card)}`);
     button.addEventListener('click', () => play(card));
     return button;
   }));
@@ -177,11 +179,11 @@ function setUpMatch() {
   function show() {
     drawRows($('match-rows'), i => [chips(totals[i], 0), String(Math.max(0, totals[i])), rounds(plan[i])]);
     $('match-result').textContent = last ?? 'No rounds yet. The plan is equal shares.';
-    const cards = CARDS.filter((_, i) => plan[i] > 0);
+    const cards = CYCLE_CARDS.filter((_, i) => plan[i] > 0);
     $('match-verdict').textContent = played === 0 ? ''
       : `After ${count(played, 'round')}, you are ${won === 0 ? 'even' : `${count(Math.abs(won), 'chip')} ${won > 0 ? 'up' : 'down'}`}. `
         + (totals.some(total => total > 0)
-          ? `Regret above 0: ${list(cards)}. So you play ${cards.length > 1 ? 'only those' : `only ${cards[0]}`} next.`
+          ? `Regret above 0: ${list(cards.map(word))}. So you play ${cards.length > 1 ? 'only those' : `only ${word(cards[0])}`} next.`
           : 'No regret is above 0, so you play equal shares next.');
   }
 
@@ -199,7 +201,7 @@ function setUpMatch() {
       plan = ask('plan', totals).mix;
       played += 1;
       won += earned;
-      last = `Round ${played}: you play ${mine}. They play ${theirs}. ${outcome(earned)}`;
+      last = `Round ${played}: you play ${word(mine)}. They play ${word(theirs)}. ${outcome(earned)}`;
     }
     show();
   }
@@ -220,7 +222,7 @@ function setUpMatch() {
 
 const PLOT = { left: 34, right: 350, top: 10, bottom: 160 };
 
-/** Draws the share of Q after each step: the next plan, the average, and the best plan. */
+/** Draws the share of paper after each step: the next plan, the average, and the best plan. */
 function drawLearning(chart, history, target) {
   const steps = history.length - 1;
   const end = Math.max(10, steps);

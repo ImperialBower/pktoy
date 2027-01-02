@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to deal with no dealer</title>
+  <meta name="description" content="Short interactive lessons on how two players can deal cards fairly with no dealer to trust.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/lesson.css">
+  <link rel="stylesheet" href="math.css">
+</head>
+<body>
+
+<header>
+  <p><a href="./">← Back to the hand</a></p>
+  <h1>How to deal with no dealer</h1>
+  <p>Two players want to play Kuhn poker, and there is no dealer that both can trust. These lessons show how they can deal the cards anyway. Move the controls and see.</p>
+  <p id="warning" class="warning" role="note">These numbers are a toy. They are not safe. Never use them for real stakes.</p>
+</header>
+
+<main>
+
+<section class="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title">The rules</h2>
+  <ul>
+    <li>The deck is a J, a Q and a K. Each seat puts in 1 chip and gets one card. The third card is never dealt.</li>
+    <li>Seat 0 acts first. A seat can check or bet 1 chip. After a bet, the other seat can call or fold.</li>
+    <li>A fold gives the pot to the other seat. If not, the higher card wins: <strong>K beats Q, and Q beats J.</strong></li>
+  </ul>
+</section>
+
+<nav aria-label="Lessons">
+  <ol>
+    <li><a href="#trust">Why not trust a dealer?</a></li>
+    <li><a href="#lock">A lock made of numbers</a></li>
+    <li><a href="#hide">Hide a card</a></li>
+    <li><a href="#tokens">Two keys, one lock</a></li>
+    <li><a href="#prove">Prove it</a></li>
+    <li><a href="#fair">Was the shuffle fair?</a></li>
+  </ol>
+  <p><a href="#resources">Read more</a></p>
+</nav>
+
+<!-- ── Lesson 1 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="trust">
+  <h2><span class="lesson-number">Lesson 1</span> Why not trust a dealer?</h2>
+
+  <div class="guess" data-right="The dealer">
+    <p class="guess-question" id="trust-question">Take a guess first. Who knows the card that nobody gets?</p>
+    <div class="buttons" role="group" aria-labelledby="trust-question">
+      <button type="button">Nobody</button>
+      <button type="button">The dealer</button>
+      <button type="button">Both players</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>One dealer shuffles with care. The other dealer is a friend of seat 1. Choose a dealer, deal some hands, and play them for both seats.</p>
+      <div class="dealer-row">
+        <span id="trust-dealer-name" class="control-name">Dealer</span>
+        <div id="trust-dealer" class="buttons" role="group" aria-labelledby="trust-dealer-name"></div>
+        <button type="button" id="trust-again" class="quiet">Deal again</button>
+      </div>
+      <p id="trust-message" class="message" role="status"></p>
+
+      <div id="trust-hand">
+        <table class="sees">
+          <thead><tr>
+            <td></td>
+            <th scope="col">Slot 0</th>
+            <th scope="col">Slot 1</th>
+            <th scope="col">Slot 2</th>
+          </tr></thead>
+          <tbody>
+            <tr id="trust-sees-0"><th scope="row">Seat 0 sees</th></tr>
+            <tr id="trust-sees-1"><th scope="row">Seat 1 sees</th></tr>
+            <tr id="trust-sees-dealer"><th scope="row">The dealer sees</th></tr>
+          </tbody>
+        </table>
+        <p>The dealer knows the card that nobody gets: <strong id="trust-undealt"></strong></p>
+        <ol id="trust-bets" class="bets"></ol>
+        <p id="trust-turn" class="control-name"></p>
+        <div id="trust-actions" class="buttons" role="group" aria-labelledby="trust-turn"></div>
+        <p id="trust-result" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">A dealer sees every card, also the card that nobody gets. A dealer can put the deck in any order, and one hand does not show that: an honest shuffle can give the same cards. So with a dealer, you must trust. The Play page shows a deal with no dealer, where nobody has to trust anybody.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Mental_poker" target="_blank" rel="noopener">Mental poker</a> (Wikipedia), and <a href="https://github.com/ImperialBower/pkkuhn-mental" target="_blank" rel="noopener">pkkuhn-mental</a>, the study crate behind this page.</p>
+</section>
+
+<!-- ── Lesson 2 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="lock">
+  <h2><span class="lesson-number">Lesson 2</span> A lock made of numbers</h2>
+
+  <div class="guess" data-right="Yes, with a search">
+    <p class="guess-question" id="lock-question">Take a guess first. You see only my public key. Can you find my secret?</p>
+    <div class="buttons" role="group" aria-labelledby="lock-question">
+      <button type="button">No, never</button>
+      <button type="button">Yes, with a search</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Each player keeps one number secret, and makes a public key from it. Choose a secret. Then search for it, with only the public key.</p>
+      <div class="slider">
+        <div class="slider-head">
+          <label for="lock-secret">Secret</label>
+          <output id="lock-secret-value" class="slider-value" for="lock-secret"></output>
+        </div>
+        <input type="range" id="lock-secret" min="1" max="232" step="1" value="11">
+      </div>
+      <p id="lock-message" class="message" role="status"></p>
+
+      <div id="lock-key">
+        <p class="readout">Public key <span id="lock-public" class="big-number"></span></p>
+        <p id="lock-how"></p>
+        <button type="button" id="lock-search">Search for the secret</button>
+        <ol id="lock-steps" class="steps"></ol>
+        <p id="lock-result" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">To make the public key is easy. To go back is hard. Faster searches than this one exist, but for big numbers nobody knows one that is fast enough on today's computers. Here there are only 232 secrets, so the search always wins, and this lock is not safe. A real lock uses the same idea with much bigger numbers. Then the best search that we know would take longer than the age of the universe.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange" target="_blank" rel="noopener">Diffie–Hellman key exchange</a> and <a href="https://en.wikipedia.org/wiki/Discrete_logarithm" target="_blank" rel="noopener">Discrete logarithm</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 3 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="hide">
+  <h2><span class="lesson-number">Lesson 3</span> Hide a card</h2>
+
+  <div class="guess" data-right="Yes, each one">
+    <p class="guess-question" id="hide-question">Take a guess first. I only move three masked cards, and change nothing else. Can you follow them?</p>
+    <div class="buttons" role="group" aria-labelledby="hide-question">
+      <button type="button">No, they are hidden</button>
+      <button type="button">Yes, each one</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Card 1 is a J, card 2 is a Q and card 3 is a K. Each one is masked with the public key 39: it is hidden in two numbers that everyone sees. Choose a new order. A watcher sees only the numbers, before and after.</p>
+      <div class="choice-row">
+        <span id="hide-order-name" class="control-name">New order</span>
+        <div id="hide-order" class="buttons" role="group" aria-labelledby="hide-order-name"></div>
+      </div>
+      <div class="choice-row">
+        <span id="hide-again-name" class="control-name">Mask again</span>
+        <div id="hide-again" class="buttons" role="group" aria-labelledby="hide-again-name"></div>
+      </div>
+      <p id="hide-message" class="message" role="status"></p>
+
+      <div id="hide-cards">
+        <p class="masked-row"><span class="control-name">Before</span> <span id="hide-before" class="masked-cards"></span></p>
+        <p class="masked-row"><span class="control-name">After</span> <span id="hide-after" class="masked-cards"></span></p>
+        <p id="hide-watcher" class="result" role="status"></p>
+        <button type="button" id="hide-unmask">Unmask with the secret key</button>
+        <p id="hide-opened" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">A mask hides a card, but the two numbers are a name tag. If the cards only move, the watcher finds each tag again. To mask again changes the numbers and keeps the card inside, so the tags are gone. But the person who moved the cards still knows the order. So on the Play page each player shuffles, and nobody knows the whole order. These numbers are small, so a search like the one in Lesson 2 still opens each card, and can follow it too.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/ElGamal_encryption" target="_blank" rel="noopener">ElGamal encryption</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 4 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="tokens">
+  <h2><span class="lesson-number">Lesson 4</span> Two keys, one lock</h2>
+
+  <div class="guess" data-right="No, I need you">
+    <p class="guess-question" id="tokens-question">Take a guess first. The lock needs two secrets, and I have one of them. Can I open a card alone?</p>
+    <div class="buttons" role="group" aria-labelledby="tokens-question">
+      <button type="button">Yes, one is enough</button>
+      <button type="button">No, I need you</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Each seat keeps a secret and shows a public key. The two public keys multiplied, divided by 467, leave the joint key as the remainder. Each card is masked with the joint key. A token is a number that a seat makes from its secret, for one card only. Turn the tokens on and off.</p>
+      <p class="seat-row"><span class="control-name">Seat 0</span> <span id="tokens-seat-0"></span></p>
+      <p class="seat-row"><span class="control-name">Seat 1</span> <span id="tokens-seat-1"></span></p>
+      <p class="readout">Joint key <span id="tokens-joint" class="big-number"></span></p>
+
+      <div id="tokens-slot-0" class="slot" role="group" aria-labelledby="tokens-slot-name-0">
+        <p><span id="tokens-slot-name-0" class="control-name">Slot 0</span> <span id="tokens-card-0"></span></p>
+        <div class="buttons">
+          <button type="button" aria-pressed="false">Seat 0’s token</button>
+          <button type="button" aria-pressed="false">Seat 1’s token</button>
+        </div>
+        <p id="tokens-answer-0" class="result" role="status"></p>
+      </div>
+
+      <div id="tokens-slot-1" class="slot" role="group" aria-labelledby="tokens-slot-name-1">
+        <p><span id="tokens-slot-name-1" class="control-name">Slot 1</span> <span id="tokens-card-1"></span></p>
+        <div class="buttons">
+          <button type="button" aria-pressed="false">Seat 0’s token</button>
+          <button type="button" aria-pressed="false">Seat 1’s token</button>
+        </div>
+        <p id="tokens-answer-1" class="result" role="status"></p>
+      </div>
+
+      <div id="tokens-slot-2" class="slot">
+        <p><span class="control-name">Slot 2</span> <span id="tokens-card-2"></span></p>
+        <p id="tokens-answer-2" class="result">No seat gives a token. The card stays shut.</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. Here you can open two cards, so you know the third. In a game, each seat sees only its own card. These numbers are small, so a search like the one in Lesson 2 finds the other secret. Then one seat can open every card alone.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Threshold_cryptosystem" target="_blank" rel="noopener">Threshold cryptosystem</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 5 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="prove">
+  <h2><span class="lesson-number">Lesson 5</span> Prove it</h2>
+
+  <div class="guess" data-right="Yes, I go second">
+    <p class="guess-question" id="prove-question">Take a guess first. You show your public key. Then I show mine. Can I cheat?</p>
+    <div class="buttons" role="group" aria-labelledby="prove-question">
+      <button type="button">No, I don’t know your secret</button>
+      <button type="button">Yes, I go second</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Seat 1 waits until seat 0 shows its public key. Then it picks a number, and makes a false key that cancels seat 0's key. The joint key is now a key that seat 1 made alone. Look at what seat 1 can do with no proofs. Then turn proofs on, and ask each seat a question.</p>
+      <p class="seat-row"><span class="control-name">Seat 0</span> <span id="prove-seat-0"></span></p>
+      <p class="seat-row"><span class="control-name">Seat 1</span> <span id="prove-seat-1"></span></p>
+      <div class="choice-row">
+        <span id="prove-proofs-name" class="control-name">Proofs</span>
+        <div id="prove-proofs" class="buttons" role="group" aria-labelledby="prove-proofs-name"></div>
+      </div>
+
+      <div id="prove-off">
+        <p class="readout">Joint key <span id="prove-joint" class="big-number"></span></p>
+        <p><span class="control-name">Masked card</span> <span id="prove-card"></span></p>
+        <p id="prove-opened" class="result" role="status"></p>
+      </div>
+
+      <div id="prove-on" hidden>
+        <div class="slider">
+          <div class="slider-head">
+            <label for="prove-challenge">Challenge</label>
+            <output id="prove-challenge-value" class="slider-value" for="prove-challenge"></output>
+          </div>
+          <input type="range" id="prove-challenge" min="1" max="232" step="1" value="5">
+        </div>
+        <p id="prove-message" class="message" role="status"></p>
+        <div id="prove-answers">
+          <p id="prove-check-0"></p>
+          <p id="prove-check-1" role="status"></p>
+          <p>No joint key is made, so no card is dealt.</p>
+        </div>
+        <button type="button" id="prove-all">Try all 232 challenges</button>
+        <p id="prove-count" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">To prove a key, a seat first shows a number. Then it gets a challenge, and must answer with a number that it makes from the challenge and the secret of its key. Seat 1 knows the secret of the joint key, but not the secret of its own false key, so its answer is wrong each time. A cheater who guesses the challenge before it shows its first number can pass. Here that is 1 chance in 232. With real numbers the chance is almost nothing. In a real proof a seat answers only one challenge for each first number, because two answers give its secret away. Here the first number stays the same, so that you can compare. On the Play page nobody asks. A hash, a number made from the public numbers, is the challenge. These numbers are small, so a search like the one in Lesson 2 finds the secret of the false key. Then seat 1 can prove it.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Proof_of_knowledge" target="_blank" rel="noopener">Proof of knowledge</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 6 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="fair">
+  <h2><span class="lesson-number">Lesson 6</span> Was the shuffle fair?</h2>
+
+  <div class="guess" data-right="Yes, but a proof can catch me">
+    <p class="guess-question" id="fair-question">Take a guess first. I shuffle the masked cards. Can I turn the J into a K, and hide it?</p>
+    <div class="buttons" role="group" aria-labelledby="fair-question">
+      <button type="button">Yes, the masks hide it</button>
+      <button type="button">Yes, but a proof can catch me</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>One seat shuffles three masked cards, and must prove that it only moved them and masked them again. In each round it makes an extra deck, which is one more shuffle of the old deck. Then it gets one of two questions: how does the extra deck come from the old deck, or how does the new deck come from the extra deck? Choose a seat and the number of rounds, and try it.</p>
+      <div class="choice-row">
+        <span id="fair-seat-name" class="control-name">Seat</span>
+        <div id="fair-seat" class="buttons" role="group" aria-labelledby="fair-seat-name"></div>
+      </div>
+      <p class="masked-row"><span class="control-name">Before</span> <span id="fair-before" class="masked-cards"></span></p>
+      <p class="masked-row"><span class="control-name">Inside</span> <span id="fair-inside-before"></span></p>
+      <p class="masked-row"><span class="control-name">After</span> <span id="fair-after" class="masked-cards"></span></p>
+      <p class="masked-row"><span class="control-name">Inside</span> <span id="fair-inside-after"></span></p>
+      <p>This page shows you the cards inside. In a game, the other seat sees only the numbers.</p>
+
+      <div class="slider">
+        <div class="slider-head">
+          <label for="fair-rounds">Rounds</label>
+          <output id="fair-rounds-value" class="slider-value" for="fair-rounds"></output>
+        </div>
+        <input type="range" id="fair-rounds" min="1" max="40" step="1" value="1">
+      </div>
+      <div class="buttons">
+        <button type="button" id="fair-once">Try once</button>
+        <button type="button" id="fair-all">Try 400 times</button>
+      </div>
+      <p id="fair-message" class="message" role="status"></p>
+
+      <ol id="fair-list" class="rounds"></ol>
+      <p id="fair-verdict" class="result" role="status"></p>
+      <p id="fair-count" class="result" role="status"></p>
+    </div>
+  </div>
+
+  <p class="reason">An honest seat can answer both questions. A cheater cannot: if it could, the new deck would be a fair shuffle of the old one. So it prepares for one question, and hopes. One round catches it about half of the time. Each more round halves its chance again. With 40 rounds the chance is about 1 in a trillion. An answer shows only half of the way from the old deck to the new one, so the order of the cards stays secret. On the Play page a hash asks the questions, and each shuffle has 40 rounds. With only a few rounds, a cheater could try in secret until the hash asks what it wants. With enough time, that can beat 40 rounds too, so real systems use stronger proofs. These numbers are small, so a search like the one in Lesson 2 still opens each card, and then shows the order too.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Zero-knowledge_proof" target="_blank" rel="noopener">Zero-knowledge proof</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Read more ────────────────────────────────────────────────────────── -->
+
+<section id="resources" aria-labelledby="resources-title">
+  <h2 id="resources-title">Read more</h2>
+  <ul>
+    <li><a href="https://github.com/ImperialBower/pkkuhn-mental/blob/main/docs/LESSON_PLAN.md" target="_blank" rel="noopener">The lesson plan of pkkuhn-mental</a>. The same steps, for people who write Rust.</li>
+    <li><a href="../kuhn/math.html" target="_blank" rel="noopener">The math behind Kuhn poker</a>. How to play the game well.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Every value comes from Rust, live in your browser. The page is in <a href="https://github.com/ImperialBower/pktoy" target="_blank" rel="noopener">pktoy</a>. The numbers come from <a href="https://github.com/ImperialBower/pkkuhn-mental" target="_blank" rel="noopener">pkkuhn-mental</a>, a study crate, and the rules of the game from <a href="https://github.com/ImperialBower/pkcore" target="_blank" rel="noopener">pkcore</a>.</p>
+  <p>Version <output id="version">loading</output></p>
+</footer>
+
+<script type="module" src="math.js"></script>
+</body>
+</html>

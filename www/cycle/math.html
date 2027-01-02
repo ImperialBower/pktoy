@@ -14,7 +14,7 @@
 <header>
   <p><a href="./">← Back to the game</a></p>
   <h1>The Math Behind the Three-Card Cycle</h1>
-  <p>Rock-paper-scissors with a J, a Q and a K. This small game shows why a good player must be unpredictable, and how a player can measure a mistake. Move the controls and see.</p>
+  <p>Rock-paper-scissors with three cards. This small game shows why a good player must be unpredictable, and how a player can measure a mistake. Move the controls and see.</p>
 </header>
 
 <main>
@@ -22,11 +22,11 @@
 <section class="rules" aria-labelledby="rules-title">
   <h2 id="rules-title">The rules</h2>
   <ul>
-    <li>Each of the two players holds a J, a Q and a K.</li>
+    <li>Each of the two players holds three cards: rock, paper and scissors.</li>
     <li>Both play one card face down. Then both cards are turned up.</li>
-    <li><strong>Q beats J. K beats Q. J beats K.</strong></li>
+    <li><strong>Paper beats rock. Scissors beats paper. Rock beats scissors.</strong></li>
     <li>The loser pays the winner 1 chip. If the cards are equal, nobody pays.</li>
-    <li>In lessons 2 to 5, one win pays more: when J beats K. That is the <strong>prize</strong>.</li>
+    <li>In lessons 2 to 5, one win pays more: when rock beats scissors. That is the <strong>prize</strong>.</li>
   </ul>
 </section>
 
@@ -47,7 +47,7 @@
   <h2><span class="lesson-number">Lesson 1</span> Why be unpredictable?</h2>
 
   <div class="guess" data-right="1/4">
-    <p class="guess-question" id="habit-question">Take a guess first. You play J in half of the rounds, and Q and K in a quarter each. The other player knows this. How many chips can they win from you in an average round?</p>
+    <p class="guess-question" id="habit-question">Take a guess first. You play rock in half of the rounds, and paper and scissors in a quarter each. The other player knows this. How many chips can they win from you in an average round?</p>
     <div class="buttons" role="group" aria-labelledby="habit-question">
       <button type="button">0</button>
       <button type="button">1/4</button>
@@ -72,10 +72,10 @@
 
   <details>
     <summary>Show the algebra</summary>
-    <p>Let <math><mi>j</mi></math>, <math><mi>q</mi></math> and <math><mi>k</mi></math> be your shares of J, Q and K. Each of their cards wins from one of yours and loses to another:</p>
-    <math display="block"><mtext>J earns</mtext><mspace width="0.4em"></mspace><mi>k</mi><mo>−</mo><mi>q</mi></math>
-    <math display="block"><mtext>Q earns</mtext><mspace width="0.4em"></mspace><mi>j</mi><mo>−</mo><mi>k</mi></math>
-    <math display="block"><mtext>K earns</mtext><mspace width="0.4em"></mspace><mi>q</mi><mo>−</mo><mi>j</mi></math>
+    <p>Let <math><mi>r</mi></math>, <math><mi>p</mi></math> and <math><mi>s</mi></math> be your shares of rock, paper and scissors. Each of their cards wins from one of yours and loses to another:</p>
+    <math display="block"><mtext>Rock earns</mtext><mspace width="0.4em"></mspace><mi>s</mi><mo>−</mo><mi>p</mi></math>
+    <math display="block"><mtext>Paper earns</mtext><mspace width="0.4em"></mspace><mi>r</mi><mo>−</mo><mi>s</mi></math>
+    <math display="block"><mtext>Scissors earns</mtext><mspace width="0.4em"></mspace><mi>p</mi><mo>−</mo><mi>r</mi></math>
     <p>Add the three together and you get 0. So if one of them is below 0, another is above 0, and they can use it. You are safe only when all three are 0. Then your shares are equal, and each is 1/3.</p>
   </details>
 
@@ -87,12 +87,12 @@
 <section class="lesson" id="prize">
   <h2><span class="lesson-number">Lesson 2</span> What if one win pays more?</h2>
 
-  <div class="guess" data-right="Q">
-    <p class="guess-question" id="prize-question">Take a guess first. When J beats K, it now wins 2 chips. The other wins still pay 1. Which card should you play most?</p>
+  <div class="guess" data-right="📄 Paper">
+    <p class="guess-question" id="prize-question">Take a guess first. When rock beats scissors, it now wins 2 chips. The other wins still pay 1. Which card should you play most?</p>
     <div class="buttons" role="group" aria-labelledby="prize-question">
-      <button type="button">J</button>
-      <button type="button">Q</button>
-      <button type="button">K</button>
+      <button type="button"><span aria-hidden="true">🪨</span> Rock</button>
+      <button type="button"><span aria-hidden="true">📄</span> Paper</button>
+      <button type="button"><span aria-hidden="true">✂️</span> Scissors</button>
     </div>
     <p class="guess-reply" role="status"></p>
   </div>
@@ -100,7 +100,7 @@
   <div class="toy">
     <p class="toy-status">Loading the toy…</p>
     <div class="toy-body" hidden>
-      <p id="prize-label" class="control-name">When J beats K, it wins</p>
+      <p id="prize-label" class="control-name">When rock beats scissors, it wins</p>
       <div id="prize-choice" class="buttons" role="group" aria-labelledby="prize-label"></div>
       <p class="note">Now find a plan that they cannot beat.</p>
       <div id="prize-plan"></div>
@@ -111,19 +111,19 @@
     </div>
   </div>
 
-  <p class="reason">J is the card that wins the prize, so you may want to play it more. But the other player can see that coming, and Q beats J. K is now a risk, because it can lose the prize. So the best plan is to play Q more, and J and K less. <strong>The bigger the prize, the more you play Q, the card that never wins it.</strong></p>
+  <p class="reason">Rock is the card that wins the prize, so you may want to play it more. But the other player can see that coming, and paper beats rock. Scissors is now a risk, because it can lose the prize. So the best plan is to play paper more, and rock and scissors less. <strong>The bigger the prize, the more you play paper, the card that never wins it.</strong></p>
 
   <details>
     <summary>Show the algebra</summary>
-    <p>Let <math><mi>p</mi></math> be the prize. Against your shares <math><mi>j</mi></math>, <math><mi>q</mi></math> and <math><mi>k</mi></math>:</p>
-    <math display="block"><mtext>J earns</mtext><mspace width="0.4em"></mspace><mi>p</mi><mi>k</mi><mo>−</mo><mi>q</mi></math>
-    <math display="block"><mtext>Q earns</mtext><mspace width="0.4em"></mspace><mi>j</mi><mo>−</mo><mi>k</mi></math>
-    <math display="block"><mtext>K earns</mtext><mspace width="0.4em"></mspace><mi>q</mi><mo>−</mo><mi>p</mi><mi>j</mi></math>
+    <p>Let <math><mi>w</mi></math> be the prize. Against your shares <math><mi>r</mi></math>, <math><mi>p</mi></math> and <math><mi>s</mi></math>:</p>
+    <math display="block"><mtext>Rock earns</mtext><mspace width="0.4em"></mspace><mi>w</mi><mi>s</mi><mo>−</mo><mi>p</mi></math>
+    <math display="block"><mtext>Paper earns</mtext><mspace width="0.4em"></mspace><mi>r</mi><mo>−</mo><mi>s</mi></math>
+    <math display="block"><mtext>Scissors earns</mtext><mspace width="0.4em"></mspace><mi>p</mi><mo>−</mo><mi>w</mi><mi>r</mi></math>
     <p>You want none of them above 0. Read the three lines in turn, and they make a chain:</p>
-    <math display="block"><mi>p</mi><mi>k</mi><mo>≤</mo><mi>q</mi><mo>≤</mo><mi>p</mi><mi>j</mi><mo>≤</mo><mi>p</mi><mi>k</mi></math>
-    <p>It ends where it began, so all of its parts are equal. J and K get the same share, and Q gets <math><mi>p</mi></math> times as much. The three shares add up to 1, so:</p>
-    <math display="block"><mi>j</mi><mo>=</mo><mi>k</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mo>+</mo><mi>p</mi></mrow></mfrac></math>
-    <math display="block"><mi>q</mi><mo>=</mo><mfrac><mi>p</mi><mrow><mn>2</mn><mo>+</mo><mi>p</mi></mrow></mfrac></math>
+    <math display="block"><mi>w</mi><mi>s</mi><mo>≤</mo><mi>p</mi><mo>≤</mo><mi>w</mi><mi>r</mi><mo>≤</mo><mi>w</mi><mi>s</mi></math>
+    <p>It ends where it began, so all of its parts are equal. Rock and scissors get the same share, and paper gets <math><mi>w</mi></math> times as much. The three shares add up to 1, so:</p>
+    <math display="block"><mi>r</mi><mo>=</mo><mi>s</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mo>+</mo><mi>w</mi></mrow></mfrac></math>
+    <math display="block"><mi>p</mi><mo>=</mo><mfrac><mi>w</mi><mrow><mn>2</mn><mo>+</mo><mi>w</mi></mrow></mfrac></math>
     <p>With a prize of 2, that is 1/4, 1/2 and 1/4. With a prize of 3, it is 1/5, 3/5 and 1/5.</p>
   </details>
 
@@ -136,7 +136,7 @@
   <h2><span class="lesson-number">Lesson 3</span> What is regret?</h2>
 
   <div class="guess" data-right="3">
-    <p class="guess-question" id="regret-question">Take a guess first. The prize is 2. You play K, they play J, and you lose 2 chips. How many chips better off would you be with Q?</p>
+    <p class="guess-question" id="regret-question">Take a guess first. The prize is 2. You play scissors, they play rock, and you lose 2 chips. How many chips better off would you be with paper?</p>
     <div class="buttons" role="group" aria-labelledby="regret-question">
       <button type="button">1</button>
       <button type="button">2</button>
@@ -148,7 +148,7 @@
   <div class="toy">
     <p class="toy-status">Loading the toy…</p>
     <div class="toy-body" hidden>
-      <p class="note">The prize is 2. This player has a habit: they play J in half of the rounds, and Q and K in a quarter each.</p>
+      <p class="note">The prize is 2. This player has a habit: they play rock in half of the rounds, and paper and scissors in a quarter each.</p>
       <p id="regret-label" class="control-name">Play a card</p>
       <div id="regret-cards" class="buttons" role="group" aria-labelledby="regret-label"></div>
       <div class="table" aria-hidden="true">
@@ -172,11 +172,11 @@
   <details>
     <summary>Show the working</summary>
     <math display="block"><mtext>regret</mtext><mo>=</mo><mtext>would earn</mtext><mo>−</mo><mtext>did earn</mtext></math>
-    <p>The prize is 2. You play K, they play J, and you earn −2:</p>
+    <p>The prize is 2. You play scissors, they play rock, and you earn −2:</p>
     <ul>
-      <li>J would tie and earn 0. Its regret is 0 − (−2) = 2.</li>
-      <li>Q would win 1. Its regret is 1 − (−2) = 3.</li>
-      <li>K is what you played. Its regret is −2 − (−2) = 0.</li>
+      <li>Rock would tie and earn 0. Its regret is 0 − (−2) = 2.</li>
+      <li>Paper would win 1. Its regret is 1 − (−2) = 3.</li>
+      <li>Scissors is what you played. Its regret is −2 − (−2) = 0.</li>
     </ul>
   </details>
 
@@ -189,7 +189,7 @@
   <h2><span class="lesson-number">Lesson 4</span> How do regrets make a plan?</h2>
 
   <div class="guess" data-right="3 rounds in 5">
-    <p class="guess-question" id="match-question">Take a guess first. After some rounds, your regrets add up to 2 for J, 3 for Q and 0 for K. How often should you play Q in the next rounds?</p>
+    <p class="guess-question" id="match-question">Take a guess first. After some rounds, your regrets add up to 2 for rock, 3 for paper and 0 for scissors. How often should you play paper in the next rounds?</p>
     <div class="buttons" role="group" aria-labelledby="match-question">
       <button type="button">Always</button>
       <button type="button">3 rounds in 5</button>
@@ -201,7 +201,7 @@
   <div class="toy">
     <p class="toy-status">Loading the toy…</p>
     <div class="toy-body" hidden>
-      <p class="note">The prize is 2. This player has a new habit: they play K in half of the rounds, and J and Q in a quarter each. Your plan does not know that. It picks your card by chance, and changes after each round.</p>
+      <p class="note">The prize is 2. This player has a new habit: they play scissors in half of the rounds, and rock and paper in a quarter each. Your plan does not know that. It picks your card by chance, and changes after each round.</p>
       <div id="match-play" class="buttons" role="group" aria-label="Play"></div>
       <div role="status">
         <p id="match-result" class="result"></p>
@@ -218,14 +218,14 @@
 
   <details>
     <summary>Show the working</summary>
-    <p>The regrets add up to 2 for J, 3 for Q and 0 for K.</p>
+    <p>The regrets add up to 2 for rock, 3 for paper and 0 for scissors.</p>
     <ul>
       <li>None is below 0, so each counts as it is. Together they make 2 + 3 + 0 = 5.</li>
-      <li>J gets 2/5 of the next rounds.</li>
-      <li>Q gets 3/5.</li>
-      <li>K gets 0.</li>
+      <li>Rock gets 2/5 of the next rounds.</li>
+      <li>Paper gets 3/5.</li>
+      <li>Scissors gets 0.</li>
     </ul>
-    <p>If the total for K were −4, nothing would change. It would count as 0.</p>
+    <p>If the total for scissors were −4, nothing would change. It would count as 0.</p>
   </details>
 
   <p class="read-more">Read more: <a href="https://hdl.handle.net/10230/525" target="_blank" rel="noopener">A Simple Adaptive Procedure Leading to Correlated Equilibrium</a>. Hart and Mas-Colell. The paper that introduced regret matching, in its free first version from 1996.</p>
@@ -249,13 +249,13 @@
     <p class="toy-status">Loading the toy…</p>
     <div class="toy-body" hidden>
       <p class="note">Two copies of one player learn from each other with the rule of lesson 4. They do not play single rounds. In each step, a copy works out what each card earns on average against the other copy’s plan.</p>
-      <p id="learn-label" class="control-name">When J beats K, it wins</p>
+      <p id="learn-label" class="control-name">When rock beats scissors, it wins</p>
       <div id="learn-prize" class="buttons" role="group" aria-labelledby="learn-label"></div>
       <p id="learn-steps-label" class="control-name">Take steps</p>
       <div id="learn-steps" class="buttons" role="group" aria-labelledby="learn-steps-label"></div>
       <p id="learn-verdict" class="verdict" role="status"></p>
-      <h3>How often it plays Q, of 60 rounds</h3>
-      <svg id="learn-chart" viewBox="0 0 360 200" role="img" aria-label="A line chart of the share of Q after each step. The next plan swings up and down. The average settles near the best plan."></svg>
+      <h3>How often it plays <span aria-hidden="true">📄</span> paper, of 60 rounds</h3>
+      <svg id="learn-chart" viewBox="0 0 360 200" role="img" aria-label="A line chart of the share of paper after each step. The next plan swings up and down. The average settles near the best plan."></svg>
       <p class="legend"><span><i class="key"></i>Next plan</span> <span><i class="key average"></i>Average</span> <span><i class="key target"></i>Best plan</span></p>
       <table>
         <thead><tr><th scope="col">Card</th><th scope="col">Regret so far</th><th scope="col">Next plan</th><th scope="col">Average</th><th scope="col">Best plan</th></tr></thead>
@@ -270,9 +270,9 @@
   <details>
     <summary>Show the first two steps</summary>
     <p>The prize is 2, and both copies start with equal shares.</p>
-    <p><strong>Step 1.</strong> Against equal shares, J earns 1/3, Q earns 0 and K earns −1/3. The plan itself earns 0. So the regrets are 1/3, 0 and −1/3. Only J is above 0, so the next plan is to play J always.</p>
-    <p><strong>Step 2.</strong> The other copy has learned the same thing, and always plays J. Against that, J earns 0, Q earns 1 and K earns −2. The plan earns 0 again. Add these to the regrets, and they become 1/3, 1 and −7/3. J and Q are above 0, and Q has three times as much. So the next plan is 1/4 J and 3/4 Q.</p>
-    <p>The average of the two plans so far, equal shares and always J, is 2/3, 1/6 and 1/6. That is far from the best plan. It takes many steps to even out.</p>
+    <p><strong>Step 1.</strong> Against equal shares, rock earns 1/3, paper earns 0 and scissors earns −1/3. The plan itself earns 0. So the regrets are 1/3, 0 and −1/3. Only rock is above 0, so the next plan is to play rock always.</p>
+    <p><strong>Step 2.</strong> The other copy has learned the same thing, and always plays rock. Against that, rock earns 0, paper earns 1 and scissors earns −2. The plan earns 0 again. Add these to the regrets, and they become 1/3, 1 and −7/3. Rock and paper are above 0, and paper has three times as much. So the next plan is 1/4 rock and 3/4 paper.</p>
+    <p>The average of the two plans so far, equal shares and always rock, is 2/3, 1/6 and 1/6. That is far from the best plan. It takes many steps to even out.</p>
   </details>
 
   <p class="read-more">Read more: <a href="https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html" target="_blank" rel="noopener">Regret Minimization in Games with Incomplete Information</a>. Zinkevich and others, 2007. How the same rule learns a game with many decisions, such as poker.</p>
