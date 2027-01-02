@@ -56,7 +56,7 @@ No `wasm-bindgen`. Each deck, question and verdict is from the kernel: `Shuffle`
     `new` ("show how the new deck comes from the extra deck"). It is the kernel's
     `challenge_bits`.
   - `passed` is `Shuffle::check_round`, and `accepted` is `Shuffle::verify`.
-- `FairWalk::count(seat, rounds) -> CountView`: `{tries, passed}`, for the tries
+- `FairWalk::count(seat, rounds) -> TallyView`: `{tries, passed}`, for the tries
   0 to 399. They are the same tries that `attempt` shows.
 - `rounds` must be 1 to 40, and `number` 0 to 399. If not:
   `MentalError::Malformed`.
@@ -100,7 +100,7 @@ Lesson 6  Was the shuffle fair?
 Take a guess first. I shuffle the masked cards. Can I turn the J into a K, and hide it?
 [ Yes, the masks hide it ]  [ Yes, but a proof can catch me ]
 
-The seat is  [ Honest ]  [ Cheating ]
+Seat  [ Honest ]  [ Cheating ]
 
 Before  (134, 305) (23, 13) (402, 430)     Inside: J Q K
 After   (249, 177) (449, 291) (459, 169)   Inside: K Q K
@@ -109,9 +109,8 @@ Only you see the cards inside. The other seat sees the numbers.
 Rounds  1  o-----------------------------
 [ Try once ]   [ Try 400 times ]
 
-Try 1
-  Round 1. Old to extra: pass
-The shuffle is accepted.
+Round 1. Old to extra: pass
+Try 1: the shuffle is accepted.
 
 With 1 round, the seat passes 210 of 400 times.
 ```
