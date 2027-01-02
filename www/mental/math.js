@@ -4,6 +4,7 @@
 import { $, reveal, setUpGuesses } from '../shared/lesson.js';
 import { setUpHide } from './hide.js';
 import { setUpLock } from './lock.js';
+import { setUpProve } from './prove.js';
 import { setUpTokens } from './tokens.js';
 import { setUpTrust } from './trust.js';
 
@@ -13,6 +14,7 @@ const LESSONS = [
   ['lock', setUpLock, 'KeyTable'],
   ['hide', setUpHide, 'MaskTable'],
   ['tokens', setUpTokens, 'TokenTable'],
+  ['prove', setUpProve, 'ProofTable'],
 ];
 
 /** Says that the toy of one lesson could not load. */

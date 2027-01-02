@@ -184,7 +184,7 @@ test('the warning shows, and each lesson link leads to a lesson', async ({ page 
 
   const lessons = await page.locator(MATH.lesson).evaluateAll(all => all.map(lesson => `#${lesson.id}`));
   const links = await page.locator(MATH.lessonLinks).evaluateAll(all => all.map(link => link.getAttribute('href')));
-  expect(lessons).toHaveLength(4);
+  expect(lessons).toHaveLength(5);
   expect(links.filter(href => href !== '#resources')).toEqual(lessons);
 });
 

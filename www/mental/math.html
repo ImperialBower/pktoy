@@ -36,6 +36,7 @@
     <li><a href="#lock">A lock made of numbers</a></li>
     <li><a href="#hide">Hide a card</a></li>
     <li><a href="#tokens">Two keys, one lock</a></li>
+    <li><a href="#prove">Prove it</a></li>
   </ol>
   <p><a href="#resources">Read more</a></p>
 </nav>
@@ -229,6 +230,62 @@
   <p class="reason">One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. Here you can open two cards, so you know the third. In a game, each seat sees only its own card. These numbers are small, so a search like the one in Lesson 2 finds the other secret. Then one seat can open every card alone.</p>
 
   <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Threshold_cryptosystem" target="_blank" rel="noopener">Threshold cryptosystem</a> (Wikipedia).</p>
+</section>
+
+<!-- ── Lesson 5 ─────────────────────────────────────────────────────────── -->
+
+<section class="lesson" id="prove">
+  <h2><span class="lesson-number">Lesson 5</span> Prove it</h2>
+
+  <div class="guess" data-right="Yes, I go second">
+    <p class="guess-question" id="prove-question">Take a guess first. You show your public key. Then I show mine. Can I cheat?</p>
+    <div class="buttons" role="group" aria-labelledby="prove-question">
+      <button type="button">No, I don’t know your secret</button>
+      <button type="button">Yes, I go second</button>
+    </div>
+    <p class="guess-reply" role="status"></p>
+  </div>
+
+  <div class="toy">
+    <p class="toy-status">Loading the toy…</p>
+    <div class="toy-body" hidden>
+      <p>Seat 1 waits until seat 0 shows its public key. Then it picks a number, and makes a false key that cancels seat 0's key. The joint key is now a key that seat 1 made alone. Look at what seat 1 can do with no proofs. Then turn proofs on, and ask each seat a question.</p>
+      <p class="seat-row"><span class="control-name">Seat 0</span> <span id="prove-seat-0"></span></p>
+      <p class="seat-row"><span class="control-name">Seat 1</span> <span id="prove-seat-1"></span></p>
+      <div class="choice-row">
+        <span id="prove-proofs-name" class="control-name">Proofs</span>
+        <div id="prove-proofs" class="buttons" role="group" aria-labelledby="prove-proofs-name"></div>
+      </div>
+
+      <div id="prove-off">
+        <p class="readout">Joint key <span id="prove-joint" class="big-number"></span></p>
+        <p><span class="control-name">Masked card</span> <span id="prove-card"></span></p>
+        <p id="prove-opened" class="result" role="status"></p>
+      </div>
+
+      <div id="prove-on" hidden>
+        <div class="slider">
+          <div class="slider-head">
+            <label for="prove-challenge">Challenge</label>
+            <output id="prove-challenge-value" class="slider-value" for="prove-challenge"></output>
+          </div>
+          <input type="range" id="prove-challenge" min="1" max="232" step="1" value="5">
+        </div>
+        <p id="prove-message" class="message" role="status"></p>
+        <div id="prove-answers">
+          <p id="prove-check-0"></p>
+          <p id="prove-check-1" role="status"></p>
+          <p>No joint key is made, so no card is dealt.</p>
+        </div>
+        <button type="button" id="prove-all">Try all 232 challenges</button>
+        <p id="prove-count" class="result" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="reason">To prove a key, a seat first shows a number. Then it gets a challenge, and must answer with a number that it makes from the challenge and the secret of its key. Seat 1 knows the secret of the joint key, but not the secret of its own false key, so its answer is wrong each time. A cheater who guesses the challenge before it shows its first number can pass. Here that is 1 chance in 232. With real numbers the chance is almost nothing. In a real proof a seat answers only one challenge for each first number, because two answers give its secret away. Here the first number stays the same, so that you can compare. On the Play page nobody asks. A hash, a number made from the public numbers, is the challenge. These numbers are small, so a search like the one in Lesson 2 finds the secret of the false key. Then seat 1 can prove it.</p>
+
+  <p class="read-more">Read more: <a href="https://en.wikipedia.org/wiki/Proof_of_knowledge" target="_blank" rel="noopener">Proof of knowledge</a> (Wikipedia).</p>
 </section>
 
 <!-- ── Read more ────────────────────────────────────────────────────────── -->

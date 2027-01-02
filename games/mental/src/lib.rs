@@ -5,7 +5,8 @@
 //! [`dealer`] deals a hand with a dealer, to show why a reader wants none.
 //! [`key`] makes a key, and searches for its secret. [`mask`] hides three cards,
 //! moves them, and has a watcher who tries to follow them. [`tokens`] masks
-//! cards with a joint key, and opens one with a token from each seat.
+//! cards with a joint key, and opens one with a token from each seat. [`prove`]
+//! makes a false key, and asks each seat to prove its own key.
 //! This crate only hands them to JavaScript, and `www/mental` only draws them.
 //!
 //! The numbers are a toy. They are not safe. Never use them for real stakes.
@@ -14,6 +15,7 @@ pub mod dealer;
 pub mod hand;
 pub mod key;
 pub mod mask;
+pub mod prove;
 pub mod tokens;
 
 use pkcore::games::kuhn::KuhnAction;
@@ -24,6 +26,7 @@ use dealer::{Dealer, DealerWalk};
 use hand::HandWalk;
 use key::KeyWalk;
 use mask::{MaskWalk, Order};
+use prove::ProofWalk;
 use tokens::TokenWalk;
 
 /// Runs when the page loads the module: a panic in Rust then shows in the
@@ -305,6 +308,82 @@ impl TokenTable {
     }
 }
 
+/// A false key and the proofs that stop it, for the fifth lesson.
+///
+/// It keeps no state. The page sends one challenge each time.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ProofTable;
+
+#[wasm_bindgen]
+impl ProofTable {
+    /// The false key, and the card that it opens, as the JSON of
+    /// [`prove::ForgeView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message if the opened value is no card,
+    /// or if the view cannot be written as JSON.
+    pub fn forge() -> Result<String, JsError> {
+        Self::forge_json().map_err(JsError::from)
+    }
+
+    /// The answers of seat 0 and seat 1 to `challenge`, as the JSON of two
+    /// [`prove::CheckView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if
+    /// `challenge` is not in `1..=`[`ProofWalk::LAST_CHALLENGE`].
+    pub fn ask(challenge: u32) -> Result<String, JsError> {
+        Self::ask_json(challenge).map_err(JsError::from)
+    }
+
+    /// How many of all the challenges each seat passes, as the JSON of
+    /// [`prove::CountView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message if the count cannot be written as
+    /// JSON.
+    pub fn ask_all() -> Result<String, JsError> {
+        Self::ask_all_json().map_err(JsError::from)
+    }
+}
+
+impl ProofTable {
+    /// [`ProofTable::forge`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`ProofWalk::forge`]. A view that cannot be written as JSON gives
+    /// [`MentalError::Malformed`].
+    fn forge_json() -> Result<String, MentalError> {
+        serde_json::to_string(&ProofWalk::forge()?).map_err(|_| MentalError::Malformed)
+    }
+
+    /// [`ProofTable::ask`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`ProofWalk::ask`]. A view that cannot be written as JSON gives
+    /// [`MentalError::Malformed`].
+    fn ask_json(challenge: u32) -> Result<String, MentalError> {
+        let checks = ProofWalk::ask(u64::from(challenge))?;
+        serde_json::to_string(&checks).map_err(|_| MentalError::Malformed)
+    }
+
+    /// [`ProofTable::ask_all`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`ProofWalk::ask_all`]. A view that cannot be written as JSON gives
+    /// [`MentalError::Malformed`].
+    fn ask_all_json() -> Result<String, MentalError> {
+        serde_json::to_string(&ProofWalk::ask_all()?).map_err(|_| MentalError::Malformed)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -528,6 +607,45 @@ mod tests {
         assert_eq!(
             TokenTable::open_json(2, true, true),
             Err(MentalError::Malformed)
+        );
+    }
+
+    #[test]
+    fn proof_table_is_debug() {
+        assert_eq!(format!("{ProofTable:?}"), "ProofTable");
+    }
+
+    #[test]
+    fn proof_table_forge_json_opens_the_king() {
+        let json: serde_json::Value =
+            serde_json::from_str(&ProofTable::forge_json().unwrap()).unwrap();
+
+        assert_eq!(json["joint"], 177);
+        assert_eq!(json["card"], "K");
+    }
+
+    #[test]
+    fn proof_table_ask_json_refuses_the_false_key() {
+        let json: serde_json::Value =
+            serde_json::from_str(&ProofTable::ask_json(5).unwrap()).unwrap();
+
+        assert_eq!(json[0]["accepted"], true);
+        assert_eq!(json[1]["accepted"], false);
+    }
+
+    #[test]
+    fn proof_table_ask_json_0_is_malformed() {
+        assert_eq!(ProofTable::ask_json(0), Err(MentalError::Malformed));
+    }
+
+    #[test]
+    fn proof_table_ask_all_json_has_the_counts() {
+        let json: serde_json::Value =
+            serde_json::from_str(&ProofTable::ask_all_json().unwrap()).unwrap();
+
+        assert_eq!(
+            json,
+            serde_json::json!({ "asked": 232, "passed": [232, 0] })
         );
     }
 }

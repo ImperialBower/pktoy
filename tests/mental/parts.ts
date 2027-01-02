@@ -191,3 +191,48 @@ export const TOKENS_TEXT = {
   rightGuess: 'No, I need you',
   wrongGuess: 'Yes, one is enough',
 } as const;
+
+/** The parts of Lesson 5, on the lessons page. */
+export const PROVE = {
+  /** "Loading…", or why the toy could not load. */
+  status: '#prove .toy-status',
+  /** All of the toy that needs the WebAssembly. Hidden until it loads. */
+  body: '#prove .toy-body',
+  /** Words that stay with no WebAssembly. */
+  reason: '#prove .reason',
+  guess: '#prove .guess button',
+  guessReply: '#prove .guess-reply',
+  /** Seat 0's keys, and the false key of seat 1. */
+  seats: ['#prove-seat-0', '#prove-seat-1'],
+  /** Two buttons: "Off" and "On". */
+  proofs: '#prove-proofs button',
+  /** The joint key and the opened card. Hidden with proofs on. */
+  off: '#prove-off',
+  joint: '#prove-joint',
+  masked: '#prove .masked',
+  /** What seat 1 opens alone. */
+  opened: '#prove-opened',
+  /** The challenge and the answers. Hidden with proofs off. */
+  on: '#prove-on',
+  /** The slider, and the number it is on. */
+  challenge: '#prove-challenge',
+  challengeValue: '#prove-challenge-value',
+  /** An error from Rust. */
+  message: '#prove-message',
+  /** Both checks. Hidden on an error. */
+  answers: '#prove-answers',
+  /** The check of seat 0, then of seat 1. */
+  checks: ['#prove-check-0', '#prove-check-1'],
+  /** Asks each challenge, and the count that it gives. */
+  all: '#prove-all',
+  count: '#prove-count',
+} as const;
+
+/** Words Lesson 5 must use as they are here. */
+export const PROVE_TEXT = {
+  opened: 'Seat 1 opens it alone with 11. That gives 64, the K.',
+  noJoint: 'No joint key is made, so no card is dealt.',
+  count: 'Seat 0 passes 232 of 232. Seat 1 passes 0 of 232.',
+  rightGuess: 'Yes, I go second',
+  wrongGuess: 'No, I don’t know your secret',
+} as const;

@@ -13,12 +13,12 @@
 - D-3 Lesson 2, A lock made of numbers: done 2026-12-31
 - D-4 Lesson 3, Hide a card: done 2026-12-31
 - D-5 Lesson 4, Two keys, one lock: done 2026-12-31
-- D-6 Lesson 5, Prove it: design and [plan](docs/superpowers/plans/2027-01-01-kuhn-with-no-dealer-lesson-5.md) done, not built
+- D-6 Lesson 5, Prove it: built, not marked as done yet
 - D-7 Lesson 6, Was the shuffle fair?: todo
 
 ## EPICs / Features
 
-- [ ] **Kuhn with no dealer: Lessons 5 and 6** (`D-6`, `D-7`) — Lesson 5 has a design and a plan. Lesson 6 has none. The page they go on is there: `www/mental/math.html`, with Lessons 1 to 4.
+- [ ] **Kuhn with no dealer: Lesson 6** (`D-7`) — It has no design yet. The page they go on is there: `www/mental/math.html`, with Lessons 1 to 5.
 - [ ] **EPIC-160: The Three-Card Cycle** — In progress. ([EPIC-160](docs/EPIC-160_The_Three_Card_Cycle.md))
   - **5c:** someone who knows no maths reads the lessons. This needs a person.
   - **5b:** the box is open, but the links are already in `www/kuhn/math.html` and `www/leduc/math.html`.

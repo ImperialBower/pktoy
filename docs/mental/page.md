@@ -60,3 +60,11 @@ it is here. Browser tests check that, so change both together. A test reads one
 > Each seat keeps a secret and shows a public key. The two public keys multiplied, divided by 467, leave the joint key as the remainder. Each card is masked with the joint key. A token is a number that a seat makes from its secret, for one card only. Turn the tokens on and off.
 
 > One token takes off only half of the lock, and what is left looks like any other number. So no seat can open a card alone. To deal you a card in private, the other seat sends its token, and you add your own and tell nobody. The math does not keep slot 2 shut: two tokens would open it. It stays shut because each seat can refuse. Here you can open two cards, so you know the third. In a game, each seat sees only its own card. These numbers are small, so a search like the one in Lesson 2 finds the other secret. Then one seat can open every card alone.
+
+### Lesson 5: Prove it
+
+> Take a guess first. You show your public key. Then I show mine. Can I cheat?
+
+> Seat 1 waits until seat 0 shows its public key. Then it picks a number, and makes a false key that cancels seat 0's key. The joint key is now a key that seat 1 made alone. Look at what seat 1 can do with no proofs. Then turn proofs on, and ask each seat a question.
+
+> To prove a key, a seat first shows a number. Then it gets a challenge, and must answer with a number that it makes from the challenge and the secret of its key. Seat 1 knows the secret of the joint key, but not the secret of its own false key, so its answer is wrong each time. A cheater who guesses the challenge before it shows its first number can pass. Here that is 1 chance in 232. With real numbers the chance is almost nothing. In a real proof a seat answers only one challenge for each first number, because two answers give its secret away. Here the first number stays the same, so that you can compare. On the Play page nobody asks. A hash, a number made from the public numbers, is the challenge. These numbers are small, so a search like the one in Lesson 2 finds the secret of the false key. Then seat 1 can prove it.
