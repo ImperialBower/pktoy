@@ -1,8 +1,8 @@
 # Technical Debt
 
-> **Moved 28 December 2026** from `pktoy-leduc` to `pktoy`. The text below keeps
-> the old paths: `src/` is now `games/leduc/src/`, `www/` is `www/leduc/`,
-> `tests/` is `tests/leduc/`.
+> **Moved 28 December 2026.** This list was `pktoy-leduc`'s before it came to
+> `pktoy`. The text below keeps the old paths: `src/` is now
+> `games/leduc/src/`, `www/` is `www/leduc/`, `tests/` is `tests/leduc/`.
 > Four findings about the deploy were settled by the move and are gone from
 > this list. The release script stayed behind: it was never in git, and the
 > Pages workflow makes the releases here.
