@@ -6,7 +6,7 @@
 
 **Architecture:** `games/mental/src/prove.rs` asks the kernel for the false key, the masked King and each proof. The shim gets `ProofTable`. The page gets Lesson 5 in the form of Lessons 2 to 4.
 
-**Tech Stack:** Rust 1.100.1, `pkkuhn-mental` at `fb5ef6d` (`solutions` on), pkcore 0.30.0, wasm-bindgen, plain HTML/CSS/JS modules, Playwright.
+**Tech Stack:** Rust 1.100.1, `pkkuhn-mental` at `a915bec` (`solutions` on), pkcore 0.31.0, wasm-bindgen, plain HTML/CSS/JS modules, Playwright.
 
 **Spec:** `docs/superpowers/specs/2026-12-31-kuhn-with-no-dealer-lesson-5-design.md`. Read it first. This plan serves **D-6** of `docs/GOALS.md`.
 

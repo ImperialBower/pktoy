@@ -80,7 +80,7 @@ The mask and the two nonces are three draws of `ToyRng::seeded(2026)`.
 | 232 | 23, 162, 276 = 276 | 402, 141, 121 ≠ 49 |
 | All 232 | 232 pass | 0 pass |
 
-These come from the kernel, at `fb5ef6d`. A challenge of 0 or 233 passes the
+These come from the kernel, at `a915bec`. A challenge of 0 or 233 passes the
 false key, because it asks nothing. So `ask` must refuse both.
 
 ### The shim: `games/mental/src/lib.rs`

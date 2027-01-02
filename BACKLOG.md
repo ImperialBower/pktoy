@@ -25,13 +25,10 @@
   - **5d:** update the Status table and pkdocs.
 - [ ] **EPIC-WEB-05: Learn the Math** — Built, but exit criterion 5 is open: a person who knows only the rules reads lessons 1 to 4. ([EPIC-WEB-05](docs/EPIC-WEB-05_Learn_The_Math.md))
 - [ ] **EPIC-170: Four Ways to Walk the Tree** — Planned, two steps done (0a, 0b). ([EPIC-170](docs/EPIC-170_Four_Ways_To_Walk.md))
-  - **Not blocked now:** step 0a is done. pkcore 0.30.0 has EPIC-141, and this repository pins it.
+  - **Not blocked now:** step 0a is done. pkcore has EPIC-141 since 0.29.0, and this repository pins 0.31.0.
   - **Can start now:** step 0c, add the `leduc-walks` Playwright project.
-  - **Deferred, but not blocked by pkcore now:** the race on a longer deck. pkcore 0.31.0 has EPIC-140. Its `LadderGame` can play Leduc's rules with 13 ranks (`LadderRules::leduc().with_ranks(13)`). Two things are left: move the pin to 0.31.0, and choose recorded runs or a smaller budget, because 10⁹ states is too many for a browser.
-- [ ] **Move to pkcore 0.31.0** — Not urgent. 0.31.0 only adds code; the Kuhn and Leduc games did not change. No open lesson needs it. The race on a longer deck does.
-  - **First:** `pkkuhn-mental`. Its `pkcore = "0.30"` does not accept 0.31. Change it, test, push.
-  - **Then:** `Cargo.toml` here, and the `rev` in `games/mental/Cargo.toml`, in one commit.
-- [ ] 🤖 **A "change the rules" page** — The reader turns one dial (ranks, copies, board card, bet sizes, raise cap) and sees how hard the game is to solve. pkcore 0.31.0 has the parts: `LadderGame`, `GameSize`, `Matchup`, `Solvability`. Its [first results](https://github.com/ImperialBower/pkcore/blob/main/docs/EPIC-140_RESULTS.md) say that the board card and the raise cap make a game costly, and more ranks do not. Needs the move to 0.31.0 and an EPIC.
+  - **Deferred, but not blocked by pkcore now:** the race on a longer deck. pkcore 0.31.0 has EPIC-140. Its `LadderGame` can play Leduc's rules with 13 ranks (`LadderRules::leduc().with_ranks(13)`). One choice is left: recorded runs or a smaller budget, because 10⁹ states is too many for a browser.
+- [ ] 🤖 **A "change the rules" page** — The reader turns one dial (ranks, copies, board card, bet sizes, raise cap) and sees how hard the game is to solve. pkcore 0.31.0 has the parts: `LadderGame`, `GameSize`, `Matchup`, `Solvability`. Its [first results](https://github.com/ImperialBower/pkcore/blob/main/docs/EPIC-140_RESULTS.md) say that the board card and the raise cap make a game costly, and more ranks do not. Needs an EPIC.
 
 ## GitHub issues
 
@@ -54,6 +51,6 @@ None open. PR [#3](https://github.com/ImperialBower/pktoy/pull/3) (`mental-goal`
 ## Notes
 
 - The move into this repository is finished: the old repositories are archived and their addresses redirect. [pktoy-move-plan.md](docs/pktoy-move-plan.md) still says "In progress", and its boxes are open.
-- This repository and `pkkuhn-mental` both use pkcore 0.30. Move them together, or `games/mental` does not compile.
+- This repository and `pkkuhn-mental` both use pkcore 0.31. Move them together, or `games/mental` does not compile.
 - The Kuhn half of the lab specs is open in bower, `docs/EPIC-31_Lab_Specs.md`. It is not tracked here.
 - The open checkboxes in `docs/kuhn/deconstruct/` and `docs/leduc/deconstruct/` are steps for someone who rebuilds the app. They are not work for this repository.

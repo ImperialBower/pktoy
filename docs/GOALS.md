@@ -28,7 +28,7 @@ P = 467, Q = 233, G = 4.
 Top row = top priority. Status is `todo`, `doing`, or `done <YYYY-MM-DD>`.
 
 The D-1 numbers are from `cargo run --example kuhn_hand --features solutions`
-in pkkuhn-mental at `fb5ef6d`, not from a browser. If the pin moves, or the
+in pkkuhn-mental at `a915bec`, not from a browser. If the pin moves, or the
 browser gives other numbers, measure again.
 
 ## Not now
@@ -45,4 +45,4 @@ browser gives other numbers, measure again.
 - The folder and URL name is `mental`. The title is "Kuhn with no dealer".
 - Six lessons, not seven. Fiat–Shamir (module 6) is a part of Lesson 5. Module 8 is the Play page.
 - pktoy takes pkkuhn-mental as a git dependency at a fixed commit, with `solutions` on.
-- pkkuhn-mental is on pkcore 0.30 from `fb5ef6d`, so the page carries one pkcore.
+- pkkuhn-mental is on pkcore 0.31 from `a915bec`, so the page carries one pkcore.

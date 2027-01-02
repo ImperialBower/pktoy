@@ -236,9 +236,9 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkcore"
-version = "0.30.0"
+version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7051c2b3268b0f5c120a2e95da7a8f80f63e22622047e5dd879707fd0ed38e14"
+checksum = "3a1c8915e569b087e479b0a87d1917a0dedf45ba26bbf285c6803fed5099f931"
 dependencies = [
  "bitvec",
  "cardpack",
@@ -259,7 +259,7 @@ dependencies = [
 [[package]]
 name = "pkkuhn-mental"
 version = "0.1.0"
-source = "git+https://github.com/ImperialBower/pkkuhn-mental?rev=fb5ef6d9e0b2d4dfd77efdc04b47f963cc0cd1fc#fb5ef6d9e0b2d4dfd77efdc04b47f963cc0cd1fc"
+source = "git+https://github.com/ImperialBower/pkkuhn-mental?rev=a915becfdb10aba52b0898a1f805f49e5689fc99#a915becfdb10aba52b0898a1f805f49e5689fc99"
 dependencies = [
  "pkcore",
  "rand_core 0.6.4",

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2027-01-01
+* **Update**: pkcore is at 0.31.0, and `pkkuhn-mental` at `a915bec`, which uses the same one. 0.31.0 only adds code for us: `LadderGame`, a small game whose rules are dials (Leduc's rules with 13 ranks, for example), and measures of how hard a game is to solve. No code and no number on a page changed.
 * **Update**: pkcore is at 0.30.0, and `pkkuhn-mental` at `fb5ef6d`, which uses the same one. The two must move together: with two pkcores, `games/mental` does not compile, because each has its own `KuhnCard`. Move and push `pkkuhn-mental` first, then its `rev` in `games/mental/Cargo.toml`. No code and no number on a page changed.
 
 ## 2026-12-31

@@ -35,7 +35,7 @@
   moves each control and reads the result.
 - **Status:** Planned, and ready to start. pkcore EPIC-141, which adds three of
   the five solvers and the record of what a walk entered, came in 0.29.0. This
-  repository pins 0.30.0.
+  repository pins 0.31.0.
 
 ---
 
@@ -106,8 +106,8 @@ that costs in two units, and why the cost unit changes on the way to hold'em.
 - No CFR+, Linear CFR or DCFR on this page. They are the other axis, and
   lesson 7 has CFR+.
 - No vector walk and no hold'em. Lesson 6 points at them.
-- No bigger deck. pkcore has no game with more ranks until EPIC-140. When it
-  has one, the race on 13 ranks is the lesson to add: see Deferred.
+- No bigger deck. pkcore 0.31.0 has a game with more ranks (EPIC-140,
+  `LadderGame`). The race on 13 ranks is the lesson to add later: see Deferred.
 - No shared widgets from bowery. EPIC-111 is not built, so the page draws its
   own map and chart.
 
@@ -407,7 +407,8 @@ freezes. It sends one line of the chart at a time.
 - **The race on a longer deck.** A dial for the number of ranks under lesson
   5's chart. Measured in the crate: with 3 ranks plain CFR leads from 10⁷
   states; with 13 it is behind all three methods that deal one hand at 10⁹.
-  It needs pkcore EPIC-140's game, and 10⁹ states is too many for a browser,
+  pkcore 0.31.0 has the game for it: `LadderGame` with
+  `LadderRules::leduc().with_ranks(13)`. 10⁹ states is too many for a browser,
   so the lesson would show recorded runs or a smaller budget.
 - **A game on which *turn one card* is first.** None is known. One public
   card and 13 ranks is not enough.
