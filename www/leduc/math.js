@@ -6,10 +6,8 @@ import {
   $, CARD_CLASS, CARDS, chips, choices, el, fraction, lineChart, list,
   placeOnChart, read, reveal, SAME, setUpGuesses,
 } from '../shared/lesson.js';
-import { CARD_NAME, fill, many, number, SPOTS } from './shared.js';
+import { CARD_NAME, fill, many, number, PUBLISHED_VALUE, SPOTS } from './shared.js';
 
-// Lanctot et al. 2017, for P0. The reading list has the link.
-const PUBLISHED_VALUE = -0.085606;
 // The page trains one plan for lessons 4 to 6, and keeps it at these stages.
 const STAGES = [10, 100, 1000];
 // After each of these steps, lesson 5 gets the two numbers that close in on the value.

@@ -558,11 +558,11 @@
 
 <script type="module">
 import init, { AppInfo, LeducOpponent, LeducTable } from './pkg/pktoy_leduc.js';
+import { $, CARD_CLASS, read, svg } from '../shared/lesson.js';
+import { PUBLISHED_VALUE } from './shared.js';
 
 const THINK_MS = 700;
 const REVEAL_MS = 500;
-// Lanctot et al. 2017, for player 0. The README has the link.
-const PUBLISHED_VALUE = -0.085606;
 const TRAINED_POINTS = [10, 100, 400];
 const RULES_SEEN = 'pktoy-leduc:rules-seen';
 
@@ -587,8 +587,6 @@ for (const point of TRAINED_POINTS) {
   };
 }
 
-const $ = id => document.getElementById(id);
-
 // ── State ─────────────────────────────────────────────────────────────────────
 
 let rules = null;
@@ -606,20 +604,13 @@ let curve = [];          // { iteration, gap } for each step of the training run
 
 // ── Talking to pkcore ─────────────────────────────────────────────────────────
 
-/** Parses an answer. An error goes to the status line. */
-function read(json) {
-  const answer = JSON.parse(json);
-  if (answer.error) throw new Error(answer.error);
-  return answer;
-}
-
 function opponentFor(name) {
   built[name] ??= OPPONENTS[name].build();
   return built[name];
 }
 
 function exploitability(strategy) {
-  if (!gaps.has(strategy)) gaps.set(strategy, read(strategy.nash_gap()).exploitability);
+  if (!gaps.has(strategy)) gaps.set(strategy, read(strategy.nash_gap(), 'LeducOpponent.nash_gap').exploitability);
   return gaps.get(strategy);
 }
 
@@ -648,8 +639,6 @@ function later(ms, step) {
 }
 
 // ── Drawing ───────────────────────────────────────────────────────────────────
-
-const CARD_CLASS = { J: 'jack', Q: 'queen', K: 'king' };
 
 function drawCard(el, rank, hidden) {
   if (el.dataset.rank === rank && el.dataset.hidden === String(hidden)) return;
@@ -750,7 +739,7 @@ function renderHint() {
   const name = mostTrained();
   $('hint-panel').hidden = !name;
   if (!name) return;
-  const { probabilities } = read(built[name].probabilities(hand.private, hand.public, hand.history));
+  const { probabilities } = read(built[name].probabilities(hand.private, hand.public, hand.history), 'LeducOpponent.probabilities');
   $('hint-rows').replaceChildren(...probRows(probabilities));
   $('hint-gap').textContent = OPPONENTS[name].label + '. ' + gapText(built[name]);
 }
@@ -797,7 +786,7 @@ function renderGrid() {
   const handIsHere = myTurn && hand.public === publicCard && (!publicCard || first === line);
   const bettingNow = publicCard ? second : first;
 
-  const spots = read(strategy.grid(publicCard, line));
+  const spots = read(strategy.grid(publicCard, line), 'LeducOpponent.grid');
   const rows = [];
   const cards = document.createElement('tr');
   for (const { card } of spots[0].cells) {
@@ -831,13 +820,6 @@ const plotY = gap => {
   const power = Math.min(PLOT.high, Math.max(PLOT.low, Math.log10(gap)));
   return PLOT.top + ((PLOT.high - power) / (PLOT.high - PLOT.low)) * (PLOT.bottom - PLOT.top);
 };
-
-function svg(name, attributes, text = '') {
-  const el = document.createElementNS('http://www.w3.org/2000/svg', name);
-  for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
-  el.textContent = text;
-  return el;
-}
 
 function renderChart(hovered) {
   const parts = [];
@@ -978,7 +960,7 @@ function startHand() {
   $('hint-panel').hidden = true;
   handOpponentName = $('opponent').value;
   handOpponent = opponentFor(handOpponentName);
-  hand = read(LeducTable.deal(Math.random()));
+  hand = read(LeducTable.deal(Math.random()), 'LeducTable.deal');
   describeOpponent();
   next('');
 }
@@ -992,7 +974,7 @@ function next(said) {
     $('action-area').replaceChildren();
     setStatus(said + 'The public card is next.');
     later(REVEAL_MS, () => {
-      hand = read(LeducTable.reveal(hand.private, hand.history, Math.random()));
+      hand = read(LeducTable.reveal(hand.private, hand.history, Math.random()), 'LeducTable.reveal');
       next('The public card is ' + hand.public + '. ');
     });
   } else if (hand.turn === 'player' + me) {
@@ -1006,7 +988,7 @@ function next(said) {
 }
 
 function play(action) {
-  hand = read(LeducTable.apply(hand.private, hand.public, hand.history, action));
+  hand = read(LeducTable.apply(hand.private, hand.public, hand.history, action), 'LeducTable.apply');
 }
 
 function myAction(action) {
@@ -1017,7 +999,7 @@ function myAction(action) {
 }
 
 function opponentAction() {
-  const choice = read(handOpponent.act(hand.private, hand.public, hand.history, Math.random()));
+  const choice = read(handOpponent.act(hand.private, hand.public, hand.history, Math.random()), 'LeducOpponent.act');
   renderAiPanel(choice.probabilities);
   play(choice.action);
   next('Opponent: ' + choice.action + '. ');
@@ -1093,11 +1075,11 @@ function showRules() {
 async function boot() {
   try {
     await init();
-    rules = read(LeducTable.rules());
+    rules = read(LeducTable.rules(), 'LeducTable.rules');
     $('app-version').textContent = ' v' + AppInfo.version();
     showRules();
     $('opponent').replaceChildren(...Object.keys(OPPONENTS).map(name => new Option('', name)));
-    $('grid-line').replaceChildren(...read(LeducTable.round_one_lines()).map(line =>
+    $('grid-line').replaceChildren(...read(LeducTable.round_one_lines(), 'LeducTable.round_one_lines').map(line =>
       new Option(line.replaceAll(',', ', '), line)));
     renderTraining('');
     renderChart();

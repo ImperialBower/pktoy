@@ -19,7 +19,7 @@ if this list and `parts.ts` name different parts.
 |---|---|
 | `title` | The lab's heading |
 | `subtitle` | The line with the links to both repositories |
-| `version` | The version, such as ` v0.3.0` |
+| `version` | The version, such as ` v0.3.0`. For this repository's own page, it is the one in `Cargo.toml` |
 | `rules` | The rules panel. It has the attribute `open` when it is open |
 | `seat-p1` | Chooses the P1 seat |
 | `wins` | Hands I won |

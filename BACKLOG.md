@@ -27,12 +27,7 @@ None open. No open pull requests.
 
 ## 🤖 Tech debt
 
-4 suggestions in [docs/TECHNICAL_DEBT.md](docs/TECHNICAL_DEBT.md):
-
-- [ ] 🤖 No `--locked` on Cargo commands (`Makefile:23`)
-- [ ] 🤖 The Leduc version test checks only the shape (`tests/leduc/game.spec.ts:157`)
-- [ ] 🤖 `LAB_DRIVER` also replaces the `embedded` driver (`tests/leduc/lab.ts:60`)
-- [ ] 🤖 The Leduc trainer copies shared helpers (`www/leduc/index.html:565`). The old goal parked this. It is free to start now.
+None open. The four suggestions in [docs/TECHNICAL_DEBT.md](docs/TECHNICAL_DEBT.md) were fixed on 2027-01-02. The cycle and "Kuhn with no dealer" have had no review.
 
 ## Notes
 

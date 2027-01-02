@@ -154,7 +154,7 @@ test('no console errors on load', async ({ page, lab }) => {
   page.on('pageerror', error => errors.push(error.message));
   await lab.random([0.5]);
   await lab.open();
-  await expect(lab.part('version')).toHaveText(/^ v\d+\.\d+\.\d+$/);
+  await expect(lab.part('version')).toHaveText(lab.version);
   expect(errors).toEqual([]);
 });
 

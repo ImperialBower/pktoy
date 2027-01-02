@@ -16,7 +16,8 @@ timestamp: '2026-12-28T01:07:33Z'
   (`TEST_COUNTS` in the Makefile), then runs the browser tests against that
   build. `tests/serve.py` serves them: Python's own server lets 5 connections
   wait, and a refused script made a page never get ready.
-- `lint` checks the format, clippy, the dependency policy, and that no thread
+- `lint` first checks, in CI only, that `Cargo.lock` agrees with `Cargo.toml`.
+  It must be first: a build updates an old lock file without a word. Then it checks the format, clippy, the dependency policy, and that no thread
   pool is in the browser build.
 - `security-scan` runs betterleaks first, then cargo-audit, cargo-deny and npm
   audit. A found secret or a missing betterleaks fails it. `security.yaml` runs

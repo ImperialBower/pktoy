@@ -32,6 +32,9 @@ test-count: node_modules/.package-lock.json ## check that every browser test is 
 		echo "OK: $$project has $$found tests"; \
 	done
 lint: ## format check, clippy at pedantic, supply-chain policy, no threads in the browser build
+	@# First, because a build brings an old Cargo.lock up to date without a word.
+	@# CI must stop instead, and it runs lint before anything else.
+	cargo metadata $(if $(CI),--locked) --format-version 1 >/dev/null
 	cargo fmt --check
 	cargo clippy --workspace --all-targets -- -D warnings
 	cargo deny check

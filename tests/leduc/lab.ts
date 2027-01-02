@@ -6,6 +6,7 @@
  */
 
 import { expect, test as base, type FrameLocator, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'fs';
 import path from 'path';
 import { PARTS, type PartName } from './parts';
 
@@ -56,14 +57,28 @@ export const embeddedDriver: Driver = {
 
 const DRIVERS = { page: pageDriver, embedded: embeddedDriver };
 
-/** `LAB_DRIVER` names a module whose default export is a `Driver`. */
+/** `LAB_DRIVER` names a module whose default export is a `Driver`. It is for `page` only. */
 function driverFor(name: keyof typeof DRIVERS): Driver {
-  const custom = process.env.LAB_DRIVER;
+  const custom = name === 'page' && process.env.LAB_DRIVER;
   return custom ? require(path.resolve(custom)).default : DRIVERS[name];
 }
 
+/** What `version` must say. Another lab has a version of its own, so only its shape is known. */
+function versionFor(name: keyof typeof DRIVERS): string | RegExp {
+  if (name === 'page' && (process.env.LAB_URL || process.env.LAB_DRIVER)) return /^ v\d+\.\d+\.\d+$/;
+  const cargo = readFileSync(path.join(__dirname, '../../Cargo.toml'), 'utf8');
+  const version = cargo.match(/^\[workspace\.package\]\nversion = "([^"]+)"/m)?.[1];
+  if (!version) throw new Error('Cargo.toml has no workspace version');
+  return ` v${version}`;
+}
+
 export class Lab {
-  constructor(private readonly page: Page, private readonly driver: Driver) {}
+  constructor(
+    private readonly page: Page,
+    private readonly driver: Driver,
+    /** What the part `version` must say. */
+    readonly version: string | RegExp,
+  ) {}
 
   /** Opens the lab, or opens it again as a returning visitor. */
   async open(): Promise<void> {
@@ -131,5 +146,5 @@ export interface LabOptions {
 
 export const test = base.extend<LabOptions & { lab: Lab }>({
   target: ['page', { option: true }],
-  lab: async ({ page, target }, use) => { await use(new Lab(page, driverFor(target))); },
+  lab: async ({ page, target }, use) => { await use(new Lab(page, driverFor(target), versionFor(target))); },
 });

@@ -1,8 +1,10 @@
-// What the two lesson pages of Leduc share. Helpers that other games use too
+// What Leduc's pages share. Helpers that other games use too
 // are in ../shared/lesson.js.
 
 import { count } from '../shared/lesson.js';
 
+// What perfect play is worth to P0: Lanctot et al. 2017. The README has the link.
+export const PUBLISHED_VALUE = -0.085606;
 export const CARD_NAME = { J: 'Jack', Q: 'Queen', K: 'King' };
 // The six moments of one betting round when a player must choose.
 export const SPOTS = [
