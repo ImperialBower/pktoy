@@ -104,7 +104,7 @@ Seat  [ Honest ]  [ Cheating ]
 
 Before  (134, 305) (23, 13) (402, 430)     Inside: J Q K
 After   (249, 177) (449, 291) (459, 169)   Inside: K Q K
-Only you see the cards inside. The other seat sees the numbers.
+This page shows you the cards inside. In a game, the other seat sees only the numbers.
 
 Rounds  1  o-----------------------------
 [ Try once ]   [ Try 400 times ]
@@ -139,7 +139,7 @@ Words, for `docs/mental/page.md`:
 
 > One seat shuffles three masked cards, and must prove that it only moved them and masked them again. In each round it makes an extra deck, which is one more shuffle of the old deck. Then it gets one of two questions: how does the extra deck come from the old deck, or how does the new deck come from the extra deck? Choose a seat and the number of rounds, and try it.
 
-> An honest seat can answer both questions. A cheater cannot: if it could, the new deck would be a fair shuffle of the old one. So it prepares for one question, and hopes. One round catches it about half of the time. Each more round halves its chance again. With 40 rounds the chance is about 1 in a trillion. An answer shows only half of the way from the old deck to the new one, so the order of the cards stays secret. On the Play page a hash asks the questions, and each shuffle has 40 rounds. With only a few rounds, a cheater could try in secret until the hash asks what it wants. These numbers are small, so a search like the one in Lesson 2 still opens each card.
+> An honest seat can answer both questions. A cheater cannot: if it could, the new deck would be a fair shuffle of the old one. So it prepares for one question, and hopes. One round catches it about half of the time. Each more round halves its chance again. With 40 rounds the chance is about 1 in a trillion. An answer shows only half of the way from the old deck to the new one, so the order of the cards stays secret. On the Play page a hash asks the questions, and each shuffle has 40 rounds. With only a few rounds, a cheater could try in secret until the hash asks what it wants. With enough time, that can beat 40 rounds too, so real systems use stronger proofs. These numbers are small, so a search like the one in Lesson 2 still opens each card, and then shows the order too.
 
 Read more: Zero-knowledge proof (Wikipedia).
 

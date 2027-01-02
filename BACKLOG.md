@@ -13,12 +13,11 @@
 - D-3 Lesson 2, A lock made of numbers: done 2026-12-31
 - D-4 Lesson 3, Hide a card: done 2026-12-31
 - D-5 Lesson 4, Two keys, one lock: done 2026-12-31
-- D-6 Lesson 5, Prove it: built, not marked as done yet
-- D-7 Lesson 6, Was the shuffle fair?: todo
+- D-6 Lesson 5, Prove it: done 2027-01-01
+- D-7 Lesson 6, Was the shuffle fair?: built, not marked as done yet
 
 ## EPICs / Features
 
-- [ ] **Kuhn with no dealer: Lesson 6** (`D-7`) — It has no design yet. The page they go on is there: `www/mental/math.html`, with Lessons 1 to 5.
 - [ ] **EPIC-160: The Three-Card Cycle** — In progress. ([EPIC-160](docs/EPIC-160_The_Three_Card_Cycle.md))
   - **5c:** someone who knows no maths reads the lessons. This needs a person.
   - **5b:** the box is open, but the links are already in `www/kuhn/math.html` and `www/leduc/math.html`.
@@ -50,6 +49,7 @@ None open. PR [#3](https://github.com/ImperialBower/pktoy/pull/3) (`mental-goal`
 
 ## Notes
 
+- 🤖 In `pkkuhn-mental`, `ShuffleCheater::attempt` (`src/m7_shuffle.rs`) always prepares for the same question: `rng.next_u64() >> 63` is always 0 with `ToyRng`, which gives 53 bits. The chance to pass is still one half for each round. A fix there changes the numbers of Lesson 6 here.
 - The move into this repository is finished: the old repositories are archived and their addresses redirect. [pktoy-move-plan.md](docs/pktoy-move-plan.md) still says "In progress", and its boxes are open.
 - This repository and `pkkuhn-mental` both use pkcore 0.31. Move them together, or `games/mental` does not compile.
 - The Kuhn half of the lab specs is open in bower, `docs/EPIC-31_Lab_Specs.md`. It is not tracked here.

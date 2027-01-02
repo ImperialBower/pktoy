@@ -6,12 +6,14 @@
 //! [`key`] makes a key, and searches for its secret. [`mask`] hides three cards,
 //! moves them, and has a watcher who tries to follow them. [`tokens`] masks
 //! cards with a joint key, and opens one with a token from each seat. [`prove`]
-//! makes a false key, and asks each seat to prove its own key.
+//! makes a false key, and asks each seat to prove its own key. [`fair`] shuffles
+//! with an honest seat or a cheater, and checks the proof in rounds.
 //! This crate only hands them to JavaScript, and `www/mental` only draws them.
 //!
 //! The numbers are a toy. They are not safe. Never use them for real stakes.
 
 pub mod dealer;
+pub mod fair;
 pub mod hand;
 pub mod key;
 pub mod mask;
@@ -23,6 +25,7 @@ use pkkuhn_mental::MentalError;
 use wasm_bindgen::prelude::*;
 
 use dealer::{Dealer, DealerWalk};
+use fair::{FairWalk, Seat};
 use hand::HandWalk;
 use key::KeyWalk;
 use mask::{MaskWalk, Order};
@@ -384,6 +387,90 @@ impl ProofTable {
     }
 }
 
+/// A shuffle and the proof that it was fair, for the sixth lesson.
+///
+/// It keeps no state. The page sends the seat, the rounds and the number of the
+/// try each time.
+#[wasm_bindgen]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct FairTable;
+
+#[wasm_bindgen]
+impl FairTable {
+    /// The deck before and after `seat` shuffles it, as the JSON of
+    /// [`fair::DeckView`]. `seat` is `honest` or `cheating`.
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if `seat` is
+    /// not one of the two names.
+    pub fn decks(seat: &str) -> Result<String, JsError> {
+        Self::decks_json(seat).map_err(JsError::from)
+    }
+
+    /// One try of `seat` to prove its shuffle, as the JSON of
+    /// [`fair::TryView`]. `number` counts from 0.
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if `seat` is
+    /// not one of the two names, if `rounds` is not in
+    /// `1..=`[`FairWalk::LAST_ROUNDS`], or if `number` is not below
+    /// [`FairWalk::TRIES`].
+    pub fn attempt(seat: &str, rounds: u32, number: u32) -> Result<String, JsError> {
+        Self::attempt_json(seat, rounds, number).map_err(JsError::from)
+    }
+
+    /// How many of all the tries `seat` passes, as the JSON of
+    /// [`fair::TallyView`].
+    ///
+    /// # Errors
+    ///
+    /// An error with the kernel's own message (`malformed input`) if `seat` is
+    /// not one of the two names, or if `rounds` is not in
+    /// `1..=`[`FairWalk::LAST_ROUNDS`].
+    pub fn count(seat: &str, rounds: u32) -> Result<String, JsError> {
+        Self::count_json(seat, rounds).map_err(JsError::from)
+    }
+}
+
+impl FairTable {
+    /// [`FairTable::decks`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`Seat::named`] and [`FairWalk::decks`]. A view that cannot be written
+    /// as JSON gives [`MentalError::Malformed`].
+    fn decks_json(seat: &str) -> Result<String, MentalError> {
+        let view = FairWalk::decks(Seat::named(seat)?)?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+
+    /// [`FairTable::attempt`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`Seat::named`] and [`FairWalk::attempt`]. A view that cannot be
+    /// written as JSON gives [`MentalError::Malformed`].
+    fn attempt_json(seat: &str, rounds: u32, number: u32) -> Result<String, MentalError> {
+        let rounds = usize::try_from(rounds).map_err(|_| MentalError::Malformed)?;
+        let view = FairWalk::attempt(Seat::named(seat)?, rounds, u64::from(number))?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+
+    /// [`FairTable::count`] with an error that works outside a browser.
+    ///
+    /// # Errors
+    ///
+    /// As [`Seat::named`] and [`FairWalk::count`]. A view that cannot be written
+    /// as JSON gives [`MentalError::Malformed`].
+    fn count_json(seat: &str, rounds: u32) -> Result<String, MentalError> {
+        let rounds = usize::try_from(rounds).map_err(|_| MentalError::Malformed)?;
+        let view = FairWalk::count(Seat::named(seat)?, rounds)?;
+        serde_json::to_string(&view).map_err(|_| MentalError::Malformed)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -647,5 +734,52 @@ mod tests {
             json,
             serde_json::json!({ "asked": 232, "passed": [232, 0] })
         );
+    }
+
+    #[test]
+    fn fair_table_is_debug() {
+        assert_eq!(format!("{FairTable:?}"), "FairTable");
+    }
+
+    #[test]
+    fn fair_table_decks_json_shows_two_kings() {
+        let json: serde_json::Value =
+            serde_json::from_str(&FairTable::decks_json("cheating").unwrap()).unwrap();
+
+        assert_eq!(json["inside_before"], serde_json::json!(["J", "Q", "K"]));
+        assert_eq!(json["inside_after"], serde_json::json!(["K", "Q", "K"]));
+    }
+
+    #[test]
+    fn fair_table_attempt_json_names_the_question() {
+        let json: serde_json::Value =
+            serde_json::from_str(&FairTable::attempt_json("cheating", 1, 1).unwrap()).unwrap();
+
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "rounds": [{ "question": "new", "passed": false }],
+                "accepted": false
+            })
+        );
+    }
+
+    #[test]
+    fn fair_table_count_json_drops_to_0() {
+        for (rounds, passed) in [(1, 210), (40, 0)] {
+            let json: serde_json::Value =
+                serde_json::from_str(&FairTable::count_json("cheating", rounds).unwrap()).unwrap();
+
+            assert_eq!(json, serde_json::json!({ "tries": 400, "passed": passed }));
+        }
+    }
+
+    #[test]
+    fn fair_table_json_bad_input_is_malformed() {
+        let malformed = Err(MentalError::Malformed);
+        assert_eq!(FairTable::decks_json("Cheating"), malformed);
+        assert_eq!(FairTable::attempt_json("honest", 41, 0), malformed);
+        assert_eq!(FairTable::attempt_json("honest", 1, 400), malformed);
+        assert_eq!(FairTable::count_json("honest", 0), malformed);
     }
 }

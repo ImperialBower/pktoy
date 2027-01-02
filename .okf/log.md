@@ -1,5 +1,8 @@
 # Update Log
 
+## 2027-01-02
+* **Update**: Kuhn with no dealer has Lesson 6, a cheater in the shuffle and the rounds that catch it, in `games/mental/src/fair.rs`. All six lessons are built. "Try once" shows the same 400 tries that "Try 400 times" counts, each with a seed of its own, so the page always gives the same numbers.
+
 ## 2027-01-01
 * **Update**: Kuhn with no dealer has Lesson 5, a false key and the proof that stops it, in `games/mental/src/prove.rs`. The kernel's `Schnorr::verify` accepts the false key for a challenge of 0 or 233, because those ask for no secret. So `ProofWalk::ask` takes only 1 to 232.
 * **Update**: pkcore is at 0.31.0, and `pkkuhn-mental` at `a915bec`, which uses the same one. 0.31.0 only adds code for us: `LadderGame`, a small game whose rules are dials (Leduc's rules with 13 ranks, for example), and measures of how hard a game is to solve. No code and no number on a page changed.

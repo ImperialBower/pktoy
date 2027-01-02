@@ -27,7 +27,8 @@ the secret with a search, because the toy numbers are small. Lesson 3 hides card
 behind a mask, and shows why a shuffle must mask each card again. Lesson 4
 gives each seat a key of its own, and a card opens only with a token from both.
 Lesson 5 lets seat 1 cheat with a false key, and then asks each seat to prove
-that it knows the secret of its key. One more lesson is to come. The goal and its steps are in [GOALS.md](../GOALS.md).
+that it knows the secret of its key. Lesson 6 lets a cheater turn the J into a K
+in the shuffle, and shows how the rounds of a proof catch it. The goal and its steps are in [GOALS.md](../GOALS.md).
 
 ## How it is made
 
@@ -37,8 +38,9 @@ calls its steps in order and keeps each value, and the page only draws them.
 `games/mental/src/dealer.rs` does the same for Lesson 1, with the crate's dealer,
 `games/mental/src/key.rs` for Lesson 2, with its keys and its search,
 `games/mental/src/mask.rs` for Lesson 3, with its masks,
-`games/mental/src/tokens.rs` for Lesson 4, with its joint key and tokens, and
-`games/mental/src/prove.rs` for Lesson 5, with its false key and proofs.
+`games/mental/src/tokens.rs` for Lesson 4, with its joint key and tokens,
+`games/mental/src/prove.rs` for Lesson 5, with its false key and proofs, and
+`games/mental/src/fair.rs` for Lesson 6, with its cheater and its rounds.
 The words of both pages are in [page.md](page.md).
 
 ## Run it

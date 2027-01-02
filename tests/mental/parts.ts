@@ -236,3 +236,42 @@ export const PROVE_TEXT = {
   rightGuess: 'Yes, I go second',
   wrongGuess: 'No, I don’t know your secret',
 } as const;
+
+/** The parts of Lesson 6, on the lessons page. */
+export const FAIR = {
+  /** "Loading…", or why the toy could not load. */
+  status: '#fair .toy-status',
+  /** All of the toy that needs the WebAssembly. Hidden until it loads. */
+  body: '#fair .toy-body',
+  /** Words that stay with no WebAssembly. */
+  reason: '#fair .reason',
+  guess: '#fair .guess button',
+  guessReply: '#fair .guess-reply',
+  /** Two buttons: "Honest" and "Cheating". */
+  seat: '#fair-seat button',
+  /** Three masked cards each. */
+  before: '#fair-before .masked',
+  after: '#fair-after .masked',
+  /** The cards inside each deck. */
+  insideBefore: '#fair-inside-before',
+  insideAfter: '#fair-inside-after',
+  /** The slider, and the number it is on. */
+  rounds: '#fair-rounds',
+  roundsValue: '#fair-rounds-value',
+  /** Makes one try, and makes each of the 400. */
+  once: '#fair-once',
+  all: '#fair-all',
+  /** An error from Rust. */
+  message: '#fair-message',
+  /** One item for each round of the last try. */
+  list: '#fair-list li',
+  verdict: '#fair-verdict',
+  count: '#fair-count',
+} as const;
+
+/** Words Lesson 6 must use as they are here. */
+export const FAIR_TEXT = {
+  secret: 'This page shows you the cards inside. In a game, the other seat sees only the numbers.',
+  rightGuess: 'Yes, but a proof can catch me',
+  wrongGuess: 'Yes, the masks hide it',
+} as const;

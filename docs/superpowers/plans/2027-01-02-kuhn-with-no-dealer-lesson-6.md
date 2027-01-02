@@ -19,7 +19,7 @@
 - Do not define a name in `www/mental` that `www/shared/lesson.js` exports.
 - Fixed values: secrets `7` and `11`, joint key `365`, seed `2026`, rounds 1 to 40, tries 0 to 399, and the numbers in the spec's tables. Version stays `0.8.1`.
 - Fixed texts: title `Was the shuffle fair?`; guesses `Yes, the masks hide it` and `Yes, but a proof can catch me` (right); the three lines for `page.md`; and:
-  - `Only you see the cards inside. The other seat sees the numbers.`
+  - `This page shows you the cards inside. In a game, the other seat sees only the numbers.`
   - `Round 1. Old to extra: pass` and `Round 1. Extra to new: fail`
   - `Try 1: the shuffle is accepted.` and `Try 2: the shuffle is refused.`
   - `With 1 round, the seat passes 210 of 400 times.` and `With 40 rounds, the seat passes 0 of 400 times.`
